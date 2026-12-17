@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-12-17
+
+- **3D part previewer:** inspect any printed part before downloading. Orbit, zoom and pan; Iso, Top, Front and Side views; wireframe, edges and auto-rotate; the part shown on your printer's bed with a fit check; size, volume, PETG weight and triangle count; X, Y and Z section cuts with solid caps; save a PNG or download the STL from the viewer
+- **Design status:** a "Design theory, not built yet" banner on every tab and a Prototype chip in the header
+- **Wording:** "fit coupon" is now "fit test" everywhere, including file names
+- **Site:** live at armsreach.makingwithanedj.com, with a favicon, social share card and robots.txt; outside links open in a new tab
+
 ## 1.0.0 — 2026-12-17
 
 First public-ready release, under the name **Arm's Reach**.
