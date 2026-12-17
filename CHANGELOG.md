@@ -16,4 +16,4 @@ First public-ready release, under the name **Arm's Reach**.
 - Field Notes-style design: indigo, lavender and yellow, with the Making With An EdJ badge
 
 ### CAD
-- CadQuery scripts for the fingers, fit coupon, pivot clevis and pivot upright, with STEP and STL output
+- CadQuery scripts for the fingers, fit test, pivot clevis and pivot upright, with STEP and STL output

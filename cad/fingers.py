@@ -3,7 +3,7 @@
 """Arm's Reach: sliding finger parts (CadQuery).
 
 Generates the left-comb finger, the right-comb finger (mirror), and a
-three-clearance fit coupon. All geometry is driven by the parameters below,
+three-clearance fit test. All geometry is driven by the parameters below,
 which match the guide's Parameters tab. Output in millimetres.
 """
 import math
@@ -114,7 +114,7 @@ def finish(body, w, t, L, R, holes, marks, zc):
     except Exception:
         pass
 
-    # identification dimples on the top face (coupon only)
+    # identification dimples on the top face (fit test only)
     for i in range(marks):
         body = body.cut(cq.Workplane("XY").sphere(1.2)
                         .translate((R + 8 + i * 5, 0, t)))
@@ -150,17 +150,17 @@ if __name__ == "__main__":
     cq.exporters.export(left, f"{out}/finger_left.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(right, f"{out}/finger_right.stl", tolerance=0.05, angularTolerance=0.1)
 
-    # fit coupon: three pairs, 3 in long, clearances 0.2 / 0.3 / 0.4 mm
+    # fit test: three pairs, 3 in long, clearances 0.2 / 0.3 / 0.4 mm
     # dimples on the left piece: 1 = 0.2, 2 = 0.3, 3 = 0.4
-    coupon = cq.Assembly()
+    fit_test = cq.Assembly()
     plate = None
     for i, c in enumerate((0.2, 0.3, 0.4)):
         l = finger(c, 3.0, 0, holes=False, marks=i + 1).translate((0, i * 40, 0))
         r = finger(c, 3.0, 0, holes=False).mirror("YZ").translate((2 * 3.0 * IN + 15, i * 40, 0))
         plate = l if plate is None else plate.union(l)
         plate = plate.union(r)
-    cq.exporters.export(plate, f"{out}/fit_coupon.step")
-    cq.exporters.export(plate, f"{out}/fit_coupon.stl", tolerance=0.05, angularTolerance=0.1)
+    cq.exporters.export(plate, f"{out}/fit_test.step")
+    cq.exporters.export(plate, f"{out}/fit_test.stl", tolerance=0.05, angularTolerance=0.1)
 
     for c in (0.2, 0.3, 0.4):
         print(f"{JOINT} clearance {c} mm: interference {check_mate(c):.4f} mm^3, pulled apart 1 mm: {check_mate(c, 1.0):.1f} mm^3")
