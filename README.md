@@ -9,6 +9,8 @@
 
 **A flip-up laptop tray that friction-fits on the arm of your recliner or sofa — because sit happens.**
 
+https://github.com/user-attachments/assets/b15b6d9f-fc57-46de-97de-9d1a05894bac
+
 Arm's Reach is a free, single-page configurator and build guide. Enter your chair's measurements and everything resizes to match: a live 3D model you can animate, the hardware list, the plywood cut list, printable STL files, assembly steps, fit and load checks, and a full set of parameters for Autodesk Fusion.
 
 **▶ Live site:** https://armsreach.makingwithanedj.com
