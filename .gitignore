@@ -1,0 +1,19 @@
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# CadQuery output you generate locally
+out/
+
+# Large media: attach videos to a GitHub Release instead
+*.mp4
+*.mov
+*.zip

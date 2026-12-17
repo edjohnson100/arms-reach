@@ -1,0 +1,81 @@
+<p align="center">
+  <img src="assets/social-preview.png" alt="Arm's Reach: a flip-up laptop tray, because sit happens" width="720">
+</p>
+
+# Arm's Reach
+
+**A flip-up laptop tray that friction-fits on the arm of your recliner or sofa — because sit happens.**
+
+Arm's Reach is a free, single-page configurator and build guide. Enter your chair's measurements and everything resizes to match: a live 3D model you can animate, the hardware list, the plywood cut list, printable STL files, assembly steps, fit and load checks, and a full set of parameters for Autodesk Fusion.
+
+**▶ Live site:** https://edjohnson100.github.io/arms-reach/
+
+![The Your chair tab: templates, measurements and a live 3D model](docs/images/tab-1-your-chair.jpg)
+
+## How it works
+
+The tray stows beside the chair, flips up in the chair's side plane (so it needs no wall clearance), lowers across your lap, and slides out on 3D-printed fingers to rest on the far arm.
+
+| Part | What it is |
+|---|---|
+| **Saddle** | A plywood U with rubber faces that friction-fits over the arm. No clamps, no screws in the furniture. |
+| **Swivel** | A 4" lazy-susan bearing under a printed disc, so the tray swings away when you stand up. |
+| **Two-axis pivot** | A printed clevis and upright: J1 flips the tray up, J3 lowers it across your lap. |
+| **Sliding fingers** | Interleaved PETG fingers with a captive hook joint, half-lapped into ½" Baltic birch ends. Optional stainless rods for cantilevered setups. |
+
+![Exploded view](docs/images/exploded.jpg)
+
+## Using the configurator
+
+1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
+2. **Model** — play the full motion, explode it, switch camera views, show dimensions.
+3. **Materials** — hardware, plywood cut list, and print list with STL downloads generated for your chair.
+4. **Build** — step-by-step assembly (click a step to see its parts) and a Markdown build sheet.
+5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
+
+Your measurements are saved in your own browser only.
+
+## What's in this repo
+
+```
+index.html            The whole site: configurator, 3D model and build guide in one file
+cad/
+  fingers.py          CadQuery source for the sliding fingers and fit coupon
+  clevis.py           CadQuery source for the pivot clevis and upright
+  fingers/hook/       STEP + STL, captive hook joint (recommended)
+  fingers/simple/     STEP + STL, original tongue and groove
+  pivot/              STEP + STL, clevis and upright
+assets/               Social preview image
+docs/images/          Screenshots
+```
+
+The STEP files are sized for the default chair. To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
+
+```bash
+python cad/fingers.py out --joint hook --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
+```
+
+`--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
+
+## Build it carefully
+
+This is a hobby design, not a tested product. The 3D model is a block-level layout for checking proportions, clearances and motion, and the load figures are estimates. **Print the fit coupon first, build a prototype, and test it with something cheaper than your laptop.** You build and use it at your own risk.
+
+## License
+
+This project uses two licenses:
+
+- **Code** — `index.html`'s scripts and the CadQuery scripts in `cad/` — is under the [MIT License](LICENSE).
+- **Designs and documentation** — the STEP and STL files, drawings, images, build guide and written content — are under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](LICENSE-DESIGN.md). Build it, remix it and share it with credit; please don't sell it.
+
+The **Making With An EdJ** name, the NERD! badge and my likeness are not covered by either license. Please don't use them in your own projects.
+
+Third-party libraries load from CDNs under their own licenses: [three.js](https://github.com/mrdoob/three.js) (MIT) and [JSZip](https://github.com/Stuk/jszip) (MIT or GPLv3).
+
+## About
+
+Designed by **Ed Johnson** — retired IT pro, Autodesk Fusion enthusiast, and maker. The configurator was built with Claude.
+
+- More tools: [github.com/edjohnson100](https://github.com/edjohnson100)
+- Learn Fusion: [Desktop Makes](https://courses.desktopmakes.com/p/live-class) weekly Live Class
+- If this saved you some head-scratching: [buy me a coffee on Ko-fi](https://ko-fi.com/makingwithanedj)
