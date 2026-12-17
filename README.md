@@ -4,6 +4,9 @@
 
 # Arm's Reach
 
+> [!WARNING]
+> **Design theory — not built yet.** Arm's Reach is a design on paper. I haven't built or tested any of it, and the load and fit numbers are estimates. If you build one, print the fit coupon first, make a prototype, and test it with something cheaper than your laptop. Build reports, photos and fixes are very welcome in [Issues](https://github.com/edjohnson100/arms-reach/issues).
+
 **A flip-up laptop tray that friction-fits on the arm of your recliner or sofa — because sit happens.**
 
 Arm's Reach is a free, single-page configurator and build guide. Enter your chair's measurements and everything resizes to match: a live 3D model you can animate, the hardware list, the plywood cut list, printable STL files, assembly steps, fit and load checks, and a full set of parameters for Autodesk Fusion.
@@ -59,7 +62,7 @@ python cad/fingers.py out --joint hook --length 11.4 --pitch 0.75 --rod 4.7625 -
 
 ## Build it carefully
 
-This is a hobby design, not a tested product. The 3D model is a block-level layout for checking proportions, clearances and motion, and the load figures are estimates. **Print the fit coupon first, build a prototype, and test it with something cheaper than your laptop.** You build and use it at your own risk.
+This is a hobby design that hasn't been built yet, not a tested product. The 3D model is a block-level layout for checking proportions, clearances and motion, and the load figures are estimates. **Print the fit coupon first, build a prototype, and test it with something cheaper than your laptop.** You build and use it at your own risk.
 
 ## License
 
