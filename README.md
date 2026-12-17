@@ -8,7 +8,7 @@
 
 Arm's Reach is a free, single-page configurator and build guide. Enter your chair's measurements and everything resizes to match: a live 3D model you can animate, the hardware list, the plywood cut list, printable STL files, assembly steps, fit and load checks, and a full set of parameters for Autodesk Fusion.
 
-**▶ Live site:** https://edjohnson100.github.io/arms-reach/
+**▶ Live site:** https://armsreach.makingwithanedj.com
 
 ![The Your chair tab: templates, measurements and a live 3D model](docs/images/tab-1-your-chair.jpg)
 
