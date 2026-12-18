@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 2026-12-18
+
+- **Printer bed X and Y:** the bed is no longer assumed square. Finger length limits, the print checks and the part previewer's bed all use your real X and Y, and diagonal fits are worked out at the best angle for the finger's width
+- **Finger count:** pick Auto (about 3/4" wide, as before) or 6 to 24 fingers. A new Finger width check shows the width and joint count, warns when fingers get too narrow to hold the groove, and notes that wide fingers fit a shorter length on the bed and load each joint more
+- **Collapsible form:** the Chair, Tray, and Laptop and printer groups on Your chair now fold open and closed
+
 ## 1.4.0 — 2026-12-18
 
 - **Finger overlap setting:** choose 2.75" to 4" of overlap at full extension (default 2.75", which keeps the plywood ends longest). More overlap spreads the handoff between the two combs, so the dovetails carry less load and joint slop causes less wobble. Elastic sag barely changes
