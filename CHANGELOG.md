@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-12-17
+
+From the first real print: the 0.2 mm fit test was a bit loose on a Bambu X1C, and the hook flexed.
+
+- **Tighter fit tests:** new 0.10 and 0.15 mm pairs, for five in all (0.10, 0.15, 0.20, 0.30, 0.40 mm). The CadQuery fit test plate marks them with 1 to 5 dimples
+- **Finger clearance setting:** pick the clearance that won your fit test, and the finger STLs, Fusion parameters and print notes follow it. Defaults to 0.15 mm (was a fixed 0.3 mm)
+- **Beefier hook joint:** the neck is about 2.6 mm thick at the lip (was 1.75 mm), so it's roughly 3× stiffer in bending. The lip is 1.8 mm wide (was 1.2 mm), the tongue reaches 4.0 mm (was 3.2 mm), and the keeper it catches behind is about 2 mm (was 1.4 mm). Still prints flat with no supports
+- **fingers.py:** new `--clearance` option, and `--length` now actually changes the finger length
+
 ## 1.1.0 — 2026-12-17
 
 - **3D part previewer:** inspect any printed part before downloading. Orbit, zoom and pan; Iso, Top, Front and Side views; wireframe, edges and auto-rotate; the part shown on your printer's bed with a fit check; size, volume, PETG weight and triangle count; X, Y and Z section cuts with solid caps; save a PNG or download the STL from the viewer

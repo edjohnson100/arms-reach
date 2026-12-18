@@ -17,19 +17,20 @@ FINGER_W = 0.75        # pitch across the tray depth (TrayDepth / FingerCount)
 FINGER_T = 0.5         # same as the plywood
 FINGER_LEN = 11.4      # exposed length (Extension + MinOverlap)
 ROOT_LEN = 1.25        # half-lap root that sits under the plywood lip
-CLR = 0.3              # mm, side clearance between neighbours
+CLR = 0.15             # mm, side clearance between neighbours (pick yours with the fit test)
+FIT_CLEARANCES = (0.1, 0.15, 0.2, 0.3, 0.4)  # mm, one fit test pair each
 TONGUE_P = 2.0         # mm, tongue protrusion from the finger face
 TONGUE_BASE = 3.2      # mm, half-height of the tongue where it meets the face
 INSERT_D = 5.6         # mm, heat-set insert hole (M4 x 5.7), pressed from below
 TIP_CHAMFER = 1.0      # mm, lead-in on the free end
 JOINT = "hook"         # "hook" (captive, default) or "simple" (45 degree tongue and groove)
 # hook profile, mm (z measured from the finger's mid-height)
-HOOK_TB = 3.6          # tongue underside starts this far below mid-height, rises at 45 degrees
-HOOK_TP = 3.2          # tongue protrusion
-HOOK_NECK = 0.15       # neck top above mid-height
-HOOK_LIP = 1.75        # lip top above mid-height (lip stands 1.6 mm over the neck)
-HOOK_LW = 1.2          # lip width at the tip
-HOOK_CH = 0.4          # 45 degree chamfer on the lip's outer top corner
+HOOK_TB = 4.2          # tongue underside starts this far below mid-height, rises at 45 degrees
+HOOK_TP = 4.0          # tongue protrusion
+HOOK_NECK = 0.6        # neck top above mid-height (neck is about 2.6 mm thick at the lip)
+HOOK_LIP = 2.2         # lip top above mid-height (lip stands 1.6 mm over the neck)
+HOOK_LW = 1.8          # lip width at the tip
+HOOK_CH = 0.5          # 45 degree chamfer on the lip's outer top corner
 ROD_D = 0.0            # mm, stiffener rod diameter (0 = none). 3/16" = 4.7625
 ROD_METHOD = "pause"   # "pause" (sealed channel, drop the rod in at a print pause) or "bore" (open at the tip)
 ROD_CLR = 0.2          # mm, radial clearance around the rod
@@ -141,20 +142,21 @@ if __name__ == "__main__":
     ap.add_argument("--rod-method", choices=["pause", "bore"], default=ROD_METHOD)
     ap.add_argument("--length", type=float, default=FINGER_LEN, help="exposed finger length, inches")
     ap.add_argument("--pitch", type=float, default=FINGER_W, help="finger pitch, inches")
+    ap.add_argument("--clearance", type=float, default=CLR, help="finger side clearance in mm, from your fit test")
     a = ap.parse_args()
-    out, JOINT, ROD_D, ROD_METHOD, FINGER_LEN, FINGER_W = a.out, a.joint, a.rod, a.rod_method, a.length, a.pitch
-    left = finger()
+    out, JOINT, ROD_D, ROD_METHOD, FINGER_LEN, FINGER_W, CLR = a.out, a.joint, a.rod, a.rod_method, a.length, a.pitch, a.clearance
+    left = finger(CLR, FINGER_LEN, ROOT_LEN)
     right = left.mirror("YZ")
     cq.exporters.export(left, f"{out}/finger_left.step")
     cq.exporters.export(right, f"{out}/finger_right.step")
     cq.exporters.export(left, f"{out}/finger_left.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(right, f"{out}/finger_right.stl", tolerance=0.05, angularTolerance=0.1)
 
-    # fit test: three pairs, 3 in long, clearances 0.2 / 0.3 / 0.4 mm
-    # dimples on the left piece: 1 = 0.2, 2 = 0.3, 3 = 0.4
+    # fit test: one pair per clearance, 3 in long
+    # dimples on the left piece: 1 = 0.1, 2 = 0.15, 3 = 0.2, 4 = 0.3, 5 = 0.4 mm
     fit_test = cq.Assembly()
     plate = None
-    for i, c in enumerate((0.2, 0.3, 0.4)):
+    for i, c in enumerate(FIT_CLEARANCES):
         l = finger(c, 3.0, 0, holes=False, marks=i + 1).translate((0, i * 40, 0))
         r = finger(c, 3.0, 0, holes=False).mirror("YZ").translate((2 * 3.0 * IN + 15, i * 40, 0))
         plate = l if plate is None else plate.union(l)
@@ -162,7 +164,7 @@ if __name__ == "__main__":
     cq.exporters.export(plate, f"{out}/fit_test.step")
     cq.exporters.export(plate, f"{out}/fit_test.stl", tolerance=0.05, angularTolerance=0.1)
 
-    for c in (0.2, 0.3, 0.4):
+    for c in FIT_CLEARANCES:
         print(f"{JOINT} clearance {c} mm: interference {check_mate(c):.4f} mm^3, pulled apart 1 mm: {check_mate(c, 1.0):.1f} mm^3")
     bb = left.val().BoundingBox()
     print(f"finger bbox mm: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")

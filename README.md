@@ -59,10 +59,10 @@ docs/images/          Screenshots
 The STEP files are sized for the default chair. To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
 
 ```bash
-python cad/fingers.py out --joint hook --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
+python cad/fingers.py out --joint hook --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
 ```
 
-`--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
+`--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
 
 ## Build it carefully
 
