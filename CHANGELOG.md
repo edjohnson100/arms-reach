@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 — 2026-12-18
+
+- **Finger overlap setting:** choose 2.75" to 4" of overlap at full extension (default 2.75", which keeps the plywood ends longest). More overlap spreads the handoff between the two combs, so the dovetails carry less load and joint slop causes less wobble. Elastic sag barely changes
+- **Bed-aware finger length:** the longest finger now depends on your bed and the finger width (straight, or corner to corner less the finger width and a 10 mm margin). If your overlap would make the fingers too long to print, it's trimmed to fit and the page says so
+
 ## 1.3.0 — 2026-12-18
 
 The fingers now lock together with a dovetail only. The hook and simple tongue-and-groove joints are gone.

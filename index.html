@@ -347,6 +347,7 @@ const FIELDS=[
  ['autoT','Reach the far arm automatically','sets the deployed length','',true],
  ['target','Target deployed length','used when auto is off','in',30.25,10,60,0.25],
  ['pivot','Pivot behind tray front','tray front sits at the arm front','in',4.5,2,10,0.25],
+ ['ovIn','Finger overlap','at full extension; more eases the load on the joints','in',2.75,2.75,4,0.25],
  ['dvA','Dovetail angle','flank angle off square; 45 prints without support','°',45,15,60,1],
  ['dvD','Dovetail depth','how far the tongue sticks out','mm',2.5,1,4,0.1],
  ['dvR','Dovetail fillet radius','rounds every corner; 0 = sharp','mm',0.4,0,1.5,0.1],
@@ -411,16 +412,22 @@ function calc(v){
  if(v.maxStow>deck-1)W.push(`Stowed length trimmed to ${f2(Lc)}" so the hanging tray stays 1" off the floor (the arm top is ${f2(H)}" high).`);
  const LtAuto=farIn+Math.min(2,aF/2)-hx;
  let Lt=v.autoT?LtAuto:v.target;
- const ov=2.75,Smin=4;
- let E=Math.max(0,Lt-Lc),F=E+ov,S=(Lc-F)/2;
+ const Smin=4,n=2*Math.max(4,Math.floor(v.depth/1.5)),fw=v.depth/n;
+ // longest finger (with its 1.25" root) the bed holds: straight, or corner to corner less the finger's width and a 10 mm margin
+ const fLim=Math.max(v.bed-8,v.bed*Math.SQRT2-fw*25.4-10)/25.4;
+ let ov=Math.min(4,Math.max(2.75,isFinite(+v.ovIn)?+v.ovIn:2.75));
+ let E=Math.max(0,Lt-Lc);
+ const ovBed=Math.floor((fLim-1.25-E)*8)/8;
+ if(ov>ovBed&&ovBed>=2.75){W.push(`Overlap trimmed to ${f2(ovBed)}" so each finger still fits your ${v.bed} mm bed.`);ov=ovBed}
+ else if(ov>2.75&&ovBed<2.75)ov=2.75;
+ let F=E+ov,S=(Lc-F)/2;
  if(S<Smin){const Em=Math.max(0,Lc-2*Smin-ov);W.push(`A ${f2(Lc)}" stowed tray can only slide ${f2(Em)}" and keep 4" solid ends, so the deployed length is capped at ${f2(Lc+Em)}". Allow a longer stowed length to reach further.`);E=Em;F=E+ov;S=(Lc-F)/2;Lt=Lc+E}
  if(Lt<Lc){Lc=Lt;E=0;F=ov;S=(Lc-F)/2}
  const right=hx+Lt,bearing=right-farIn,sup=bearing>=0.75,over=right-farOut;
  if(!sup)W.push(`The deployed tray stops ${f2(Math.max(0,-bearing))}" short of the far arm, so it will be cantilevered from the saddle alone. See the checks for the extra load.`);
  if(over>0.25)W.push(`The tray runs ${f2(over)}" past the outside of the far arm.`);
- const n=2*Math.max(4,Math.floor(v.depth/1.5)),fw=v.depth/n;
- const fmm=(F+1.25)*25.4,diag=v.bed*Math.SQRT2;
- const orient=fmm<=v.bed-8?'straight':fmm<=diag-20?'diagonal':'too long';
+ const fmm=(F+1.25)*25.4;
+ const orient=fmm<=v.bed-8?'straight':fmm<=fLim*25.4+0.01?'diagonal':'too long';
  if(orient==='too long')W.push(`Each finger is ${Math.round(fmm)} mm long, too long for a ${v.bed} mm bed even diagonally. Shorten the deployed length or split the fingers.`);
  const SLen=Math.min(10,v.flat),pF=Math.max(2,Math.min(v.pivot,SLen-2.5,v.depth-2));
  if(v.flat<8)W.push(`Only ${f2(v.flat)}" of flat arm: the saddle gets short and will rock more easily when you swing the tray away.`);
@@ -564,7 +571,7 @@ function tables(D){
   ['Thigh clearance, flat',f2(D.thigh)+'"',st(D.thigh,1,0.25,1),'Tray underside to the top of your thighs'],
   ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'The tray hangs beside the chair'],
   ['Room beside the mount arm','1.9"','ok','Clearance to a wall or table'],
-  ['Finger overlap at full extension',f2(D.ov)+'"','ok','Keeps the middle from sagging'],
+  ['Finger overlap at full extension',f2(D.ov)+'"','ok',`Where the two combs hand the load to each other. The dovetails carry about ${Math.round(2.75/D.ov*100)}% of the load they would at 2.75", and the wobble from joint slop shrinks the same way`+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose, at the cost of shorter plywood ends':'')],
   ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`Tongue height where it leaves the finger face (the old hook neck was 2.6 mm), with ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. Depth cut to ${f2(D.dv.d)} mm to keep the skins`:'')],
   ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'Not captive: the tongue can slide out sideways. Add depth or angle, or shrink the fillet':`How far the tongue tip hooks behind the neighbor's groove lip, so fingers can't spread`)+`. Tongue tips and lips are ${90-D.dv.a}° corners, and fillets trade lock for strength there`+(D.dv.r<D.dv.rReq-0.005?` (fillet capped at ${f2(D.dv.r)} mm by the ${f2(D.dv.d)} mm depth)`:'')+(D.dv.a<40?'. Flanks under 40° overhang when printed flat: print a fit test first':'')],
   ['Finger print length',Math.round(D.fmm)+' mm',D.orient==='straight'?'ok':D.orient==='diagonal'?'ok':'bad',D.orient==='too long'?'Exceeds the bed diagonal':`Fits ${D.orient} on a ${v.bed} mm bed`],
