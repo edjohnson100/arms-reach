@@ -809,7 +809,7 @@ const VIEWS={Iso:D=>{const c=D.farOut/2;return[[c-48,D.H+30,48],[c,D.H-2,-6]]},F
  Side:D=>{const m=D.v.side==='L'?D.farOut:0,s=D.v.side==='L'?1:-1;return[[m+s*58,D.H+6,-4],[m,D.H-1,-5]]},
  Top:D=>{const c=D.farOut/2;return[[c,D.H+80,-5.9],[c,D.H,-6]]},
  Joint:D=>{G.hg.updateMatrixWorld();const p=G.hg.localToWorld(new THREE.Vector3(D.S-0.6,-0.3,D.pF-1.5));return[[p.x+(D.v.side==='L'?5:-5),p.y+5,p.z+9],[p.x,p.y,p.z]]},
- Seated:D=>{const c=D.farOut/2;return[[c,D.H+26,-26],[c,D.H,8]]}};
+ Seated:D=>{const c=D.farOut/2;return[[c,D.H+31,-41],[c,D.H,5]]}};
 $('views').innerHTML=Object.keys(VIEWS).map(k=>`<button data-v="${k}">${k}</button>`).join('');
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[p,q]=VIEWS[b.dataset.v](D);camT={p:new THREE.Vector3(...p),t:new THREE.Vector3(...q)};if(rm){cam.position.copy(camT.p);ctl.target.copy(camT.t);camT=null}};
 const KF=[[0,0,0,0.6],[1,0,0,2.4],[2,0,0,1.8],[2,1,0,1.4],[2,1,0,1.2],[2,0,0,1.2],[3,0,0,2.2],[3,0,0,0.8]];
