@@ -8,6 +8,8 @@ From the first real print: the 0.2 mm fit test was a bit loose on a Bambu X1C, a
 - **Finger clearance setting:** pick the clearance that won your fit test, and the finger STLs, Fusion parameters and print notes follow it. Defaults to 0.15 mm (was a fixed 0.3 mm)
 - **Beefier hook joint:** the neck is about 2.6 mm thick at the lip (was 1.75 mm), so it's roughly 3× stiffer in bending. The lip is 1.8 mm wide (was 1.2 mm), the tongue reaches 4.0 mm (was 3.2 mm), and the keeper it catches behind is about 2 mm (was 1.4 mm). Still prints flat with no supports
 - **fingers.py:** new `--clearance` option, and `--length` now actually changes the finger length
+- **Rod test:** when stiffener rods are on, a short 3" finger section with the same rod channel appears in the print list (and `fingers.py --rod` writes `rod_test.step/.stl`), so you can check the rod fit and your print pause before printing every finger
+- **Fix:** the STL download buttons now update when your design changes, so parts like the rod test and the far-arm foot come and go as they should
 
 ## 1.1.0 — 2026-12-17
 

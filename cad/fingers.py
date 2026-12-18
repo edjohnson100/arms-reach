@@ -152,6 +152,13 @@ if __name__ == "__main__":
     cq.exporters.export(left, f"{out}/finger_left.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(right, f"{out}/finger_right.stl", tolerance=0.05, angularTolerance=0.1)
 
+    # rod test: a short finger section with the same rod channel, to check the rod fit
+    # and the print pause before committing to the full-length fingers
+    if ROD_D > 0:
+        rod_test = finger(CLR, 3.0, 0, holes=True)
+        cq.exporters.export(rod_test, f"{out}/rod_test.step")
+        cq.exporters.export(rod_test, f"{out}/rod_test.stl", tolerance=0.05, angularTolerance=0.1)
+
     # fit test: one pair per clearance, 3 in long
     # dimples on the left piece: 1 = 0.1, 2 = 0.15, 3 = 0.2, 4 = 0.3, 5 = 0.4 mm
     fit_test = cq.Assembly()

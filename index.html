@@ -487,6 +487,7 @@ function tables(D){
  const pr=[
   ['Fingers',`${n} (+1 spare)`,`${f2(D.F)} + 1.25 root × ${f2(D.fw)} × 0.5 (${Math.round(D.fmm)} mm)`,`${ori}. ${v.joint==='simple'?'Tongue and groove':'Captive hook joint'}, ${D.clr} mm clearance. 1/4" half-lap root with 2 inserts. 6 walls`+(D.rodOn?(v.rodM==='pause'?`. Closed ${D.rodLab} rod channel: with 0.2 mm layers, add a pause at the ${D.rodPause.toFixed(1)} mm layer (the first one that roofs over the channel), drop the rod in, resume`:`. ${D.rodLab} rod bore open at the tip`):'')],
   ...(D.wedge>0.01?[['Level wedge','1',`${f2(D.aM-0.125)} × ${f2(D.SLen)} × 0 to ${f2(D.wedge)}`,`Glue inside the saddle under the top plate, thick edge toward the seat, so the ${v.slope}° arm top reads level. Split it to fit the bed if needed`]]:[]),
+  ...(D.rodOn?[['Rod test','1',`3 × ${f2(D.fw)} × 0.5 with a ${D.rodLab} channel`,v.rodM==='pause'?`Short finger section that checks your rod fits and your print pause works. With 0.2 mm layers, pause at the ${D.rodPause.toFixed(1)} mm layer, same as the real fingers, and drop in a ${Math.floor(3*25.4-8)} mm rod stub`:`Short finger section that checks your rod fits the open bore. Slide in a ${Math.floor(3*25.4-5)} mm rod stub before printing all the fingers`]]:[]),
   ['Fit test','5 pairs',`3 × ${f2(2*D.fw)} × 0.5 each`,'One pair each at 0.10, 0.15, 0.20, 0.30 and 0.40 mm (separate STLs below). Print first, then set Finger clearance on Your chair to the snuggest pair that still slides'],
   ['Pivot upright','1','19 × 22 × 41 mm','Screws to the swivel disc 1" in from the pivot, inside the tray notch. Holds the J1 bolt. Print on its back face, 100% infill around the bore'],
   ['Pivot clevis','1','34 × 23 × 47 mm','J3 knuckle plus a side flange for J1. Drop a 5/16" nylock into the slot, then thread the J1 bolt in from the upright side. No stops needed: the swivel disc holds it flat, gravity holds it stowed. Print knuckle-vertical, 100% infill'],
@@ -518,7 +519,7 @@ function tables(D){
  fill('par',PAR.map(p=>[(FAV.has(p.n)?'★ ':'')+p.n,p.e,p.u?`${p.v} ${p.u}`:String(p.v),p.c]));
  $('mcpTxt').textContent=mcpPrompt(D,PAR);
  STEPS=[
-  {t:'Print the fit test, then the fingers',d:`Print the fit tests, starting with 0.10, 0.15 and 0.20 mm. Pick the snuggest pair that slides with a light push and doesn't rock, set Finger clearance to match on Your chair, then print ${n+1} fingers (${Math.round(D.fmm)} mm, ${D.orient}). Heat-set two M4 inserts into each root.`,parts:['fl','fr'],pose:2,ext:.5,ex:1},
+  {t:'Print the fit test, then the fingers',d:`Print the fit tests, starting with 0.10, 0.15 and 0.20 mm${D.rodOn?', plus the rod test to check the rod fit'+(v.rodM==='pause'?' and your print pause':''):''}. Pick the snuggest pair that slides with a light push and doesn't rock, set Finger clearance to match on Your chair, then print ${n+1} fingers (${Math.round(D.fmm)} mm, ${D.orient}). Heat-set two M4 inserts into each root.`,parts:['fl','fr'],pose:2,ext:.5,ex:1},
   {t:'Cut and rabbet the plywood',d:`Cut two ${f2(D.S)}" × ${f2(v.depth)}" tray solids from 1/2" and notch the pivot corner. Rabbet both finger edges. Cut the saddle from 3/4" and rout the bearing pocket.${pb} Radius the corners, round every edge 1/4", and sand.`,parts:['sl','sr','cp','oj','ij'],pose:2,ext:1,ex:1},
   {t:'Build and fit the saddle',d:`Glue and screw both legs under the top plate and add rubber to the inside faces. It should take a firm push to seat and not rock when you lift the back. Recline all the way: the seat cushion must clear the inner leg.`,parts:['cp','oj','ij','pad'],pose:0,ext:0,ex:1},
   {t:'Mount the swivel',d:`Set the bearing in the stepped pocket and screw the swivel disc onto it. It should stand 1/16" proud of the plate: add a printed 1.6 mm shim under the bearing if the pocket came out deep. Add the ball plunger and stop pin so it swings only from 0 to 90°. The pull-pin locks it at deployed. Put PTFE tape on the disc top where the tray rests.`,parts:['brg','swp'],pose:2,ext:1,ex:1},
@@ -826,7 +827,7 @@ function apply(){
 }
 build(D);
 let pend=0;
-function refresh(){fromForm();D=calc(V);tables(D);build(D);st.hl=null}
+function refresh(){fromForm();D=calc(V);tables(D);build(D);st.hl=null;if(typeof dlButtons==='function'&&window.__dlReady){const k=stlNames().join();if(k!==window.__dlKey){window.__dlKey=k;dlButtons()}}}
 form.addEventListener('input',()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(refresh)});
 form.addEventListener('change',()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(refresh)});
 form.addEventListener('submit',e=>e.preventDefault());
@@ -883,6 +884,7 @@ const AX=0.3125*IN/2+0.15;
 function stlParts(){const v=D.v,P={};
  P.finger_left=()=>fingerGeo(D.clr,D.F,1.25,true);
  P.finger_right=()=>fingerGeo(D.clr,D.F,1.25,true).map(mirrorX);
+ if(D.rodOn)P.rod_test=()=>fingerGeo(D.clr,3,0,true);
  for(const c of[0.1,0.15,0.2,0.3,0.4])P['fit_test_'+c+'mm']=()=>{const a=fingerGeo(c,3,0,false),b=fingerGeo(c,3,0,false).map(g=>mirrorX(g).translate(3*IN,30,0));return a.concat(b)};
  P.swivel_disc=()=>{const R=2.25*IN,s=new THREE.Shape();s.absarc(0,0,R,0,Math.PI*2,false);s.holes.push(hole(R-12,0,4.1));
   const sl=new THREE.Path(),rr=R-20,hw=3.4;sl.absarc(0,0,rr+hw,Math.PI*0.6,Math.PI*1.1,false);sl.absarc(rr*Math.cos(Math.PI*1.1),rr*Math.sin(Math.PI*1.1),hw,Math.PI*1.1,Math.PI*0.1,true);sl.absarc(0,0,rr-hw,Math.PI*1.1,Math.PI*0.6,true);sl.absarc(rr*Math.cos(Math.PI*0.6),rr*Math.sin(Math.PI*0.6),hw,Math.PI*1.6,Math.PI*0.6,true);s.holes.push(sl);
@@ -911,7 +913,7 @@ function dlButtons(){if(!EXP){$('dl').innerHTML='<span class="sub">The STL expor
 $('dl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
  try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers use 0.3 mm clearance; print the fit tests first.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
   else save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('dlnote').textContent='Could not build that part: '+err.message}};
-dlButtons();
+dlButtons();window.__dlReady=true;window.__dlKey=stlNames().join();
 /* ---------- STL part previewer ---------- */
 const PV={open:false,names:[],i:0};
 function stlGeo(u){const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),n=dv.getUint32(80,true);let pos;
