@@ -15,9 +15,9 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 | Path | What it is |
 |---|---|
 | `index.html` | The entire site: configurator, three.js model, tables, STL export, part previewer. One file, no build step. |
-| `cad/fingers.py` | CadQuery: fingers, fit tests, rod test. CLI: `--joint hook|simple --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause|bore` |
+| `cad/fingers.py` | CadQuery: fingers, fit tests, rod test. CLI: `--angle 45 --depth 2.5 --fillet 0.4 --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause|bore` |
 | `cad/clevis.py` | CadQuery: pivot clevis and upright |
-| `cad/fingers/{hook,simple}/`, `cad/pivot/` | Generated STEP + STL for the default chair |
+| `cad/fingers/dovetail/`, `cad/pivot/` | Generated STEP + STL for the default chair |
 | `assets/social-preview.png` | 1200×630 share image (og:image) |
 | `docs/images/` | README screenshots |
 | `CNAME`, `robots.txt` | GitHub Pages config — don't delete |
@@ -39,7 +39,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 - Flow: `FIELDS` → form → `calc(v)` returns `D` → `tables(D)` (hardware, cut, prints, params, steps, checks, build sheet, MCP prompt) and `build(D)` (3D scene). `refresh()` runs it all and rebuilds the STL buttons when the parts list changes.
 - STL parts: `stlParts()` → `stlOf(name)` (binary STL, mm, oriented for printing); `fingerGeo(clr, lengthIn, rootIn, holes)` builds fingers and fit tests. The pivot clevis/upright are embedded base64 STLs from `cad/clevis.py`.
 - Part previewer: `pvOpen(name)` in a `<dialog id="pv">`, with stencil-capped section cuts.
-- Hook joint (mm, from finger mid-height): tongue underside −4.2, reach 4.0, neck top +0.6, lip top +2.2, lip width 1.8, chamfer 0.5. **Keep `index.html` and `cad/fingers.py` identical when changing it.**
+- Dovetail joint (the only finger joint; hook and simple were removed in 1.3.0): inputs `dvA` angle (15–60°, default 45), `dvD` depth (1–4 mm, 2.5), `dvR` fillet (0–1.5 mm, 0.4). The neck auto-sizes to leave 1.6 mm skins (min neck 3.0, min skin 1.2, then depth is cut). Groove = neighbour's tongue offset by the clearance: fillets r+c at the groove floor, max(r−c, 0) at the mouth. `dvLock` reports how far the tongue hooks behind the lip. **Keep `dvProfile`/`dvSection`/`filletPts`/`dvLock` in `index.html` identical to `dv_profile`/`dv_section`/`fillet`/`dv_lock` in `cad/fingers.py`.**
 - Style: Field Notes look. Indigo `#111335`, card `#212052`, lavender `#F3EFFF`, yellow `#FFD84B` (actions), purple `#7046B4` (card top borders), pink `#FF4FA8` (warnings, section caps). Arial body, Georgia titles, monospace labels. Square corners.
 
 ## Before you push
@@ -47,7 +47,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 1. Syntax-check the main script: extract the `<script>` block and run `node --check`.
 2. Load the page headlessly and check for page errors on every tab you touched.
 3. Any STL change: download it and confirm every body is watertight (trimesh).
-4. Any finger or hook change: run `cad/fingers.py` and confirm zero interference at every fit-test clearance, and that the hook stays captive when pulled apart.
+4. Any finger or dovetail change: run `cad/fingers.py` and confirm zero interference and a min gap equal to the clearance at every fit-test clearance, and that the dovetail collides when pulled apart sideways and when lifted.
 5. Update `CHANGELOG.md` and, if user-facing, the README.
 6. Commit with a clear message and push to `main`. Pages redeploys in about a minute.
 

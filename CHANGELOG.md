@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+
+The fingers now lock together with a dovetail only. The hook and simple tongue-and-groove joints are gone.
+
+- **Adjustable dovetail:** three new inputs under Tray: dovetail angle (15–60°, default 45°, which prints flat without support), depth (1–4 mm, default 2.5 mm) and fillet radius (0–1.5 mm, default 0.4 mm). A fillet of 0 gives sharp corners
+- **Beefy tongue:** the neck sizes itself to use all the height left after 1.6 mm skins above and below the groove, and never drops under 3.0 mm. At the defaults it's 3.8 mm (the hook neck was 2.6 mm). If a steep, deep setting would thin the skins past 1.2 mm, the depth is cut back and the checks say so
+- **Even clearance everywhere:** the groove is the neighbor's tongue grown by your clearance, so its floor corners get the fillet plus the clearance and its mouth gets the fillet minus the clearance. CadQuery confirms zero interference and a gap equal to the clearance at all five fit tests
+- **New checks:** Dovetail neck and Dovetail lock. Lock is how far the tongue tip hooks behind the neighbor's groove lip after both are rounded (1.2 mm at the defaults), and it flags settings that would let fingers slide apart sideways or that overhang too far to print cleanly
+- **Fusion parameters:** `DovetailAngle`, `DovetailDepth`, `DovetailFilletRadius`, `DovetailSkinThickness` and `DovetailNeckHeight` (an expression) replace the Hook parameters
+- **fingers.py:** new `--angle`, `--depth` and `--fillet` options (the `--joint` option is gone), true arcs in the STEP files, flat-bottomed fit test dimples, and a lifted-apart check. STEP and STL files moved to `cad/fingers/dovetail/`
+
 ## 1.2.0 — 2026-12-17
 
 From the first real print: the 0.2 mm fit test was a bit loose on a Bambu X1C, and the hook flexed.

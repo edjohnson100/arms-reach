@@ -28,7 +28,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 | **Saddle** | A plywood U with rubber faces that friction-fits over the arm. No clamps, no screws in the furniture. |
 | **Swivel** | A 4" lazy-susan bearing under a printed disc, so the tray swings away when you stand up. |
 | **Two-axis pivot** | A printed clevis and upright: J1 flips the tray up, J3 lowers it across your lap. |
-| **Sliding fingers** | Interleaved PETG fingers with a captive hook joint, half-lapped into ½" Baltic birch ends. Optional stainless rods for cantilevered setups. |
+| **Sliding fingers** | Interleaved PETG fingers locked by a captive dovetail on their side faces (angle, depth and fillet are adjustable), half-lapped into ½" Baltic birch ends. Optional stainless rods for cantilevered setups. |
 
 ![Exploded view](docs/images/exploded.jpg)
 
@@ -36,7 +36,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 
 1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
 2. **Model** — play the full motion, explode it, switch camera views, show dimensions.
-3. **Materials** — hardware, plywood cut list, and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the hook joint and rod channel.
+3. **Materials** — hardware, plywood cut list, and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
 4. **Build** — step-by-step assembly (click a step to see its parts) and a Markdown build sheet.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
@@ -49,8 +49,7 @@ index.html            The whole site: configurator, 3D model and build guide in 
 cad/
   fingers.py          CadQuery source for the sliding fingers and fit test
   clevis.py           CadQuery source for the pivot clevis and upright
-  fingers/hook/       STEP + STL, captive hook joint (recommended)
-  fingers/simple/     STEP + STL, original tongue and groove
+  fingers/dovetail/   STEP + STL, captive dovetail joint (default settings)
   pivot/              STEP + STL, clevis and upright
 assets/               Social preview image
 docs/images/          Screenshots
@@ -59,10 +58,10 @@ docs/images/          Screenshots
 The STEP files are sized for the default chair. To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
 
 ```bash
-python cad/fingers.py out --joint hook --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
+python cad/fingers.py out --angle 45 --depth 2.5 --fillet 0.4 --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
 ```
 
-`--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
+`--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
 
 ## Build it carefully
 
