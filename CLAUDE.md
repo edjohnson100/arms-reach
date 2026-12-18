@@ -1,0 +1,54 @@
+# CLAUDE.md — Arm's Reach
+
+Guidance for AI coding agents (Claude Code, Codex, Claude chat sessions) working in this repo.
+
+## What this is
+
+Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa arm, plus a free single-page configurator and build guide.
+
+- **Live site:** https://armsreach.makingwithanedj.com (GitHub Pages from `main` / root, custom domain via `CNAME`, HTTPS enforced)
+- **Owner:** Ed Johnson (edjohnson100). Ed is an expert Fusion user; explain code, not CAD basics.
+- **Status:** design theory, NOT built yet. Ed is printing fit tests now.
+
+## Repo layout
+
+| Path | What it is |
+|---|---|
+| `index.html` | The entire site: configurator, three.js model, tables, STL export, part previewer. One file, no build step. |
+| `cad/fingers.py` | CadQuery: fingers, fit tests, rod test. CLI: `--joint hook|simple --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause|bore` |
+| `cad/clevis.py` | CadQuery: pivot clevis and upright |
+| `cad/fingers/{hook,simple}/`, `cad/pivot/` | Generated STEP + STL for the default chair |
+| `assets/social-preview.png` | 1200×630 share image (og:image) |
+| `docs/images/` | README screenshots |
+| `CNAME`, `robots.txt` | GitHub Pages config — don't delete |
+
+## Ground rules
+
+1. **Never claim the design is tested or proven.** The "Design theory — not built yet" banner, header chip and README warning stay until Ed says his prototype works.
+2. **Fusion parameter names are full words in UpperCamelCase** (`ArmTopHeight`, never `ArmTopHt`). Ed searches Fusion's parameter list by partial word.
+3. **"Fit test", never "coupon."**
+4. **Keep it one self-contained `index.html`.** Libraries load from CDNs only: three.js r128 + OrbitControls + STLExporter (jsDelivr), JSZip 3.10.1 (cdnjs). No bundler, no frameworks.
+5. **Don't break saved data or links.** localStorage keys: `recliner-tray-v4` (inputs), `recliner-tray-labels`, `recliner-tray-laptop`. Old tab hashes (`#hardware`, `#cut`, `#print`, `#steps`, `#sheet`, `#checks`, `#params`) must keep redirecting via `ALIAS`.
+6. **Outside links** get `target="_blank" rel="noopener"`.
+7. **Licensing:** code is MIT (`LICENSE`), designs and docs are CC BY-NC-SA 4.0 (`LICENSE-DESIGN.md`). The Making With An EdJ name, badge and Ed's likeness are not licensed. New `.py` files get the SPDX MIT header.
+8. **Don't promote Ed's YouTube channel.** The Desktop Makes affiliate link lives only in the Help & About tab, with its disclosure.
+
+## Page structure (index.html)
+
+- Tabs: **Your chair** (`#fit`, landing) · **Model** · **Materials** (Hardware / Plywood / Print blocks) · **Build** (Assembly / Build sheet) · **Fusion** (Parameters / Design guide / MCP prompt) · **Help & About** (`#about`). Collapsible `details.blk` blocks start closed.
+- Flow: `FIELDS` → form → `calc(v)` returns `D` → `tables(D)` (hardware, cut, prints, params, steps, checks, build sheet, MCP prompt) and `build(D)` (3D scene). `refresh()` runs it all and rebuilds the STL buttons when the parts list changes.
+- STL parts: `stlParts()` → `stlOf(name)` (binary STL, mm, oriented for printing); `fingerGeo(clr, lengthIn, rootIn, holes)` builds fingers and fit tests. The pivot clevis/upright are embedded base64 STLs from `cad/clevis.py`.
+- Part previewer: `pvOpen(name)` in a `<dialog id="pv">`, with stencil-capped section cuts.
+- Hook joint (mm, from finger mid-height): tongue underside −4.2, reach 4.0, neck top +0.6, lip top +2.2, lip width 1.8, chamfer 0.5. **Keep `index.html` and `cad/fingers.py` identical when changing it.**
+- Style: Field Notes look. Indigo `#111335`, card `#212052`, lavender `#F3EFFF`, yellow `#FFD84B` (actions), purple `#7046B4` (card top borders), pink `#FF4FA8` (warnings, section caps). Arial body, Georgia titles, monospace labels. Square corners.
+
+## Before you push
+
+1. Syntax-check the main script: extract the `<script>` block and run `node --check`.
+2. Load the page headlessly and check for page errors on every tab you touched.
+3. Any STL change: download it and confirm every body is watertight (trimesh).
+4. Any finger or hook change: run `cad/fingers.py` and confirm zero interference at every fit-test clearance, and that the hook stays captive when pulled apart.
+5. Update `CHANGELOG.md` and, if user-facing, the README.
+6. Commit with a clear message and push to `main`. Pages redeploys in about a minute.
+
+If you're working from a Claude chat that also has the Arm's Reach artifact, update the artifact with the same `index.html` after pushing, so the two stay identical.
