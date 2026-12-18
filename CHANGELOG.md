@@ -9,6 +9,7 @@ The fingers now lock together with a dovetail only. The hook and simple tongue-a
 - **Even clearance everywhere:** the groove is the neighbor's tongue grown by your clearance, so its floor corners get the fillet plus the clearance and its mouth gets the fillet minus the clearance. CadQuery confirms zero interference and a gap equal to the clearance at all five fit tests
 - **New checks:** Dovetail neck and Dovetail lock. Lock is how far the tongue tip hooks behind the neighbor's groove lip after both are rounded (1.2 mm at the defaults), and it flags settings that would let fingers slide apart sideways or that overhang too far to print cleanly
 - **Fusion parameters:** `DovetailAngle`, `DovetailDepth`, `DovetailFilletRadius`, `DovetailSkinThickness` and `DovetailNeckHeight` (an expression) replace the Hook parameters
+- **Model tab:** the fingers in the 3D model now carry the real dovetail profile, the same one in the STLs, so you can see the tongues and grooves at the finger ends and on the edge fingers
 - **Seated view:** the camera sits farther back and a little higher, so it takes in the whole tray with the top of the backrest in the foreground
 - **fingers.py:** new `--angle`, `--depth` and `--fillet` options (the `--joint` option is gone), true arcs in the STEP files, flat-bottomed fit test dimples, and a lifted-apart check. STEP and STL files moved to `cad/fingers/dovetail/`
 

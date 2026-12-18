@@ -759,11 +759,15 @@ function build(D){
  RB(hg,mat.ply,0.05,1.8,-tT,0,zb,-1.0,0.5,[1,0,0,0],'sl',[0,6,0]);
  const rc=new THREE.Group();hg.add(rc);G.rc=rc;
  const RT=1.25,SR0=SL+F;
+ // fingers carry the real dovetail profile (same as the STLs), extruded along X
+ const fsh=new THREE.Shape(filletPts(...dvSection(D.fw*25.4-D.clr,D.dv,D.clr),4).map(([a,b])=>new THREE.Vector2(-a/25.4,b/25.4-tT)));
+ const fgeo=new THREE.ExtrudeGeometry(fsh,{depth:F,bevelEnabled:false,curveSegments:1});fgeo.applyMatrix4(new THREE.Matrix4().set(0,0,1,0,0,1,0,0,-1,0,0,0,0,0,0,1));
+ const FD=(par,m,x,z,tag,ex)=>{const me=new THREE.Mesh(fgeo,m.clone());me.position.set(x,0,z);par.add(me);return ud(me,m,tag,ex)};
  for(let i=0;i<D.n;i++){const z0=zf-(i+1)*D.fw+0.02,z1=zf-i*D.fw-0.02,zc=(z0+z1)/2;
-  if(i%2===0){B(hg,mat.pet,SL,SL+F,-tT,0,z0,z1,'fl',[0,8,0]);B(hg,mat.pet,SL-RT,SL,-tT,-tT/2,z0,z1,'fl',[0,8,0]);
+  if(i%2===0){FD(hg,mat.pet,SL,zc,'fl',[0,8,0]);B(hg,mat.pet,SL-RT,SL,-tT,-tT/2,z0,z1,'fl',[0,8,0]);
    for(const x of[SL-RT+0.3*RT,SL-RT+0.75*RT])C(hg,mat.stl,0.11,0.03,'y',x,0.005,zc,'scr',[0,12,0]);
    if(D.rodOn)C(hg,mat.stl,D.rodD/50.8,D.rodLen/25.4,'x',SL+F/2,-tT/2,zc,'rod',[0,10.5,0])}
-  else{B(rc,mat.pet,SL,SL+F,-tT,0,z0,z1,'fr',[0,10,0]);B(rc,mat.pet,SR0,SR0+RT,-tT,-tT/2,z0,z1,'fr',[0,10,0]);
+  else{FD(rc,mat.pet,SL,zc,'fr',[0,10,0]);B(rc,mat.pet,SR0,SR0+RT,-tT,-tT/2,z0,z1,'fr',[0,10,0]);
    for(const x of[SR0+RT-0.3*RT,SR0+RT-0.75*RT])C(rc,mat.stl,0.11,0.03,'y',x,0.005,zc,'scr',[0,13,0]);
    if(D.rodOn)C(rc,mat.stl,D.rodD/50.8,D.rodLen/25.4,'x',SL+F/2,-tT/2,zc,'rod',[0,12,0])}}
  B(rc,mat.ply,SR0,SR0+RT,-tT/2,0,zb,zf,'sr',[0,9,0]);
