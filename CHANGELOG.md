@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 — 2026-12-19
+
+- **Plywood cut list downloads:** two new buttons on the Materials tab's Plywood cut list, both built in your browser from your current design
+  - **Download cut list (PDF):** the cut list with your chair's numbers, how much plywood of each thickness to buy, and one page per part with a dimensioned drawing (decimal inches plus the nearest 1/16") at a true scale with a scale bar, so it measures right when printed at 100%. Each page shows the pivot notch, rabbet, swivel pocket and finger screw holes that part needs
+  - **Download DXF (CNC or Fusion):** every part as one closed outline in inches, laid out in two rows, with the swivel pocket, rabbet line, screw holes and part labels on their own layers (OUTLINE, POCKET, RABBET, DRILL, LABEL) so you can switch them off for cutting
+- The saddle top plate note now says where the swivel pocket sits in both terms: 2.25" in from the outer edge of the plate, which is 1.5" in from the outside of the arm
+- The PDF library (jsPDF 2.5.1, jsDelivr) loads only when you ask for a PDF; the DXF needs no library
+
 ## 1.13.0 — 2026-12-19
 
 - **Ed's chair is the starting point:** a fresh page and **Reset everything** now load Ed's recliner with Ed's measured chair, tray and finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods with a print pause). Your laptop and printer values are unchanged

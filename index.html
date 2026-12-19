@@ -225,6 +225,7 @@ legend{padding:0 6px;font-weight:500}
   <table class="stack" id="hw"><thead><tr><th>Qty</th><th>Item</th><th>Spec</th><th>Used for</th></tr></thead><tbody></tbody></table>
   </details>
   <details class="blk" id="cut"><summary><span class="kick">Cut</span><h3>Plywood cut list</h3></summary>
+  <div class="tot"><button id="plypdf">Download cut list (PDF)</button><button id="plydxf">Download DXF (CNC or Fusion)</button><span class="sub" id="plynote">Made from your design. The PDF has this list plus a dimensioned drawing of every part. The DXF is in inches: one closed outline per part, with pockets, rabbets, screw holes and labels on their own layers.</span></div>
   <table class="stack" id="ply"><thead><tr><th>Part</th><th>Qty</th><th>Stock</th><th>Size (L × W)</th><th>Notes</th></tr></thead><tbody></tbody></table>
   </details>
   <details class="blk" id="print"><summary><span class="kick">Print</span><h3>Print list (PETG) and STL files</h3></summary>
@@ -668,7 +669,7 @@ $('form').addEventListener('click',e=>{const b=e.target.closest('.flag button');
 /* ---------- tables ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fill=(id,rows)=>$(id).querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
-let HW=[],STEPS=[],PAR=[];
+let HW=[],STEPS=[],PAR=[],PLY=[];
 const FAV=new Set(['ArmTopHeight','MountArmWidth','SaddleLength','SaddleGapWidth','PivotRise','TrayThickness','TrayDepth','TrayLengthStowed','TrayExtension','SolidEndLength','FingerLength','FingerWidth','FingerCount']);
 function mcpPrompt(D,PAR){const v=D.v,pl=PAR.map(p=>`${p.n} = ${p.e}${p.c?'   // '+p.c:''}`).join('\n');
 return `You are helping me model "Arm's Reach", a flip-up laptop tray that friction-fits on the arm of ${({box:'a box-arm recliner',track:'a track-arm sofa',pillow:'an overstuffed chair',rolled:'a rolled-arm sofa',sloped:'a chair with a sloped arm top',open:'a chair with open wood arms'})[v.style]||'a recliner'}, in Autodesk Fusion through the Fusion MCP Server. Work in the design that is open now.
@@ -722,10 +723,10 @@ function tables(D){
  const pb=D.angle>0?` Bevel the top edge ${D.angle}° to match the arm's lean.`:'';
  if(D.acc.keys){HW.push([String(D.acc.keys),'Pan-head screws','#6 × 1" (or M3.5 × 25 mm)','Accessories: one up through each twist key into its accessory']);if(D.acc.stand.on&&D.acc.stand.ok)HW.push(['2','Rubber bumpers','Small, self-adhesive','Accessories: tops of the laptop stand risers'])}
  fill('hw',HW);
- fill('ply',[
+ fill('ply',PLY=[
   ['Left tray solid (pivot end)','1','1/2" Baltic birch',`${f2(D.S)} × ${f2(v.depth)}`,'1/2" radius outer corners, 1.8 × 2 notch at the pivot corner, 1/4" × 1-1/4" rabbet under the finger edge'],
   ['Right tray solid (free end)','1','1/2" Baltic birch',`${f2(D.S)} × ${f2(v.depth)}`,'1" radius outer corners, same rabbet mirrored'+(D.sup?', foot screws underneath':'')],
-  ['Saddle top plate','1','3/4" Baltic birch',`${f2(D.aM+1.5)} × ${f2(D.SLen)}`,'Stepped pocket, centered 1.5" in from the outer face and '+f2(D.pF)+'" back: 4-5/8" round × 3/16" deep for the swivel disc (so it stands 1/16" proud), then 4-1/8" square × 5/16" deeper for the bearing. Leaves 1/4" of plywood under it'],
+  ['Saddle top plate','1','3/4" Baltic birch',`${f2(D.aM+1.5)} × ${f2(D.SLen)}`,'Stepped pocket, centered 2.25" in from the outer edge of the plate (1.5" in from the outside of the arm) and '+f2(D.pF)+'" back from the front: 4-5/8" round × 3/16" deep for the swivel disc (so it stands 1/16" proud), then 4-1/8" square × 5/16" deeper for the bearing. Leaves 1/4" of plywood under it'],
   ['Saddle outer leg','1','3/4" Baltic birch',`6.75 × ${f2(D.SLen)}`,'Hangs 6" down the outside of the arm. 1" radius on the front bottom corner'],
   ['Saddle inner leg','1','3/4" Baltic birch',`${f2(D.inner)} × ${f2(D.SLen)}`,`Drops down the inside of the arm (${f2(v.gap)}" of room). Gap between rubber faces ${f2(D.aM-0.125)}" (about 1/8" squeeze).${pb}`],
  ]);
@@ -885,6 +886,130 @@ $('copycsv').onclick=async()=>{const q=s=>/[",\n]/.test(s)?'"'+String(s).replace
 $('copysheet').onclick=async()=>{try{await navigator.clipboard.writeText($('sheetTxt').textContent);$('copied2').textContent='Copied the build sheet'}catch(e){$('copied2').textContent='Copy was blocked. Select the text instead.'}};
 $('copy').onclick=async()=>{const t=HW.map(r=>r[0]+' × '+r[1]+': '+r[2]).join('\n');try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied '+HW.length+' lines'}catch(e){$('copied').textContent='Copy was blocked. Select the table instead.'}};
 
+/* ---------- plywood cut list: PDF + DXF, inches, built from the current design ---------- */
+const BU=Math.tan(Math.PI/8);// DXF bulge for a 90° arc
+const fr16=x=>{let w=Math.floor(x+1/32),s=Math.round((x-w)*16),d=16;if(s<0)s=0;while(s&&s%2===0){s/=2;d/=2}return s?(w?w+'-':'')+s+'/'+d:String(w)};
+function plyParts(D){const v=D.v,S=D.S,dp=v.depth,RT=1.25,hr=4.5/25.4/2,SL=D.SLen,Wd=D.aM+1.5,ny0=dp-D.pF-1,ny1=dp-D.pF+1,h=D.n/2;
+ // screw holes: two per finger, centred on each finger's strip (lane 0 is the front strip)
+ const holes=(xs,p)=>{const o=[];for(let i=p;i<D.n;i+=2)for(const x of xs)o.push({l:'DRILL',x,y:dp-(i+0.5)*D.fw,r:hr});return o};
+ const sq=(cx,cy,a)=>[[cx-a,cy-a,0],[cx+a,cy-a,0],[cx+a,cy+a,0],[cx-a,cy+a,0]];
+ const sx=2.25,sy=D.pF,bev=D.angle>0?` Bevel the top edge ${D.angle}° to match the arm's lean.`:'';
+ const P=[
+  {name:'Left tray solid (pivot end)',qty:1,stock:'1/2" Baltic birch',L:S,W:dp,view:'Top face. Front edge at the top, pivot end on the left, finger edge on the right.',
+   out:[[S,0,0],[S,dp,0],[0.5,dp,BU],[0,dp-0.5,0],[0,ny1,0],[1.8,ny1,0],[1.8,ny0,0],[0,ny0,0],[0,0.5,BU],[0.5,0,0]],
+   lines:[{l:'RABBET',a:[S-RT,0],b:[S-RT,dp]}],circ:holes([S-0.875,S-0.3125],0),
+   dims:[{a:[0,0],b:[S,0],ax:'x',at:-0.6},{a:[S,0],b:[S,dp],ax:'y',at:S+0.6},{a:[0,ny0],b:[0,ny1],ax:'y',at:-0.6},{a:[0,ny1],b:[0,dp],ax:'y',at:-0.6},{a:[0,dp],b:[1.8,ny1],ax:'x',at:dp+0.6},{a:[S-RT,dp],b:[S,dp],ax:'x',at:dp+0.6}],
+   note:`Outer corners 1/2" radius. Pivot notch 1.8" deep × 2" wide, its far side ${f2(D.pF-1)}" from the front edge. Rabbet underneath along the finger edge (dashed): 1-1/4" wide, 1/4" deep, leaving a 1/4" lip. Screw holes (${h} fingers × 2): 4.5 mm for M4, countersunk from the top, 5/16" and 7/8" in from the finger edge, centred on every other ${f2(D.fw)}" strip starting at the front. You can also mark them from the fingers at assembly.`},
+  {name:'Right tray solid (free end)',qty:1,stock:'1/2" Baltic birch',L:S,W:dp,view:'Top face. Front edge at the top, finger edge on the left, free end on the right.',
+   out:[[0,0,0],[S-1,0,BU],[S,1,0],[S,dp-1,BU],[S-1,dp,0],[0,dp,0]],
+   lines:[{l:'RABBET',a:[RT,0],b:[RT,dp]}],circ:holes([0.3125,0.875],1),
+   dims:[{a:[0,0],b:[S,0],ax:'x',at:-0.6},{a:[S,0],b:[S,dp],ax:'y',at:S+0.6},{a:[0,dp],b:[RT,dp],ax:'x',at:dp+0.6}],
+   note:`Far corners 1" radius. Same rabbet underneath along the finger edge (dashed), mirrored. Screw holes for the other ${h} fingers, on the strips the left solid skips.`+(D.sup?' The far-arm foot screws on underneath: locate it at assembly.':'')},
+  {name:'Saddle top plate',qty:1,stock:'3/4" Baltic birch',L:SL,W:Wd,view:'Top face. Front of the arm on the left, outside of the arm at the bottom.',
+   out:[[0.5,0,0],[SL,0,0],[SL,Wd,0],[0.5,Wd,BU],[0,Wd-0.5,0],[0,0.5,BU]],
+   lines:[],circ:[{l:'POCKET',x:sy,y:sx,r:4.625/2}],poly:[{l:'POCKET',pts:sq(sy,sx,4.125/2)}],
+   dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,Wd],ax:'y',at:SL+0.6},{a:[0,Wd],b:[sy,sx],ax:'x',at:Wd+0.6},{a:[0,0],b:[sy,sx],ax:'y',at:-0.6}],
+   note:`Front corners 1/2" radius. Stepped pocket from the top, centred ${f2(sy)}" back from the front and 2.25" in from the outer edge (1.5" in from the outside of the arm): 4-5/8" round × 3/16" deep for the swivel disc, then 4-1/8" square × 5/16" deeper for the bearing, leaving 1/4" of plywood under it.`},
+  {name:'Saddle outer leg',qty:1,stock:'3/4" Baltic birch',L:SL,W:6.75,view:'Outside face. Front of the arm on the left, bottom edge at the bottom.',
+   out:[[1,0,0],[SL,0,0],[SL,6.75,0],[0,6.75,0],[0,1,BU]],lines:[],circ:[],
+   dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,6.75],ax:'y',at:SL+0.6}],
+   note:'Hangs down the outside of the arm. Front bottom corner 1" radius. Rubber goes on the inside face.'},
+  {name:'Saddle inner leg',qty:1,stock:'3/4" Baltic birch',L:SL,W:D.inner,view:'Seat-side face. Front of the arm on the left, bottom edge at the bottom.',
+   out:[[0,0,0],[SL,0,0],[SL,D.inner,0],[0,D.inner,0]],lines:[],circ:[],
+   dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,D.inner],ax:'y',at:SL+0.6}],
+   note:`Drops down the inside of the arm (${f2(v.gap)}" of room). Rubber goes on the arm-side face.${bev}`}];
+ return P}
+function plyDXF(D){const P=plyParts(D),o=[],g=(c,x)=>o.push(c,x),n=x=>(+x).toFixed(4),
+ asc=s=>String(s).replace(/×/g,'x').replace(/°/g,'%%d').replace(/[^\x20-\x7E]/g,'');
+ const LAY=[['OUTLINE',7,'CONTINUOUS'],['POCKET',1,'CONTINUOUS'],['RABBET',3,'DASHED'],['DRILL',5,'CONTINUOUS'],['LABEL',2,'CONTINUOUS']];
+ g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');g(9,'$INSUNITS');g(70,1);g(0,'ENDSEC');
+ g(0,'SECTION');g(2,'TABLES');
+ g(0,'TABLE');g(2,'LTYPE');g(70,2);
+ g(0,'LTYPE');g(2,'CONTINUOUS');g(70,0);g(3,'Solid line');g(72,65);g(73,0);g(40,'0.0');
+ g(0,'LTYPE');g(2,'DASHED');g(70,0);g(3,'__ __ __');g(72,65);g(73,2);g(40,'0.375');g(49,'0.25');g(49,'-0.125');g(0,'ENDTAB');
+ g(0,'TABLE');g(2,'LAYER');g(70,LAY.length);for(const[l,c,t]of LAY){g(0,'LAYER');g(2,l);g(70,0);g(62,c);g(6,t)}g(0,'ENDTAB');
+ g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');
+ const pl=(l,pts,ox,oy)=>{g(0,'POLYLINE');g(8,l);g(66,1);g(10,'0.0');g(20,'0.0');g(30,'0.0');g(70,1);
+  for(const[x,y,b]of pts){g(0,'VERTEX');g(8,l);g(10,n(ox+x));g(20,n(oy+y));g(30,'0.0');if(b)g(42,n(b))}g(0,'SEQEND');g(8,l)};
+ const tx=(s,x,y,hgt)=>{g(0,'TEXT');g(8,'LABEL');g(10,n(x));g(20,n(y));g(30,'0.0');g(40,n(hgt));g(1,asc(s))};
+ // lay the parts out in two rows: tray solids, then the saddle
+ let ox=0,oy=0,rowH=0;const GAP=2;
+ P.forEach((p,i)=>{if(i===2){oy-=rowH+GAP+1.2;ox=0;rowH=0}
+  const y0=oy-p.W;pl('OUTLINE',p.out,ox,y0);for(const q of p.poly||[])pl(q.l,q.pts,ox,y0);
+  for(const ln of p.lines){g(0,'LINE');g(8,ln.l);g(10,n(ox+ln.a[0]));g(20,n(y0+ln.a[1]));g(30,'0.0');g(11,n(ox+ln.b[0]));g(21,n(y0+ln.b[1]));g(31,'0.0')}
+  for(const c of p.circ){g(0,'CIRCLE');g(8,c.l);g(10,n(ox+c.x));g(20,n(y0+c.y));g(30,'0.0');g(40,n(c.r))}
+  tx(p.name,ox,oy+0.75,0.3);tx(`${p.stock}, qty ${p.qty}, ${f2(p.L)} x ${f2(p.W)} in`,ox,oy+0.3,0.2);
+  ox+=p.L+GAP;rowH=Math.max(rowH,p.W)});
+ g(0,'ENDSEC');g(0,'EOF');return o.join('\n')+'\n'}
+// jsPDF loads only when someone asks for a PDF
+let jspdfP=null;
+const loadPDF=()=>window.jspdf?Promise.resolve(window.jspdf):(jspdfP=jspdfP||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('the PDF library did not start'));s.onerror=()=>{jspdfP=null;s.remove();no(new Error('could not reach the PDF library. Check your connection and try again'))};document.head.appendChild(s)}));
+function bulgePts(pts,seg=12){const o=[];for(let i=0;i<pts.length;i++){const[x0,y0,b]=pts[i],[x1,y1]=pts[(i+1)%pts.length];o.push([x0,y0]);if(!b)continue;
+ const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy),k=d/2*(1-b*b)/(2*b),cx=(x0+x1)/2-dy/d*k,cy=(y0+y1)/2+dx/d*k,a0=Math.atan2(y0-cy,x0-cx),th=4*Math.atan(b),r=Math.hypot(x0-cx,y0-cy);
+ for(let j=1;j<seg;j++){const a=a0+th*j/seg;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}}return o}
+async function plyPDF(D){const{jsPDF}=await loadPDF(),doc=new jsPDF({unit:'in',format:'letter'}),P=plyParts(D),v=D.v,PW=8.5,PH=11,M=0.5,CW=PW-2*M;
+ const T=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u2010-\u2012\u2212]/g,'-').replace(/[^\x20-\xFF\u2013\u2014\u2022]/g,'');
+ const ink=[17,19,53],sub=[90,90,120],pink=[255,79,168],pur=[112,70,180];
+ const col=c=>{doc.setTextColor(...c)},font=(st,sz)=>{doc.setFont('helvetica',st);doc.setFontSize(sz)};
+ const foot=()=>{font('normal',8);col(sub);doc.text(T("Arm's Reach · plywood cut list · design theory, not built yet · armsreach.makingwithanedj.com"),M,PH-0.3);doc.text('Page '+doc.getNumberOfPages(),PW-M,PH-0.3,{align:'right'})};
+ // page 1: summary + table
+ doc.setFillColor(...ink);doc.rect(0,0,PW,0.95,'F');doc.setFillColor(...pink);doc.rect(0,0.95,PW,0.05,'F');
+ doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text(T("Arm's Reach plywood cut list"),M,0.6);
+ let y=1.35;font('normal',10);col(ink);
+ const sum=T(`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}". All sizes in inches, length × width.`);
+ for(const l of doc.splitTextToSize(sum,CW)){doc.text(l,M,y);y+=0.18}
+ y+=0.08;doc.setDrawColor(...pink);doc.setLineWidth(0.02);doc.setFillColor(255,240,248);
+ const warn=doc.splitTextToSize(T('Design theory, not built yet. Check every size against your own chair before you cut, and print the fit tests before the fingers.'),CW-0.3);
+ doc.rect(M,y,CW,warn.length*0.17+0.2,'FD');font('bold',9.5);col([140,20,80]);warn.forEach((l,i)=>doc.text(l,M+0.15,y+0.25+i*0.17));y+=warn.length*0.17+0.45;
+ const cols=[['Part',1.55],['Qty',0.4],['Stock',1.15],['Size (L × W)',1.15],['Notes',CW-4.25]];
+ const head=()=>{doc.setFillColor(...pur);doc.rect(M,y,CW,0.28,'F');font('bold',9);doc.setTextColor(255,255,255);let x=M+0.06;for(const[c,w]of cols){doc.text(T(c),x,y+0.19);x+=w}y+=0.36};
+ head();
+ for(const r of PLY){font('normal',8.5);const cells=r.map((c,i)=>doc.splitTextToSize(T(c),cols[i][1]-0.12)),hh=Math.max(...cells.map(c=>c.length))*0.15+0.1;
+  if(y+hh>PH-0.6){foot();doc.addPage();y=M;head()}
+  let x=M+0.06;cells.forEach((c,i)=>{font(i===0?'bold':'normal',8.5);col(ink);c.forEach((l,j)=>doc.text(l,x,y+0.04+j*0.15));x+=cols[i][1]});
+  y+=hh;doc.setDrawColor(200,200,215);doc.setLineWidth(0.005);doc.line(M,y-0.06,M+CW,y-0.06)}
+ // stock totals
+ const st={};for(const p of P){const s=st[p.stock]||(st[p.stock]={n:0,a:0,L:0,W:0});s.n+=p.qty;s.a+=p.qty*p.L*p.W;s.L=Math.max(s.L,Math.max(p.L,p.W));s.W=Math.max(s.W,Math.min(p.L,p.W))}
+ y+=0.2;if(y>PH-1.4){foot();doc.addPage();y=M}
+ font('bold',11);col(ink);doc.text('Plywood to buy',M,y);y+=0.22;font('normal',9.5);
+ for(const[k,s]of Object.entries(st)){doc.text(T(`• ${k}: ${s.n} parts, ${(s.a/144).toFixed(2)} sq ft of parts. Largest piece ${f2(s.L)}" × ${f2(s.W)}". Allow extra for saw kerf and squaring up.`),M+0.1,y);y+=0.18}
+ y+=0.1;font('normal',9);col(sub);for(const l of doc.splitTextToSize(T('The next pages draw each part with its key sizes. Print at 100% (Actual size) so the scale bar on each page measures true. The DXF download has the same outlines for a CNC or a Fusion sketch.'),CW)){doc.text(l,M,y);y+=0.16}
+ foot();
+ // one page per part
+ const SC=[1,1/2,1/3,1/4,1/5,1/6,1/8,1/10,1/12,1/16];
+ for(const p of P){doc.addPage();let y=M+0.1;
+  doc.setFillColor(...pur);doc.rect(M,y-0.1,CW,0.05,'F');doc.setFont('times','bold');doc.setFontSize(17);col(ink);doc.text(T(p.name),M,y+0.3);
+  font('normal',10);col(sub);doc.text(T(`${p.stock} · qty ${p.qty} · ${f2(p.L)}" × ${f2(p.W)}" (${fr16(p.L)}" × ${fr16(p.W)}")`),M,y+0.55);
+  doc.text(T(p.view),M,y+0.75);
+  const nl=doc.splitTextToSize(T(p.note),CW);const top=y+1.05,bot=PH-0.75-nl.length*0.17-0.35,aw=CW,ah=bot-top;
+  const mx=1.3,my=1.3,s=SC.find(k=>(p.L+2*mx)*k<=aw&&(p.W+2*my)*k<=ah)||SC[SC.length-1];
+  const X0=M+(aw-p.L*s)/2,Y0=top+(ah+p.W*s)/2,X=x=>X0+x*s,Y=y=>Y0-y*s;
+  const poly=(pts,mode)=>{const q=bulgePts(pts);doc.lines(q.slice(1).map((pt,i)=>[(pt[0]-q[i][0])*s,-(pt[1]-q[i][1])*s]),X(q[0][0]),Y(q[0][1]),[1,1],mode,true)};
+  doc.setFillColor(243,239,255);doc.setDrawColor(...ink);doc.setLineWidth(0.02);poly(p.out,'FD');
+  doc.setDrawColor(220,40,60);doc.setLineWidth(0.012);for(const c of p.circ.filter(c=>c.l==='POCKET'))doc.circle(X(c.x),Y(c.y),c.r*s,'S');for(const q of p.poly||[])poly(q.pts,'S');
+  doc.setDrawColor(40,140,80);doc.setLineDashPattern([0.08,0.05],0);for(const l of p.lines)doc.line(X(l.a[0]),Y(l.a[1]),X(l.b[0]),Y(l.b[1]));doc.setLineDashPattern([],0);
+  doc.setDrawColor(30,90,200);doc.setLineWidth(0.01);for(const c of p.circ.filter(c=>c.l==='DRILL'))doc.circle(X(c.x),Y(c.y),Math.max(c.r*s,0.025),'S');
+  // dimensions
+  doc.setDrawColor(90,90,120);doc.setFillColor(90,90,120);doc.setLineWidth(0.007);
+  for(const d of p.dims){const len=Math.abs(d.ax==='x'?d.b[0]-d.a[0]:d.b[1]-d.a[1]);if(len<0.01)continue;
+   const t2=f2(len)+'"',t=fr16(len)===f2(len)?t2:`${t2} (${fr16(len)})`,ar=0.07;font('normal',8);
+   if(d.ax==='x'){const yy=Y(d.at),x1=X(Math.min(d.a[0],d.b[0])),x2=X(Math.max(d.a[0],d.b[0])),dn=d.at<Math.min(d.a[1],d.b[1]);
+    for(const pt of[d.a,d.b])doc.line(X(pt[0]),Y(pt[1])+(dn?0.04:-0.04),X(pt[0]),yy+(dn?0.06:-0.06));
+    doc.line(x1,yy,x2,yy);doc.triangle(x1,yy,x1+ar,yy-ar/3,x1+ar,yy+ar/3,'F');doc.triangle(x2,yy,x2-ar,yy-ar/3,x2-ar,yy+ar/3,'F');
+    const tt=doc.getTextWidth(t)+0.1<x2-x1?t:t2;col([60,60,90]);doc.text(tt,(x1+x2)/2,yy-0.05,{align:'center'})}
+   else{const xx=X(d.at),y1=Y(Math.min(d.a[1],d.b[1])),y2=Y(Math.max(d.a[1],d.b[1])),lf=d.at<Math.min(d.a[0],d.b[0]);
+    for(const pt of[d.a,d.b])doc.line(X(pt[0])+(lf?-0.04:0.04),Y(pt[1]),xx+(lf?-0.06:0.06),Y(pt[1]));
+    doc.line(xx,y1,xx,y2);doc.triangle(xx,y1,xx-ar/3,y1-ar,xx+ar/3,y1-ar,'F');doc.triangle(xx,y2,xx-ar/3,y2+ar,xx+ar/3,y2+ar,'F');
+    const tt=doc.getTextWidth(t)+0.1<y1-y2?t:t2,tw=doc.getTextWidth(tt);col([60,60,90]);doc.text(tt,xx-0.05,(y1+y2)/2+tw/2,{angle:90})}}
+  // scale bar
+  const sb=s>=1/3?1:s>=1/6?2:6,bx=M,by=bot+0.2;doc.setDrawColor(...ink);doc.setLineWidth(0.015);doc.line(bx,by,bx+sb*s,by);doc.line(bx,by-0.05,bx,by+0.05);doc.line(bx+sb*s,by-0.05,bx+sb*s,by+0.05);
+  font('normal',8);col(sub);doc.text(T(`${sb}" at scale 1:${Math.round(1/s)} when printed at 100%`),bx+sb*s+0.12,by+0.03);
+  {let lx=PW-M;font('normal',8);for(const[on,c,txt]of[[p.circ.some(c=>c.l==='DRILL'),[30,90,200],'Screw holes'],[p.lines.length,[40,140,80],'Rabbet underneath (dashed)'],[p.circ.some(c=>c.l==='POCKET'),[220,40,60],'Pocket']])if(on){doc.setTextColor(...c);doc.text(txt,lx,by+0.03,{align:'right'});lx-=doc.getTextWidth(txt)+0.25}}
+  font('normal',9.5);col(ink);nl.forEach((l,i)=>doc.text(l,M,bot+0.5+i*0.17));
+  foot()}
+ return doc.output('blob')}
+$('plydxf').onclick=()=>{try{save(new Blob([plyDXF(D)],{type:'application/dxf'}),'arms-reach-plywood.dxf','plynote')}catch(e){$('plynote').textContent='Could not build the DXF: '+e.message}};
+$('plypdf').onclick=async()=>{const b=$('plypdf'),t=b.textContent;b.disabled=true;b.textContent='Building PDF…';try{await save(await plyPDF(D),'arms-reach-cut-list.pdf','plynote')}catch(e){$('plynote').textContent='Could not build the PDF: '+e.message}finally{b.disabled=false;b.textContent=t}};
 const TABS=['fit','model','materials','build','fusion','about'],ALIAS={howto:'about',checks:'fit',hardware:'materials',cut:'materials',print:'materials',steps:'build',sheet:'build',params:'fusion'};
 function showTab(id,focus){let blk=ALIAS[id]?id:null;if(blk)id=ALIAS[id];if(!TABS.includes(id))id='fit';
  const sg=$('stage');if(id==='fit')$('dock').prepend(sg);else if(sg.parentNode.id==='dock')document.querySelector('.viewer').prepend(sg);
@@ -1402,8 +1527,8 @@ button{border-radius:0;background:#212052;border-color:#4A4A8A;color:var(--ink);
 button:hover{border-color:var(--acc)}
 button.on,button[aria-pressed=true].on{background:var(--acc);border-color:var(--acc);color:#15231F}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #00D6EE;outline-offset:2px}
-#play,#copy,#copysheet,#copycsv,.dl .all{background:var(--acc);border-color:var(--acc);color:#15231F}
-#play:hover,#copy:hover,#copysheet:hover,#copycsv:hover,.dl .all:hover{background:#FFE888;transform:translateY(-2px)}
+#play,#copy,#copysheet,#copycsv,#plypdf,.dl .all{background:var(--acc);border-color:var(--acc);color:#15231F}
+#play:hover,#copy:hover,#copysheet:hover,#copycsv:hover,#plypdf:hover,.dl .all:hover{background:#FFE888;transform:translateY(-2px)}
 #play.on{background:#FF4FA8;border-color:#FF4FA8;color:#fff}
 select,.f input[type=number]{border-radius:2px;background:#15173D;border:1px solid #6766A3;color:#fff}
 select:focus-visible,.f input[type=number]:focus-visible{outline:2px solid var(--acc)}

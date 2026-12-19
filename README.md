@@ -36,7 +36,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 
 1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
 2. **Model** — play the full motion, explode it, switch camera views, show dimensions. Below the model, **Accessories** adds twist-lock add-ons (a laptop stand and a cupholder so far) that lock into the open slots between the fingers, with STLs sized to your tray.
-3. **Materials** — hardware, plywood cut list, and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
+3. **Materials** — hardware, plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
 4. **Build** — step-by-step assembly (click a step to see its parts) and a Markdown build sheet.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
