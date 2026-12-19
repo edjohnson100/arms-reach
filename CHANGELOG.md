@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.3 — 2026-12-19
+
+- **Bed size for the overlap you set:** when Finger overlap is trimmed to fit your bed, the warning, the line under Finger overlap and the overlap check now say how long the fingers would be at the overlap you typed, and what bed prints them: the length needed along one side, or the smallest square bed that takes them corner to corner. Handy for asking a friend with a bigger printer, or a print service
+
 ## 1.11.2 — 2026-12-19
 
 - **Accessories are made for your tray:** the Accessories section now says plainly that accessories are sized to the fingers you print (count, width, clearance and dovetail). If you change those after printing, the accessories you have may not fit, so reprint the keys and stand parts. The print list's twist key row names the finger settings it was sized for
