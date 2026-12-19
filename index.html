@@ -270,7 +270,7 @@ legend{padding:0 6px;font-weight:500}
    <div>
     <h3 id="howto">How to use it</h3>
     <ol>
-     <li><b>Measure your chair.</b> On the Your chair tab, pick the template closest to your chair, then enter the arm height, both arm widths, the inside width at the arm tops, the flat length of the arm, the cushion gap, and your thigh clearance. Left and right are as you sit in the chair. The live model next to the form updates as you type.</li>
+     <li><b>Measure your chair.</b> On the Your chair tab, pick the template closest to your chair, then enter the arm height, both arm widths, the inside width at the arm tops, the flat length of the arm, the seat drop, the room down the inside of the arm, and your thigh clearance. Left and right are as you sit in the chair. The live model next to the form updates as you type.</li>
      <li><b>Pick a mount side.</b> On the Model tab, choose the arm the saddle goes on.</li>
      <li><b>Read the verdict.</b> The badge in the header shows whether the tray reaches the far arm or is cantilevered. The Your chair tab shows a count when something needs a look. Open Fit and load checks below the form to see each check and what it measures.</li>
      <li><b>Explore the motion.</b> Use the position buttons, sliders or Play full sequence. Camera views jump to Front, Side, Top or your seated eye point. Turn on dimensions, part labels or the seated figure when you want them.</li>
@@ -317,17 +317,17 @@ window.TRAY_STL={pivot_clevis:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 const RODS={none:['None',0],'i1/8':['1/8"',3.175],'i5/32':['5/32"',3.969],'i3/16':['3/16"',4.7625],'i1/4':['1/4"',6.35],m3:['3 mm',3],m4:['4 mm',4],m5:['5 mm',5],m6:['6 mm',6]};
 const RODOPT=[['','',[['none','None']]],['Imperial','',['i1/8','i5/32','i3/16','i1/4'].map(k=>[k,RODS[k][0]])],['Metric','',['m3','m4','m5','m6'].map(k=>[k,RODS[k][0]])]];
 const STY={
- box:{n:"Ed's recliner",d:'Box arm, flat top, curves down at the back',v:{armH:23.5,armL:4.5,armR:4.5,inside:22.75,angle:0,flat:12,gap:3,thighClr:2.75,slope:0},
+ box:{n:"Ed's recliner",d:'Box arm, flat top, curves down at the back',v:{armH:23.5,armL:4.5,armR:4.5,inside:22.75,angle:0,flat:12,gap:3,thighClr:2.75,slope:0,seatDrop:6},
   svg:'<rect x="22" y="8" width="20" height="36" rx="3"/>'},
- track:{n:'Track arm',d:'Modern sofa: square, long and flat',v:{armH:25,armL:5.5,armR:5.5,inside:24,angle:0,flat:30,gap:2,thighClr:3,slope:0},
+ track:{n:'Track arm',d:'Modern sofa: square, long and flat',v:{armH:25,armL:5.5,armR:5.5,inside:24,angle:0,flat:30,gap:2,thighClr:3,slope:0,seatDrop:7},
   svg:'<rect x="19" y="6" width="26" height="38" rx="1"/>'},
- pillow:{n:'Overstuffed',d:'Pillow-top arm with a soft, rounded crown',v:{armH:25,armL:7,armR:7,inside:21,angle:4,flat:20,gap:2.5,thighClr:2.5,slope:0},
+ pillow:{n:'Overstuffed',d:'Pillow-top arm with a soft, rounded crown',v:{armH:25,armL:7,armR:7,inside:21,angle:4,flat:20,gap:2.5,thighClr:2.5,slope:0,seatDrop:6.5},
   svg:'<path d="M15 44V20Q15 4 32 4Q49 4 49 20V44Z"/>'},
- rolled:{n:'Rolled arm',d:'Classic sofa scroll that flares outward',v:{armH:25.5,armL:6.5,armR:6.5,inside:22,angle:0,flat:30,gap:2,thighClr:3,slope:0},
+ rolled:{n:'Rolled arm',d:'Classic sofa scroll that flares outward',v:{armH:25.5,armL:6.5,armR:6.5,inside:22,angle:0,flat:30,gap:2,thighClr:3,slope:0,seatDrop:7},
   svg:'<circle cx="27" cy="15" r="11"/><rect x="27" y="4" width="18" height="40" rx="2"/><rect x="25" y="20" width="20" height="24"/>'},
- sloped:{n:'Sloped top',d:'Top drops toward the seat',v:{armH:24,armL:5,armR:5,inside:22,angle:0,flat:16,gap:2.5,thighClr:2.75,slope:8},
+ sloped:{n:'Sloped top',d:'Top drops toward the seat',v:{armH:24,armL:5,armR:5,inside:22,angle:0,flat:16,gap:2.5,thighClr:2.75,slope:8,seatDrop:6.5},
   svg:'<path d="M20 4L44 11V44H20Z"/>'},
- open:{n:'Open wood arm',d:'Board armrest on posts, open below',v:{armH:25,armL:3.5,armR:3.5,inside:22,angle:0,flat:20,gap:3,thighClr:3,slope:0},
+ open:{n:'Open wood arm',d:'Board armrest on posts, open below',v:{armH:25,armL:3.5,armR:3.5,inside:22,angle:0,flat:20,gap:3,thighClr:3,slope:0,seatDrop:8},
   svg:'<rect x="14" y="6" width="36" height="6" rx="1"/><rect x="28" y="12" width="8" height="32"/>'}};
 const STYOPT=[['','',Object.entries(STY).map(([k,s])=>[k,s.n])]];
 const FIELDS=[
@@ -340,7 +340,8 @@ const FIELDS=[
  ['angle','Arm inner face lean','0 = square; leans in toward the seat','°',0,0,30,1],
  ['slope','Arm top slope','sloped tops: drop toward the seat','°',0,0,20,1],
  ['flat','Flat arm length','from the front, before it curves','in',12,4,30,0.5],
- ['gap','Cushion gap depth','beside the mount arm','in',3,1,8,0.25],
+ ['seatDrop','Seat below arm top','arm top down to the seat cushion, where the tray spans','in',6,3,12,0.25],
+ ['gap','Room down the inside of the arm','how far a board can slide down between the mount arm and the cushion','in',3,1,12,0.25],
  ['thighClr','Thigh clearance','below a straightedge on the arms','in',2.75,0,8,0.25],
 ]],
 ['Tray',[
@@ -443,7 +444,9 @@ function calc(v){
  if(orient==='too long')W.push(`Each finger is ${Math.round(fmm)} mm long, too long for a ${bX} × ${bY} mm bed even diagonally. Shorten the deployed length, use more (narrower) fingers, or split the fingers.`);
  const SLen=Math.min(10,v.flat),pF=Math.max(2,Math.min(v.pivot,SLen-2.5,v.depth-2));
  if(v.flat<8)W.push(`Only ${f2(v.flat)}" of flat arm: the saddle gets short and will rock more easily when you swing the tray away.`);
- const inner=Math.max(1,Math.min(2.5,v.gap-0.5));
+ const inner=Math.max(1,Math.min(10,v.gap-0.5));
+ if(inner>4)W.push(`The saddle's inner leg is ${f2(inner)}" long. Before you cut it, recline all the way and swing the tray to check the cushion clears it, and that the cushion doesn't push the leg out. A long leg also levers harder on the arm when you swing away.`);
+ if(v.thighClr>=v.seatDrop)W.push(`Thigh clearance (${f2(v.thighClr)}") is as big as the seat drop (${f2(v.seatDrop)}"), which would put the top of your thighs below the cushion. Measure both again.`);
  const thigh=v.thighClr+(deck-0.5-H);
  const stowF=deck-Lc,trayWt=0.025*Lt*v.depth*0.5,trayWc=0.025*Lc*v.depth*0.5;
  const swingC=(v.lapWt+trayWc)*Math.max(0,Lc/2-pF),swingE=(v.lapWt+trayWt)*Math.max(0,Lt/2-pF),hold=swingC/SLen;
@@ -527,7 +530,7 @@ function tables(D){
   ['Right tray solid (free end)','1','1/2" Baltic birch',`${f2(D.S)} × ${f2(v.depth)}`,'1" radius outer corners, same rabbet mirrored'+(D.sup?', foot screws underneath':'')],
   ['Saddle top plate','1','3/4" Baltic birch',`${f2(D.aM+1.5)} × ${f2(D.SLen)}`,'Stepped pocket, centered 1.5" in from the outer face and '+f2(D.pF)+'" back: 4-5/8" round × 3/16" deep for the swivel disc (so it stands 1/16" proud), then 4-1/8" square × 5/16" deeper for the bearing. Leaves 1/4" of plywood under it'],
   ['Saddle outer leg','1','3/4" Baltic birch',`6.75 × ${f2(D.SLen)}`,'Hangs 6" down the outside of the arm. 1" radius on the front bottom corner'],
-  ['Saddle inner leg','1','3/4" Baltic birch',`${f2(D.inner)} × ${f2(D.SLen)}`,`Drops into the ${f2(v.gap)}" cushion gap. Gap between rubber faces ${f2(D.aM-0.125)}" (about 1/8" squeeze).${pb}`],
+  ['Saddle inner leg','1','3/4" Baltic birch',`${f2(D.inner)} × ${f2(D.SLen)}`,`Drops down the inside of the arm (${f2(v.gap)}" of room). Gap between rubber faces ${f2(D.aM-0.125)}" (about 1/8" squeeze).${pb}`],
  ]);
  const ori=D.orient==='straight'?'Flat, straight on the bed':D.orient==='diagonal'?'Flat, placed diagonally':'Too long for the bed: split or shorten';
  const pr=[
@@ -550,7 +553,7 @@ function tables(D){
   P1('ArmTopHeight','in',D.H,'Arm top above floor'),P1('MountArmWidth','in',D.aM,'Width of the arm the saddle sits on'),P1('FarArmWidth','in',D.aF,'Width of the opposite arm'),
   P1('ArmInsideWidth','in',v.inside,'Between arms at the top'),P1('ArmLeanAngle','deg',D.angle,'Inner face lean'),
   P1('SaddleLength','in',D.SLen,'Saddle length along the arm from the front'),P1('SaddleSqueeze','in',0.125,'Friction squeeze into the upholstery'),
-  PX2('SaddleGapWidth','in','MountArmWidth - SaddleSqueeze',D.aM-0.125,'Between rubber faces'),P1('SaddleInnerLegLength','in',D.inner,'Into the cushion gap'),P1('SaddleOuterLegLength','in',6,'Down the outside of the arm'),
+  PX2('SaddleGapWidth','in','MountArmWidth - SaddleSqueeze',D.aM-0.125,'Between rubber faces'),P1('SaddleInnerLegLength','in',D.inner,'Down the inside of the arm, beside the cushion'),P1('SaddleOuterLegLength','in',6,'Down the outside of the arm'),
   P1('SaddlePlywoodThickness','in',0.75,'Saddle plywood'),P1('TrayThickness','in',0.5,'Tray plywood and fingers'),
   P1('PivotRise','in',D.deck-D.H,'Pivot above the arm top'),PX2('DeckTopHeight','in','ArmTopHeight + PivotRise',D.deck,'Tray top above floor'),
   P1('PivotOutboardOffset','in',-1.4,'Both pivot axes, measured from the outer face of the arm (negative = outboard)'),P1('SwivelInboardOffset','in',1.5,'Swivel axis in from the outer face of the arm'),
@@ -583,6 +586,7 @@ function tables(D){
   ['Thigh clearance, flat',f2(D.thigh)+'"',st(D.thigh,1,0.25,1),'Tray underside to the top of your thighs'],
   ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'The tray hangs beside the chair'],
   ['Room beside the mount arm','1.9"','ok','Clearance to a wall or table'],
+  ['Saddle inner leg',f2(D.inner)+'"',D.inner>4?'warn':'ok',D.inner>4?'Long leg: check it clears the cushion when you recline, and expect more leverage on the arm':`Drops down the inside of the arm. Your room there is ${f2(D.v.gap)}", less 1/2" to spare`],
   ['Finger overlap at full extension',f2(D.ov)+'"','ok',`Where the two combs hand the load to each other. The dovetails carry about ${Math.round(2.75/D.ov*100)}% of the load they would at 2.75", and the wobble from joint slop shrinks the same way`+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose, at the cost of shorter plywood ends':'')],
   ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`Tongue height where it leaves the finger face (the old hook neck was 2.6 mm), with ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. Depth cut to ${f2(D.dv.d)} mm to keep the skins`:'')],
   ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'Not captive: the tongue can slide out sideways. Add depth or angle, or shrink the fillet':`How far the tongue tip hooks behind the neighbor's groove lip, so fingers can't spread`)+`. Tongue tips and lips are ${90-D.dv.a}° corners, and fillets trade lock for strength there`+(D.dv.r<D.dv.rReq-0.005?` (fillet capped at ${f2(D.dv.r)} mm by the ${f2(D.dv.d)} mm depth)`:'')+(D.dv.a<40?'. Flanks under 40° overhang when printed flat: print a fit test first':'')],
@@ -737,7 +741,7 @@ function build(D){
  labels.forEach(l=>l.d.remove());parts=[];cm=[];labels=[];
  const v=D.v,H=D.H,aM=D.aM,farIn=D.farIn,farOut=D.farOut,t=D.t,base=4,seat=H-6,lean=(H-base)*t;
  const chair=new THREE.Group();root.add(chair);
- const seatTop=H-6.5,SW0=aM+0.25,SW1=farIn-0.25,lean10=-10*Math.PI/180;
+ const seatTop=Math.max(7.5,H-v.seatDrop),SW0=aM+0.25,SW1=farIn-0.25,lean10=-10*Math.PI/180;
  cm.push(...ARM(chair,0,aM,H,v.flat,t,1,v.style,v.slope));
  cm.push(...ARM(chair,farIn,farOut,H,v.flat,t,-1,v.style,v.slope));
  cm.push(B(chair,mat.chair,aM,farIn,1.5,seatTop-5,-24,-3));

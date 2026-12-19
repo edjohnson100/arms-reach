@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — 2026-12-19
+
+- **Seat below arm top:** a new Chair setting for how far the seat cushion sits below the arm top, where the tray spans. The 3D chair uses it (it was fixed at 6.5"), and each template has a typical value. Ed's recliner is 6". If your thigh clearance is as big as the seat drop, you get a warning to measure again
+- **Room down the inside of the arm:** the old "Cushion gap depth", renamed, because it was never the cushion's thickness. It's how far a board can slide down between the mount arm and the cushion, and it sets the saddle's inner leg (½" less, to spare). Range is now 1–12"
+- **Longer inner leg:** the leg can now run up to 10" (was capped at 2.5"), for chairs where it can drop all the way down beside the cushion. A new Saddle inner leg check turns amber past 4", and a warning asks you to check that the cushion clears it when you recline and to expect more leverage on the arm
+
 ## 1.7.0 — 2026-12-19
 
 - **Finger filament colour:** pick the colour you'll print the fingers in, from a colour picker or ten common filament swatches, under the Model tab's controls. The fingers and their roots in the 3D model follow it, and your pick is remembered in this browser
