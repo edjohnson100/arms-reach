@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.15.0 — 2026-12-19
+
+- **Illustrated assembly guide:** the Build tab's Assembly is now a step-by-step picture guide, IKEA style but with plenty of words. Twelve steps run from the fit test to the first sit-down, and each one has:
+  - a picture drawn from your own design, so it changes when you change your chair. The parts added in that step are yellow, everything already built is white, and labels name the new parts. Parts that go on in that step hover just above where they go, with a pink arrow home
+  - a **You need** box with the parts, hardware and tools for that step, numbered instructions with your numbers in them, and a tip
+  - a **Show this step on the 3D model** button, as before
+- Step 1 uses the true dovetail cross-section from the checks, at your angle and clearance
+- The steps now cover a few things the old list skipped: test-fitting the bare saddle before any hardware goes on, routing the bearing pocket next to the bearing step, and drilling the countersunk holes for the finger screws
+- The Markdown build sheet carries the same steps, parts lists and tips
+- The pictures need the 3D model. Without it you get the words, and step 1's cross-section
+- Still design theory: the guide says so at the top
+
 ## 1.14.0 — 2026-12-19
 
 - **Plywood cut list downloads:** two new buttons on the Materials tab's Plywood cut list, both built in your browser from your current design
