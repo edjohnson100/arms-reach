@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 — 2026-12-19
+
+Usability pass, prompted by an outside UX review.
+
+- **Works without 3D:** if WebGL is off or the 3D library can't load, the Your chair form, templates, checks and tables all still work. The model area says what happened, with a Try again button, instead of showing a blank box. STL downloads still work without WebGL; the part preview tells you it needs WebGL
+- **Slimmer top:** the "Design theory — not built yet" notice is now one slim line on every tab (it stays, and can't be dismissed). The header shrinks to one row once you scroll, with the tabs and Prototype chip still showing
+- **Advanced fold:** finger count, overlap, the dovetail settings, clearance and stiffener rods now sit in an "Advanced: fingers and joint" fold under Tray, closed by default. Its title shows your current finger count, clearance and dovetail angle
+- **Model toggles:** the buttons now keep fixed names (Laptop, Part labels, Dimensions, Seated figure) and turn yellow with a check mark when on. The laptop button used to report the wrong state to screen readers
+- **Greyed-out settings explain themselves:** Arm top slope, Rod install and Target deployed length now say what unlocks them, with higher contrast
+- **Headings:** section titles are smaller than the Arm's Reach title, as they should be
+- **Skip link:** keyboard users can jump straight past the header to the current tab
+
 ## 1.5.0 — 2026-12-18
 
 - **Printer bed X and Y:** the bed is no longer assumed square. Finger length limits, the print checks and the part previewer's bed all use your real X and Y, and diagonal fits are worked out at the best angle for the finger's width
