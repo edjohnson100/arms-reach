@@ -478,8 +478,10 @@ function calc(v){
  let ov=Math.min(4,Math.max(2.75,isFinite(+v.ovIn)?+v.ovIn:2.75));
  let E=Math.max(0,Lt-Lc);
  const ovBed=Math.floor((fLim-1.25-E)*8)/8;
- if(ov>ovBed&&ovBed>=2.75){W.push(`Overlap trimmed to ${f2(ovBed)}" so each finger still fits your ${bX} × ${bY} mm bed.`);ov=ovBed}
+ const ovAsk=ov;
+ if(ov>ovBed&&ovBed>=2.75){W.push(`Finger overlap trimmed from ${f2(ovAsk)}" to ${f2(ovBed)}" so each finger still fits your ${bX} × ${bY} mm bed. The Finger overlap box (Advanced: fingers and joint) still says ${f2(ovAsk)}", but the tray is drawn and sized with ${f2(ovBed)}".`);ov=ovBed}
  else if(ov>2.75&&ovBed<2.75)ov=2.75;
+ const ovTrim=ov<ovAsk-0.001;
  let F=E+ov,S=(Lc-F)/2;
  if(S<Smin){const Em=Math.max(0,Lc-2*Smin-ov);W.push(`A ${f2(Lc)}" stowed tray can only slide ${f2(Em)}" and keep 4" solid ends, so the deployed length is capped at ${f2(Lc+Em)}". Allow a longer stowed length to reach further.`);E=Em;F=E+ov;S=(Lc-F)/2;Lt=Lc+E}
  if(Lt<Lc){Lc=Lt;E=0;F=ov;S=(Lc-F)/2}
@@ -513,7 +515,7 @@ function calc(v){
  if(!sup&&!rodOn)W.push(`Cantilevered trays put a steady load on the PETG fingers, which slowly creep and sag. A stainless rod in each finger (3/16" or 5 mm) stops that: pick one under Finger stiffener rod.`);
  if(v.lapD>v.depth-0.5)W.push(`The laptop is ${f2(v.lapD)}" deep, about the same as or deeper than the ${f2(v.depth)}" tray. Make the tray at least ${f2(v.lapD+1)}" deep.`);
  if(lapU+v.lapW>Lt||lapU<0.5)W.push(`Centered over the seat, the laptop hangs past the end of the tray. Lengthen the tray or slide the laptop over.`);
- const o={bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
+ const o={bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,ovAsk,ovTrim,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
  o.acc=accCalc(o,ACC);return o;
 }
 
@@ -733,7 +735,7 @@ function tables(D){
   ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'Gap between the floor and the bottom of the tray when it hangs beside the chair.',['maxStow','armH']],
   ['Room beside the mount arm','1.9"','ok','How much space the hanging tray needs beside the chair, clear of a wall or table.',[]],
   ['Saddle inner leg',f2(D.inner)+'"',D.inner>4?'warn':'ok',D.inner>4?'A long leg. Recline all the way to check the cushion clears it, and expect it to lever harder on the arm when you swing the tray away.':`The leg that drops down the inside of the arm. Your room there is ${f2(D.v.gap)}", and the leg leaves 1/2" to spare.`,['gap'],'saddle'],
-  ['Finger overlap at full extension',f2(D.ov)+'"','ok',`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn']],
+  ['Finger overlap at full extension',f2(D.ov)+'"'+(D.ovTrim?` (set ${f2(D.ovAsk)}")`:''),D.ovTrim?'warn':'ok',(D.ovTrim?`Trimmed from the ${f2(D.ovAsk)}" you set to ${f2(D.ov)}", the most that still lets each finger fit your ${D.bX} × ${D.bY} mm bed. A bigger bed, more (narrower) fingers or a shorter slide would let you keep more. `:'')+`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ov<4&&!D.ovTrim?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn']],
   ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`How thick the tongue is where it joins the finger. Thicker is stronger. It leaves ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. The depth was cut to ${f2(D.dv.d)} mm so those walls stay thick enough.`:'.'),['dvA','dvD'],'dove'],
   ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'The fingers can pull apart sideways: nothing tucks behind anything. Make the dovetail deeper or the angle steeper, or use a smaller fillet.':`How far each tongue's tip tucks behind its neighbour's lip. That overlap is what stops the fingers spreading apart. 1 mm or more is good`+(D.dv.lock<1?', and this is on the thin side.':'.'))+(D.dv.r<D.dv.rReq-0.005?` The fillet was trimmed to ${f2(D.dv.r)} mm to fit the ${f2(D.dv.d)} mm depth.`:'')+(D.dv.a<40?' Angles under 40° overhang when printed flat, so print a fit test first.':''),['dvA','dvD','dvR','fclr'],'dove'],
   ['Finger width',`${f2(D.fw)}" (${Math.round(D.fw*25.4)} mm)`,D.fw*25.4<12?'bad':D.fw*25.4<15?'warn':'ok',`${D.n} fingers, so ${D.n-1} joints share the load`+(D.fw*25.4<15?'. These are narrow: there is little plastic left beside the groove. Pick fewer fingers.':D.n<=8?'. Wide fingers print faster and slide easier, but each joint works harder and your bed fits a shorter finger.':'.'),['fN']],
@@ -746,11 +748,13 @@ function tables(D){
  if(!D.sup)cks.push(['Saddle side load (cantilever)',Math.round(D.cantM)+' in-lb','warn',`With nothing under the far end, the saddle's outer leg takes about ${Math.round(D.legF)} lb of push before you even lean on it. Add a support leg.`,['inside','target'],'span']);
  $('ck').innerHTML=cks.map((c,i)=>`<div class="ck" id="ck_${i}"><div>${esc(c[0])}</div><b class="${c[2]}">${esc(c[1])}</b><div class="n">${esc(c[3])}${c[5]?` <button type="button" class="shw" data-f="${c[5]}" data-i="${i}" data-n="${esc(c[0])}" aria-expanded="${FIGOPEN.has(c[0])}" aria-controls="ckf_${i}">${FIGOPEN.has(c[0])?'Hide picture':'Show me'}</button>`:''}</div></div>${c[5]?`<div class="ckfig" id="ckf_${i}"${FIGOPEN.has(c[0])?'':' hidden'}>${FIGOPEN.has(c[0])?FIGS[c[5]](D):''}</div>`:''}`).join('');
  // flag the inputs behind any check that isn't ok
- document.querySelectorAll('#form .flag').forEach(e=>e.remove());document.querySelectorAll('#form .f').forEach(r=>r.classList.remove('fl-warn','fl-bad'));document.querySelectorAll('#form details').forEach(d=>d.classList.remove('fl-warn','fl-bad'));
+ document.querySelectorAll('#form .flag,#form .trim').forEach(e=>e.remove());document.querySelectorAll('#form .f').forEach(r=>r.classList.remove('fl-warn','fl-bad'));document.querySelectorAll('#form details').forEach(d=>d.classList.remove('fl-warn','fl-bad'));
  const byIn={};cks.forEach((c,i)=>{if(c[2]==='ok')return;for(const k of c[4]||[])(byIn[k]??=[]).push(i)});
  for(const[k,ix]of Object.entries(byIn)){const r=$('r_'+k);if(!r||(k==='target'&&D.v.autoT)||(k==='rodM'&&!D.rodOn))continue;const bad=ix.some(i=>cks[i][2]==='bad'),cl=bad?'fl-bad':'fl-warn';r.classList.add(cl);
   r.querySelector('label').insertAdjacentHTML('beforeend',`<span class="flag">${ix.map(i=>`<button type="button" class="${cks[i][2]}" data-ck="${i}">⚠ ${esc(cks[i][0])}</button>`).join('')}</span>`);
   for(let d=r.closest('details');d;d=d.parentElement.closest('details'))if(!d.classList.contains('fl-bad'))d.classList.remove('fl-warn'),d.classList.add(cl)}
+ // say plainly when the overlap in use isn't the one typed in the box
+ if(D.ovTrim)$('r_ovIn').querySelector('label').insertAdjacentHTML('beforeend',`<small class="trim">Using ${f2(D.ov)}", not ${f2(D.ovAsk)}": trimmed so each finger fits your ${D.bX} × ${D.bY} mm bed</small>`);
  const nb=cks.filter(c=>c[2]!=='ok').length;
  $('ckh').textContent=nb?`Fit and load checks: ${nb} to look at`:'Fit and load checks: all pass';
  $('verdict').innerHTML=`<span class="chip ${D.sup?'ok':'warn'}">${D.sup?'Supported on the far arm':'Cantilevered'}</span><span>Stows at <b>${f2(D.Lc)}"</b></span><span>Deploys to <b>${f2(D.Lt)}"</b></span><span>Slides <b>${f2(D.E)}"</b></span><span>Deck <b>${f2(D.deck)}"</b> off the floor</span>`;
@@ -783,7 +787,7 @@ ${D.W.length?'\n## Warnings\n'+D.W.map(w=>'- '+w).join('\n'):''}
 `;
  $('r_target').classList.toggle('dis',!!v.autoT);$('r_rodM').classList.toggle('dis',!D.rodOn);$('i_rodM').disabled=!D.rodOn;$('i_target').disabled=!!v.autoT;$('r_slope').classList.toggle('dis',v.style!=='sloped');$('i_slope').disabled=v.style!=='sloped';
  for(const[k,on,why]of[['slope',v.style==='sloped','only for the Sloped top arm shape'],['rodM',D.rodOn,'pick a stiffener rod first'],['target',!v.autoT,'turn off auto to set this']]){const sm=$('r_'+k).querySelector('small');sm.dataset.t??=sm.textContent;sm.textContent=on?sm.dataset.t:why}
- $('advSum').textContent=`${v.fN==='auto'?'Auto':v.fN} fingers · ${(+v.fclr).toFixed(2)} mm clearance · ${v.dvA}° dovetail${D.rodOn?' · rods':''}`;
+ $('advSum').textContent=`${v.fN==='auto'?'Auto':v.fN} fingers · ${(+v.fclr).toFixed(2)} mm clearance · ${v.dvA}° dovetail${D.rodOn?' · rods':''}${D.ovTrim?` · overlap trimmed to ${f2(D.ov)}"`:''}`;
  document.querySelectorAll('#tpl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(v.style||'box')));
  if(v.autoT)$('i_target').value=r2(D.Lt);
  accUI(D);
@@ -1463,6 +1467,7 @@ details.adv>summary:hover b{color:var(--acc)}
 .fcol input[type=color]{flex:none;width:52px;height:44px;padding:2px;border:1px solid #6766A3;background:#15173D;cursor:pointer}
 .sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:28px;height:28px;min-height:28px;padding:0;border:1px solid #6766A3}
 .sw button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.f small.trim{color:var(--warn);font-weight:700}
 .f.fl-warn{box-shadow:inset 4px 0 0 var(--warn);padding-left:10px}.f.fl-bad{box-shadow:inset 4px 0 0 var(--bad);padding-left:10px}
 .f.fl-warn input,.f.fl-warn select{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}.f.fl-bad input,.f.fl-bad select{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .flag{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.flag button{min-height:28px;padding:0 8px;font-size:12.5px;background:transparent;border:1px solid currentColor}.flag button.warn{color:var(--warn)}.flag button.bad{color:var(--bad)}

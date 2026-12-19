@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 — 2026-12-19
+
+- **Clearer overlap trimming:** when your bed is too small for the Finger overlap you set, the page still trims it, but now says so where you look. The warning names Finger overlap and gives both numbers ("trimmed from 4" to 3""), the Finger overlap box gets the amber flag and a line under it ("Using 3", not 4": trimmed so each finger fits your bed"), the Advanced fold shows "⚠ check below" and "overlap trimmed to 3"" in its summary, and the overlap check turns amber with what you can change to keep more
+
 ## 1.11.0 — 2026-12-19
 
 - **Accessories:** a new section under the Model tab's 3D view, for add-ons that lock onto the tray without drilling. Slide the tray out and the fingers leave open slots between them. Each accessory sits on a printed **twist key**: drop the key into a slot, give the accessory a quarter turn, and the key's toggle bar tucks under the fingers on both sides. The key is sized from your finger width, dovetail and clearance, and a cross-section shows how it locks. Take accessories off before you slide the tray in; they block the slide (and so stop it creeping shut)
