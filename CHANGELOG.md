@@ -2,6 +2,8 @@
 
 ## 1.9.0 — 2026-12-19
 
+- **Rod install help:** the help under Rod install now explains the two choices: Pause print seals the rod inside for good, and Open bore leaves the tip open so you slide the rod in after printing
+
 - **Flagged inputs:** when a fit and load check turns amber or red, the settings behind it get the same colour: a stripe, a coloured box, and a small button naming the check (for example "⚠ Dovetail lock"). Tap it to jump to that check. A folded group, including Advanced, says "⚠ check below" when something inside it is flagged
 - **Plain-words checks:** every check note has been rewritten in everyday language, with what a good value looks like
 - **Show me pictures:** Far-arm support, Thigh clearance, Saddle inner leg, Dovetail neck and Dovetail lock have a Show me button. It opens a diagram drawn from your numbers. The dovetail one is a true cross-section of two neighbouring fingers, using the same profile as the STLs, with the lock and neck marked
