@@ -120,6 +120,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
     <span class="kick">Accessories</span>
     <h3 id="accH">Twist-lock add-ons</h3>
     <p class="sub accIntro">Slide the tray out and the fingers leave open slots between them. Each accessory locks into one of those slots with a printed twist key: drop the key in, give the accessory a quarter turn, and the key's toggle bar tucks under the fingers on either side. No drilling. Take them off before you slide the tray back in, because they block the slide (handy: they also stop it creeping shut). <b id="accSum"></b></p>
+    <p class="accWarn"><b>Made for your tray.</b> Accessories are sized to the fingers you print: their count and width, the clearance and the dovetail. If you change any of those after printing, the accessories you already have may no longer fit. Print new keys and stand parts to match, or keep a copy of your settings.</p>
     <div class="accg">
       <article class="acard">
         <h4>Laptop stand</h4>
@@ -163,6 +164,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
 .aout{margin:8px 0;padding-left:1.2em;font-size:14px}.aout li{margin:0 0 6px}.aout b{color:var(--acc)}
 .afig{background:var(--lav);padding:8px;margin:0 0 8px}.afig svg{display:block;width:100%;height:auto;max-height:220px}
 .accNext{margin:16px 0 6px;font-size:14px}
+.accWarn{max-width:90ch;margin:0 0 14px;padding:8px 12px;border-left:3px solid var(--warn);background:#212052;font-size:15px}.accWarn b{color:var(--warn)}
 .verdict{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;margin:0 0 20px;font-size:18px}
 .verdict b{font-weight:500}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;border:1px solid currentColor}
@@ -689,7 +691,7 @@ function tables(D){
  ];
  if(D.sup)pr.splice(6,0,['Far-arm foot','1',`${f2(v.depth-2)} × 1.5 × ${f2(D.deck-0.5-D.H)}`,'Felt or glide tape underneath'],['Height shims','3',`${f2(v.depth-2)} × 1.5 × 0.125`,'Snap on top of the foot to level the deck']);
  {const A=D.acc,k=A.key,sd=A.stand,cp=A.cup;
-  if(A.keys)pr.push(['Twist keys',String(A.keys),`${k.Lb} × ${k.s} × ${f2(k.tb+k.grip+k.boss)} mm`,'Accessories. Toggle bar flat on the bed, no supports']);
+  if(A.keys)pr.push(['Twist keys',String(A.keys),`${k.Lb} × ${k.s} × ${f2(k.tb+k.grip+k.boss)} mm`,`Accessories. Toggle bar flat on the bed, no supports. Sized for ${D.n} fingers at ${D.clr} mm clearance and a ${D.dv.a}° dovetail: reprint if you change those`]);
   if(sd.on&&sd.ok)pr.push(['Laptop stand risers','2',`30 × 28 mm, ${sd.risers.map(r=>Math.round(r.h1)).join(' and ')} mm tall`,`Accessories, ${sd.tilt}° tilt. Pivot-side and far-side risers differ. Print standing up`],['Laptop stand stops','2',`30 × ${sd.stops.map(q=>Math.round(q.lip-q.back)).join(' and ')} × 12 mm`,'Accessories. Pivot-side and far-side stops differ. Print flat']);
   if(cp.on&&cp.ok)pr.push(['Cupholder','1',`${Math.round(cp.OD)} dia × ${cp.base+cp.ht} mm`,`Accessories. Cups up to ${f2(cp.cupD)}" across. Print base down, no supports`])}
  fill('prt',pr);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2 — 2026-12-19
+
+- **Accessories are made for your tray:** the Accessories section now says plainly that accessories are sized to the fingers you print (count, width, clearance and dovetail). If you change those after printing, the accessories you have may not fit, so reprint the keys and stand parts. The print list's twist key row names the finger settings it was sized for
+
 ## 1.11.1 — 2026-12-19
 
 - **Clearer overlap trimming:** when your bed is too small for the Finger overlap you set, the page still trims it, but now says so where you look. The warning names Finger overlap and gives both numbers ("trimmed from 4" to 3""), the Finger overlap box gets the amber flag and a line under it ("Using 3", not 4": trimmed so each finger fits your bed"), the Advanced fold shows "⚠ check below" and "overlap trimmed to 3"" in its summary, and the overlap check turns amber with what you can change to keep more
