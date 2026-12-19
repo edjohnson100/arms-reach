@@ -110,6 +110,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
         <button id="bf" aria-pressed="false">Seated figure</button>
         <select id="side" aria-label="Mount side, as seated" style="grid-column:1/-1"><option value="L">Left arm mount</option><option value="R">Right arm mount</option></select>
       </div>
+      <div class="ctl"><span class="clab" id="dispL">Tray parts</span><div class="seg" id="disp" role="group" aria-labelledby="dispL"><button type="button" data-m="shaded" aria-pressed="true" class="on">Shaded</button><button type="button" data-m="edges" aria-pressed="false">Edges</button><button type="button" data-m="wire" aria-pressed="false">Wireframe</button></div></div>
+      <div class="ctl"><label for="fcol">Finger filament <span id="fcolv"></span></label><div class="fcol"><input type="color" id="fcol" value="#2e3035"><div class="sw" id="sw" role="group" aria-label="Common filament colours"></div></div></div>
       <p id="dimhint" class="sub" hidden style="margin:0;font-size:14px">Dimensions appear in the Stowed, Flip up and Deployed positions.</p>
       <div class="read" id="read"></div>
     </div>
@@ -677,6 +679,12 @@ const tweed=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
  const cols=['#b9b3aa','#6a655f','#a29c93','#55514c','#c8c2b8'];for(let i=0;i<14000;i++){g.fillStyle=cols[i%5];g.globalAlpha=0.25+Math.random()*0.45;const w=1+Math.random()*2.5;g.fillRect(Math.random()*256,Math.random()*256,w,1+Math.random()*1.2)}
  g.globalAlpha=1;const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1/7,1/7);tx.anisotropy=4;return tx})();
 const mat={chair:M(0xffffff,1,{map:tweed,bumpMap:tweed,bumpScale:0.04,roughness:1}),fig:new THREE.MeshStandardMaterial({color:0x7d93b8,roughness:.6}),ply:M(0xffffff,1,{map:wood,roughness:.7}),pet:M(0x2e3035,1,{roughness:.9}),stl:new THREE.MeshStandardMaterial({color:0xc4c8cd,metalness:.75,roughness:.28}),lap:M(0x5b7cff,.12),lt:M(0xc9cbcf),scr:M(0x1b1d22),felt:M(0x444444)};
+const FCOL0='#2e3035';let fcol=FCOL0;try{fcol=localStorage.getItem('recliner-tray-filament')||FCOL0}catch(e){}
+mat.fing=M(0x2e3035,1,{roughness:.55});mat.fing.color.set(fcol);
+let disp='shaded';try{disp=localStorage.getItem('recliner-tray-display')||'shaded'}catch(e){}
+const eM=new THREE.LineBasicMaterial({color:0x1B1740}),eH=new THREE.LineBasicMaterial({color:0xFF4FA8}),eD=new THREE.LineBasicMaterial({color:0x1B1740,transparent:true,opacity:0.15,depthWrite:false});
+// Fusion-style edges: lines where faces meet at more than 25 degrees, one EdgesGeometry per shared geometry
+function edgesOn(){const c=new Map();for(const m of parts){if(m.userData.edge)continue;let g=c.get(m.geometry);if(!g){g=new THREE.EdgesGeometry(m.geometry,25);c.set(m.geometry,g)}const e=new THREE.LineSegments(g,eM);e.raycast=()=>{};m.add(e);m.userData.edge=e}}
 let parts=[],cm=[],labels=[],dimL=[],G={},showD=false,showF=false;
 const ud=(me,m,tag,ex)=>{me.castShadow=me.receiveShadow=true;me.userData={tag,base:me.position.clone(),ex:new THREE.Vector3(...(ex||[0,0,0])),m0:m};if(tag)parts.push(me);return me};
 function B(par,m,x0,x1,y0,y1,z0,z1,tag,ex){const me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m.clone());me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);par.add(me);return ud(me,m,tag,ex)}
@@ -785,10 +793,10 @@ function build(D){
  const fgeo=new THREE.ExtrudeGeometry(fsh,{depth:F,bevelEnabled:false,curveSegments:1});fgeo.applyMatrix4(new THREE.Matrix4().set(0,0,1,0,0,1,0,0,-1,0,0,0,0,0,0,1));
  const FD=(par,m,x,z,tag,ex)=>{const me=new THREE.Mesh(fgeo,m.clone());me.position.set(x,0,z);par.add(me);return ud(me,m,tag,ex)};
  for(let i=0;i<D.n;i++){const z0=zf-(i+1)*D.fw+0.02,z1=zf-i*D.fw-0.02,zc=(z0+z1)/2;
-  if(i%2===0){FD(hg,mat.pet,SL,zc,'fl',[0,8,0]);B(hg,mat.pet,SL-RT,SL,-tT,-tT/2,z0,z1,'fl',[0,8,0]);
+  if(i%2===0){FD(hg,mat.fing,SL,zc,'fl',[0,8,0]);B(hg,mat.fing,SL-RT,SL,-tT,-tT/2,z0,z1,'fl',[0,8,0]);
    for(const x of[SL-RT+0.3*RT,SL-RT+0.75*RT])C(hg,mat.stl,0.11,0.03,'y',x,0.005,zc,'scr',[0,12,0]);
    if(D.rodOn)C(hg,mat.stl,D.rodD/50.8,D.rodLen/25.4,'x',SL+F/2,-tT/2,zc,'rod',[0,10.5,0])}
-  else{FD(rc,mat.pet,SL,zc,'fr',[0,10,0]);B(rc,mat.pet,SR0,SR0+RT,-tT,-tT/2,z0,z1,'fr',[0,10,0]);
+  else{FD(rc,mat.fing,SL,zc,'fr',[0,10,0]);B(rc,mat.fing,SR0,SR0+RT,-tT,-tT/2,z0,z1,'fr',[0,10,0]);
    for(const x of[SR0+RT-0.3*RT,SR0+RT-0.75*RT])C(rc,mat.stl,0.11,0.03,'y',x,0.005,zc,'scr',[0,13,0]);
    if(D.rodOn)C(rc,mat.stl,D.rodD/50.8,D.rodLen/25.4,'x',SL+F/2,-tT/2,zc,'rod',[0,12,0])}}
  B(rc,mat.ply,SR0,SR0+RT,-tT/2,0,zb,zf,'sr',[0,9,0]);
@@ -851,6 +859,13 @@ bk.onclick=()=>{showK=!showK;setK();try{localStorage.setItem('recliner-tray-lapt
 const bf=$('bf');bf.onclick=()=>{showF=!showF;G.fig.visible=showF;bf.classList.toggle('on',showF);bf.setAttribute('aria-pressed',showF)};
 const bl=$('bl');const setL=()=>{bl.classList.toggle('on',showL);bl.setAttribute('aria-pressed',showL)};setL();
 bl.onclick=()=>{showL=!showL;setL();try{localStorage.setItem('recliner-tray-labels',showL?'1':'0')}catch(e){}};
+const setDisp=m=>{disp=['shaded','edges','wire'].includes(m)?m:'shaded';$('disp').querySelectorAll('button').forEach(b=>{const on=b.dataset.m===disp;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});try{localStorage.setItem('recliner-tray-display',disp)}catch(e){}};setDisp(disp);
+$('disp').onclick=e=>{const b=e.target.closest('button');if(b)setDisp(b.dataset.m)};
+const SW=[['Black','#1d1d1f'],['Charcoal','#2e3035'],['Grey','#8e9089'],['White','#f2f2ee'],['Red','#c12e1f'],['Orange','#f4731f'],['Yellow','#f4d53f'],['Green','#16a34a'],['Blue','#1f5fbf'],['Purple','#7046b4']];
+$('sw').innerHTML=SW.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
+const setCol=c=>{if(!/^#[0-9a-f]{6}$/i.test(c))c=FCOL0;fcol=c.toLowerCase();mat.fing.color.set(fcol);$('fcol').value=fcol;const hit=SW.find(x=>x[1]===fcol);$('fcolv').textContent=hit?hit[0]:fcol;
+ $('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===fcol));try{localStorage.setItem('recliner-tray-filament',fcol)}catch(e){}};setCol(fcol);
+$('fcol').oninput=e=>setCol(e.target.value);$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)};
 $('stp').onclick=e=>{const b=e.target.closest('.step');if(!b)return;const s=STEPS[+b.dataset.i];
  const was=b.classList.contains('on');$('stp').querySelectorAll('.step').forEach(x=>x.classList.remove('on'));
  if(was){st.hl=null;return}
@@ -869,7 +884,9 @@ function apply(){
  G.lt.visible=showK&&st.pos>1.9;
  const hl=st.hl;
  const fade=(mt,o)=>{const tr=o<0.999;mt.opacity=o;if(mt.transparent!==tr){mt.transparent=tr;mt.depthWrite=!tr;mt.needsUpdate=true}};
- for(const m of parts){const on=!hl||hl.includes(m.userData.tag);m.material.color.set(hl&&on?0xFF4FA8:m.userData.m0.color);fade(m.material,on?(m.userData.m0.opacity??1):0.18)}
+ if(disp!=='shaded')edgesOn();
+ for(const m of parts){const on=!hl||hl.includes(m.userData.tag);m.material.color.set(hl&&on?0xFF4FA8:m.userData.m0.color);fade(m.material,on?(m.userData.m0.opacity??1):0.18);
+  m.material.visible=disp!=='wire';const e=m.userData.edge;if(e){e.visible=disp!=='shaded';e.material=!on?eD:hl?eH:eM}}
  for(const m of cm)fade(m.material,st.ghost||hl?0.18:1);
  G.lap.visible=showD&&!showF&&st.pos>1.5&&st.pos<2.3;
  if(G.head){const hw=G.headC.clone().applyMatrix4(root.matrixWorld);G.head.visible=cam.position.distanceTo(hw)>9}
@@ -1207,6 +1224,12 @@ details.adv>summary::after{content:"";position:absolute;right:6px;top:18px;width
 details.adv[open]>summary::after{transform:rotate(-135deg);top:22px}
 details.adv>summary b{font-size:15px}details.adv>summary small{color:var(--sub);font-size:13px}
 details.adv>summary:hover b{color:var(--acc)}
+.clab{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:0 6px}
+.fcol{display:flex;gap:10px;align-items:center;margin-top:6px}
+.fcol input[type=color]{flex:none;width:52px;height:44px;padding:2px;border:1px solid #6766A3;background:#15173D;cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:28px;height:28px;min-height:28px;padding:0;border:1px solid #6766A3}
+.sw button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
 .no3d .stage{height:auto;min-height:0}
 .no3d .load{position:static;display:block;place-items:normal;padding:22px 24px;color:var(--dink);text-align:left}.no3d .load p{margin:0 0 10px;max-width:70ch}
 .no3d .load button{background:var(--dink);color:#fff;border-color:var(--dink)}

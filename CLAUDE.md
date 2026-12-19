@@ -28,7 +28,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 2. **Fusion parameter names are full words in UpperCamelCase** (`ArmTopHeight`, never `ArmTopHt`). Ed searches Fusion's parameter list by partial word.
 3. **"Fit test", never "coupon."**
 4. **Keep it one self-contained `index.html`.** Libraries load from CDNs only: three.js r128 + OrbitControls + STLExporter (jsDelivr), JSZip 3.10.1 (cdnjs). No bundler, no frameworks.
-5. **Don't break saved data or links.** localStorage keys: `recliner-tray-v4` (inputs), `recliner-tray-labels`, `recliner-tray-laptop`. Old tab hashes (`#hardware`, `#cut`, `#print`, `#steps`, `#sheet`, `#checks`, `#params`) must keep redirecting via `ALIAS`.
+5. **Don't break saved data or links.** localStorage keys: `recliner-tray-v4` (inputs), `recliner-tray-labels`, `recliner-tray-laptop`, `recliner-tray-filament` (finger colour hex), `recliner-tray-display` (`shaded`/`edges`/`wire`). Old tab hashes (`#hardware`, `#cut`, `#print`, `#steps`, `#sheet`, `#checks`, `#params`) must keep redirecting via `ALIAS`.
 6. **Outside links** get `target="_blank" rel="noopener"`.
 7. **Licensing:** code is MIT (`LICENSE`), designs and docs are CC BY-NC-SA 4.0 (`LICENSE-DESIGN.md`). The Making With An EdJ name, badge and Ed's likeness are not licensed. New `.py` files get the SPDX MIT header.
 8. **Don't promote Ed's YouTube channel.** The Desktop Makes affiliate link lives only in the Help & About tab, with its disclosure.
@@ -42,6 +42,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 - 3D is optional: `scene` and `dlRefresh` stay null when WebGL or three.js is missing (`body.no3d`). The form wiring (`refresh`, templates, listeners) sits after the 3D and STL blocks and must not depend on them. STL code runs under `if(window.THREE)`, the scene under `if(R)`.
 - Header: gains `.mini` past 90px of scroll (back under 12px); its height is in the CSS var `--hh`, which drives `.dock` top and `scroll-margin-top`. The disclaimer `.proto` is one slim line and must not be dismissible.
 - Model toggles (`#bx #bg #bl #bd #bk #bf`) have fixed labels; `.on` + `aria-pressed=true` mean shown/active.
+- Tray display: `disp` mode applies to `parts` (tagged tray meshes) only. `edgesOn()` adds an `EdgesGeometry` (25°) LineSegments child per part on demand; wire hides the mesh material. Fingers and finger roots use `mat.fing`, coloured by `#fcol`.
 - Advanced fold: Tray fields in `ADV` (`fN ovIn dvA dvD dvR fclr rod rodM`) render inside `details.adv#adv`, closed by default, with a live summary in `#advSum`.
 - Bed and fingers: inputs `bed` (X, key kept for saved data), `bedY`, `fN` (finger count, `auto` or even 6–24). `bedMax(X,Y,w)` gives the longest bar a bed holds. Form groups are `details.fg`, open by default.
 - Finger overlap: input `ovIn` (2.75–4 in, default 2.75). `calc` trims it so `F + 1.25` fits the bed (`fLim`: straight, or diagonal less finger width and 10 mm).

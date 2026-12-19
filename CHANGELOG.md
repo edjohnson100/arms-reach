@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 — 2026-12-19
+
+- **Finger filament colour:** pick the colour you'll print the fingers in, from a colour picker or ten common filament swatches, under the Model tab's controls. The fingers and their roots in the 3D model follow it, and your pick is remembered in this browser
+- **Tray display modes:** Shaded, Edges and Wireframe, for the tray parts only (the chair, figure and laptop stay shaded). Edges draws Fusion-style lines wherever faces meet at more than 25°. Wireframe hides the surfaces and shows just those edges. Highlighted build steps show their edges in pink. Your choice is remembered
+
 ## 1.6.0 — 2026-12-19
 
 Usability pass, prompted by an outside UX review.
