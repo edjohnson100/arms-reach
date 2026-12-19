@@ -40,7 +40,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 4. **Build** — step-by-step assembly (click a step to see its parts) and a Markdown build sheet.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
-Your measurements are saved in your own browser only.
+Your measurements are saved in your own browser. To move a chair to another device or send it to someone, use **Copy share link** (the whole design rides in the link, nothing is uploaded) or **Save design file** under the form, and **Open design file** to load one back. The Download all ZIP includes the design file too.
 
 ## What's in this repo
 

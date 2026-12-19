@@ -180,6 +180,11 @@ legend{padding:0 6px;font-weight:500}
 .f span{color:var(--sub);font-size:14px}
 .f.dis{opacity:.45}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.acts .keep{background:var(--acc);border-color:var(--acc);color:#15231F}
+.sharebox{margin-top:10px;display:grid;gap:4px}
+.sharebox input{width:100%;background:#15173D;border:1px solid #6766A3;color:#fff;padding:8px;font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.sharednote{background:var(--card);border-left:3px solid var(--acc);padding:10px 14px;margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sharednote span{flex:1 1 280px}
 .warns{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .fitg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
 .fitg .groups{grid-template-columns:minmax(0,1fr)}
@@ -191,12 +196,14 @@ legend{padding:0 6px;font-weight:500}
   <h2>Your chair and tray</h2>
   <p class="sub" style="margin:-8px 0 14px">Enter your chair and tray measurements. The model, materials, prints and checks resize to match. All dimensions in inches. <a class="newhere" href="#howto">New here? See how to use Arm's Reach →</a></p>
   <div class="verdict" id="verdict"></div>
+  <div class="sharednote" id="sharednote" role="status" hidden></div>
   <div class="fitg">
    <div>
     <div class="tplh"><span class="kick">Start from a template</span><span class="sub">Sets the arm shape and typical sizes. Then fine-tune with your own measurements.</span></div>
     <div class="tpl" id="tpl" role="group" aria-label="Chair templates"></div>
     <form id="form" class="groups" autocomplete="off"></form>
-    <div class="acts"><button id="preset" type="button">Reset everything</button><span class="sub" id="saved" style="align-self:center"></span></div>
+    <div class="acts" role="group" aria-label="Save and share"><button id="share" type="button" class="keep">Copy share link</button><button id="dsave" type="button">Save design file</button><button id="dopen" type="button">Open design file</button><input type="file" id="dfile" accept=".json,application/json" hidden><button id="preset" type="button">Reset everything</button><span class="sub" id="saved" style="align-self:center"></span></div>
+    <div class="sharebox" id="sharebox" hidden><label for="shareurl" class="sub" id="sharemsg">Share link</label><input id="shareurl" readonly></div>
     <ul class="warns" id="warns"></ul>
     <details class="blk" id="checks" style="margin-top:18px"><summary><span class="kick">Checks</span><h3 id="ckh">Fit and load checks</h3></summary>
   <div class="checks" id="ck"></div>
@@ -325,7 +332,7 @@ legend{padding:0 6px;font-weight:500}
      <li><b>Keep a copy.</b> The build sheet, at the bottom of the Build tab, gathers everything into one Markdown text you can paste anywhere.</li>
     </ol>
     <h3>Measuring tips</h3>
-    <p>A yardstick laid across both arms makes most of these easy: read the inside width at the arm tops, then sit down and measure the gap between the stick and your thighs. Measure arm widths with calipers for the saddle. Your entries are saved in this browser only, and Reset puts the original chair back.</p>
+    <p>A yardstick laid across both arms makes most of these easy: read the inside width at the arm tops, then sit down and measure the gap between the stick and your thighs. Measure arm widths with calipers for the saddle. Your entries are saved in this browser, and Reset puts the original chair back. To move your chair to another device or send it to a friend, use <b>Copy share link</b> or <b>Save design file</b> under the form; <b>Open design file</b> brings a saved one back.</p>
     <h3>What this is</h3>
     <p>This is a configurator for a flip-up laptop tray that clamps onto a recliner arm with a friction saddle. It stows beside the chair, swings up in the chair's side plane, lowers across your lap, and slides out to rest on the far arm. Enter your chair's measurements and every number, list and drawing here resizes to match.</p>
     <p class="sub">The model is a block-level layout for checking proportions, clearances and motion. Load figures are estimates. Build and test a prototype before trusting it with a laptop.</p>
@@ -419,6 +426,42 @@ let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V=
 // Accessories (Model tab): kept apart from the chair inputs
 const ACC0={stand:false,tilt:10,cup:false,cupD:3.25},ACCKEY='recliner-tray-acc';
 let ACC={...ACC0};try{const s=JSON.parse(localStorage.getItem(ACCKEY)||'null');if(s)ACC={...ACC0,...s}}catch(e){}
+// Finger colour lives with the 3D view, but share links and design files carry it too
+const COLKEY='recliner-tray-filament',FCOL0='#2e3035';let COL=null,colHook=null;try{COL=localStorage.getItem(COLKEY)}catch(e){}
+/* ---------- share links and design files ---------- */
+// A link or file holds only what differs from the defaults; everything read back is checked against each field's options and range
+const FDEF={};FIELDS.forEach(g=>g[1].forEach(f=>FDEF[f[0]]=f));
+function cleanV(s){const o={};if(!s||typeof s!=='object')return o;
+ for(const k in DEF){if(!(k in s))continue;const x=s[k],f=FDEF[k];
+  if(k==='side'){if(x==='L'||x==='R')o[k]=x;continue}if(!f)continue;
+  if(f[3]==='sel'){if(f[5].some(([,,os])=>os.some(([v])=>v===String(x))))o[k]=String(x);continue}
+  if(typeof f[4]==='boolean'){o[k]=!!x;continue}
+  const n=+x;if(x!==''&&x!==null&&isFinite(n))o[k]=Math.min(f[6],Math.max(f[5],n))}
+ return o}
+function cleanAcc(s){const o={};if(!s||typeof s!=='object')return o;
+ if('stand'in s)o.stand=!!s.stand;if('cup'in s)o.cup=!!s.cup;
+ if(isFinite(+s.tilt)&&s.tilt!==null)o.tilt=Math.min(15,Math.max(8,+s.tilt));if(isFinite(+s.cupD)&&s.cupD!==null)o.cupD=Math.min(4.5,Math.max(2,+s.cupD));return o}
+const cleanCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():null;
+const diff=(cur,def)=>{const o={};for(const k in def)if(cur[k]!==def[k])o[k]=cur[k];return o};
+function packDesign(){const d={f:1,v:diff(V,DEF)},a=diff(ACC,ACC0);if(Object.keys(a).length)d.a=a;if(COL&&COL!==FCOL0)d.c=COL;return d}
+const b64u={enc:t=>{let b='';new TextEncoder().encode(t).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+const LIVE='https://armsreach.makingwithanedj.com/';
+// Links point at wherever this page is hosted, except inside a Claude artifact, where they point at the live site
+const shareBase=()=>/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)?location.origin+location.pathname:LIVE;
+const shareURL=()=>shareBase()+'?chair='+b64u.enc(JSON.stringify(packDesign()));
+function designFile(){return JSON.stringify({app:"Arm's Reach",format:1,saved:new Date().toISOString(),site:LIVE,chair:{...V},accessories:{...ACC},filament:COL||FCOL0},null,2)}
+// Reads a design file, or the inside of a share link; returns null if it isn't one of ours
+function readDesign(d){if(!d||typeof d!=='object')return null;
+ const raw=d.chair||d.v,v=cleanV(raw);if(!raw||(!Object.keys(v).length&&Object.keys(raw).length))return null;
+ return{v,a:cleanAcc(d.accessories||d.a),c:cleanCol(d.filament||d.c)}}
+// Opening a share link: the shared chair replaces this browser's, and the old one is kept aside so "Back to mine" can restore it
+let SHARED=null;{const q=new URLSearchParams(location.search).get('chair');
+ if(q!==null){try{SHARED=readDesign(JSON.parse(b64u.dec(q)))}catch(e){SHARED=null}if(!SHARED)SHARED={bad:true};
+  else{let kept=false;try{const had=localStorage.getItem(KEY);if(had){localStorage.setItem('recliner-tray-mine',JSON.stringify({v:had,a:localStorage.getItem(ACCKEY),c:localStorage.getItem(COLKEY)}));kept=true}}catch(e){}
+   SHARED.kept=kept;V={...DEF,...SHARED.v};ACC={...ACC0,...SHARED.a};COL=SHARED.c;
+   try{localStorage.setItem(ACCKEY,JSON.stringify(ACC));if(COL)localStorage.setItem(COLKEY,COL);else localStorage.removeItem(COLKEY)}catch(e){}}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 const form=document.getElementById('form');
 const KICK={Chair:'Measure',Tray:'Design','Laptop and printer':'Your gear'};
 const ADV=new Set(['fN','ovIn','dvA','dvD','dvR','fclr','rod','rodM']);
@@ -877,7 +920,7 @@ const tweed=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
  const cols=['#b9b3aa','#6a655f','#a29c93','#55514c','#c8c2b8'];for(let i=0;i<14000;i++){g.fillStyle=cols[i%5];g.globalAlpha=0.25+Math.random()*0.45;const w=1+Math.random()*2.5;g.fillRect(Math.random()*256,Math.random()*256,w,1+Math.random()*1.2)}
  g.globalAlpha=1;const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1/7,1/7);tx.anisotropy=4;return tx})();
 const mat={chair:M(0xffffff,1,{map:tweed,bumpMap:tweed,bumpScale:0.04,roughness:1}),fig:new THREE.MeshStandardMaterial({color:0x7d93b8,roughness:.6}),ply:M(0xffffff,1,{map:wood,roughness:.7}),pet:M(0x2e3035,1,{roughness:.9}),stl:new THREE.MeshStandardMaterial({color:0xc4c8cd,metalness:.75,roughness:.28}),lap:M(0x5b7cff,.12),lt:M(0xc9cbcf),scr:M(0x1b1d22),felt:M(0x444444)};
-const FCOL0='#2e3035';let fcol=FCOL0;try{fcol=localStorage.getItem('recliner-tray-filament')||FCOL0}catch(e){}
+let fcol=COL||FCOL0;
 mat.fing=M(0x2e3035,1,{roughness:.55});mat.fing.color.set(fcol);
 let disp='shaded';try{disp=localStorage.getItem('recliner-tray-display')||'shaded'}catch(e){}
 const eM=new THREE.LineBasicMaterial({color:0x1B1740}),eH=new THREE.LineBasicMaterial({color:0xFF4FA8}),eD=new THREE.LineBasicMaterial({color:0x1B1740,transparent:true,opacity:0.15,depthWrite:false});
@@ -1076,8 +1119,8 @@ const setDisp=m=>{disp=['shaded','edges','wire'].includes(m)?m:'shaded';$('disp'
 $('disp').onclick=e=>{const b=e.target.closest('button');if(b)setDisp(b.dataset.m)};
 const SW=[['Black','#1d1d1f'],['Charcoal','#2e3035'],['Grey','#8e9089'],['White','#f2f2ee'],['Red','#c12e1f'],['Orange','#f4731f'],['Yellow','#f4d53f'],['Green','#16a34a'],['Blue','#1f5fbf'],['Purple','#7046b4']];
 $('sw').innerHTML=SW.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
-const setCol=c=>{if(!/^#[0-9a-f]{6}$/i.test(c))c=FCOL0;fcol=c.toLowerCase();mat.fing.color.set(fcol);$('fcol').value=fcol;const hit=SW.find(x=>x[1]===fcol);$('fcolv').textContent=hit?hit[0]:fcol;
- $('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===fcol));try{localStorage.setItem('recliner-tray-filament',fcol)}catch(e){}};setCol(fcol);
+const setCol=c=>{if(!/^#[0-9a-f]{6}$/i.test(c))c=FCOL0;fcol=c.toLowerCase();COL=fcol;mat.fing.color.set(fcol);$('fcol').value=fcol;const hit=SW.find(x=>x[1]===fcol);$('fcolv').textContent=hit?hit[0]:fcol;
+ $('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===fcol));try{localStorage.setItem(COLKEY,fcol)}catch(e){}};colHook=setCol;setCol(fcol);
 $('fcol').oninput=e=>setCol(e.target.value);$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)};
 $('stp').onclick=e=>{const b=e.target.closest('.step');if(!b)return;const s=STEPS[+b.dataset.i];
  const was=b.classList.contains('on');$('stp').querySelectorAll('.step').forEach(x=>x.classList.remove('on'));
@@ -1130,6 +1173,10 @@ function tick(){
 tick();
 }
 
+/* ---------- saving files (STLs, ZIP, design file) ---------- */
+let dlCap=null;(async()=>{try{dlCap=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dlCap=null}})();
+async function save(blob,name,note='dlnote'){if(dlCap){try{await dlCap.save({filename:name,data:blob});$(note).textContent='Saved '+name}catch(e){$(note).textContent=e&&e.code==='declined'?'Download cancelled.':'Could not save '+name+(e&&e.message?': '+e.message:'')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 if(window.THREE){
 /* ---------- STL generation (mm) ---------- */
 const IN=25.4,EXP=THREE.STLExporter?new THREE.STLExporter():null;
@@ -1201,14 +1248,11 @@ function mesh(geos){const grp=new THREE.Group();const m=new THREE.MeshBasicMater
 const EMB=window.TRAY_STL||{};
 const stlOf=name=>{if(EMB[name]){const s=atob(EMB[name]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}const dv=EXP.parse(mesh(stlParts()[name]()),{binary:true});return new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)};
 const stlNames=()=>Object.keys(stlParts()).filter(n=>n!=='pivot_upright_old').concat(Object.keys(EMB));
-let dlCap=null;(async()=>{try{dlCap=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dlCap=null}})();
-async function save(blob,name){if(dlCap){try{await dlCap.save({filename:name,data:blob});$('dlnote').textContent='Saved '+name}catch(e){$('dlnote').textContent=e&&e.code==='declined'?'Download cancelled.':'Could not save '+name+(e&&e.message?': '+e.message:'')}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function dlButtons(){if(!EXP){$('dl').innerHTML='<span class="sub">The STL exporter did not load.</span>';return}
  const names=stlNames();
  $('dl').innerHTML='<button class="pvall" data-v="'+names[0]+'">👁 Preview parts in 3D</button>'+(window.JSZip?'<button class="all" data-all="1">Download all (ZIP)</button>':'')+names.map(n=>`<span class="pp"><button data-v="${n}" class="pvb" aria-label="Preview ${n.replace(/_/g,' ')} in 3D" title="Preview in 3D">👁</button><button data-n="${n}" title="Download STL">${n.replace(/_/g,' ')} <span aria-hidden="true">⬇</span></button></span>`).join('')}
 $('dl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
- try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers use ${D.clr} mm clearance and a ${D.dv.a}° dovetail, ${r2(D.dv.d)} mm deep with ${r2(D.dv.r)} mm fillets; print the fit tests first.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
+ try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('arms-reach-chair.json',designFile());z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers use ${D.clr} mm clearance and a ${D.dv.a}° dovetail, ${r2(D.dv.d)} mm deep with ${r2(D.dv.r)} mm fillets; print the fit tests first. arms-reach-chair.json is your design: open it on the Your chair tab to get these settings back.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
   else save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('dlnote').textContent='Could not build that part: '+err.message}};
 dlButtons();window.__dlKey=stlNames().join();
 document.body.appendChild($('pv')); // the previewer is opened from the Model tab too, so it can't live inside a hidden tab
@@ -1300,11 +1344,35 @@ form.addEventListener('input',()=>{cancelAnimationFrame(pend);pend=requestAnimat
 form.addEventListener('change',()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(refresh)});
 form.addEventListener('submit',e=>e.preventDefault());
 $('side').onchange=refresh;
-{const sa=$('a_stand'),ti=$('a_tilt'),cu=$('a_cup'),cd=$('a_cupD');sa.checked=!!ACC.stand;ti.value=ACC.tilt;cu.checked=!!ACC.cup;cd.value=ACC.cupD;
+const accToForm=()=>{$('a_stand').checked=!!ACC.stand;$('a_tilt').value=ACC.tilt;$('a_cup').checked=!!ACC.cup;$('a_cupD').value=ACC.cupD};accToForm();
+{const sa=$('a_stand'),ti=$('a_tilt'),cu=$('a_cup'),cd=$('a_cupD');
  const go=()=>{const t=parseFloat(ti.value),c=parseFloat(cd.value);ACC={stand:sa.checked,tilt:isFinite(t)?Math.min(15,Math.max(8,t)):ACC.tilt,cup:cu.checked,cupD:isFinite(c)?Math.min(4.5,Math.max(2,c)):ACC.cupD};
   try{localStorage.setItem(ACCKEY,JSON.stringify(ACC))}catch(e){}refresh()};
  [sa,cu].forEach(e=>e.addEventListener('change',go));[ti,cd].forEach(e=>e.addEventListener('change',go))}
 $('preset').onclick=()=>{V={...DEF};toForm();refresh()};
+function useDesign(d){V={...DEF,...d.v};ACC={...ACC0,...d.a};toForm();accToForm();
+ try{localStorage.setItem(ACCKEY,JSON.stringify(ACC))}catch(e){}
+ if(colHook)colHook(d.c||FCOL0);else{COL=d.c;try{if(COL)localStorage.setItem(COLKEY,COL);else localStorage.removeItem(COLKEY)}catch(e){}}
+ refresh()}
+const smsg=t=>{$('sharebox').hidden=false;$('sharemsg').textContent=t};
+$('share').onclick=async()=>{const u=shareURL();$('shareurl').value=u;
+ let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
+ smsg(ok?'Link copied. Anyone who opens it gets this chair, tray and accessories in their own browser.':'Copy this link to share your chair:');
+ if(!ok){$('shareurl').focus();$('shareurl').select()}};
+$('shareurl').onfocus=e=>e.target.select();
+$('dsave').onclick=()=>{$('sharebox').hidden=true;save(new Blob([designFile()],{type:'application/json'}),'arms-reach-chair.json','saved')};
+$('dopen').onclick=()=>$('dfile').click();
+$('dfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d=null;try{d=readDesign(JSON.parse(await f.text()))}catch(err){d=null}
+ if(!d){$('saved').textContent=`${f.name} isn't an Arm's Reach design file.`;return}
+ useDesign(d);$('saved').textContent='Opened '+f.name+'. It is saved in this browser now.'};
+if(SHARED){const n=$('sharednote');n.hidden=false;
+ if(SHARED.bad)n.innerHTML='<span>That share link looks damaged or cut short, so you are seeing your own chair. Ask for the link again.</span>';
+ else{n.innerHTML='<span><b>You opened a shared chair.</b> Its measurements, tray and accessories are in the form below and saved in this browser.'+(SHARED.kept?' Your own chair is kept aside.':'')+'</span>'+(SHARED.kept?'<button type="button" id="mine">Back to my chair</button>':'')+'<button type="button" id="keepit">OK</button>';
+  if(SHARED.kept)$('mine').onclick=()=>{try{const m=JSON.parse(localStorage.getItem('recliner-tray-mine'));const put=(k,x)=>x==null?localStorage.removeItem(k):localStorage.setItem(k,x);
+   put(KEY,m.v);put(ACCKEY,m.a);put(COLKEY,m.c);localStorage.removeItem('recliner-tray-mine');
+   const p=JSON.parse(m.v||'null');useDesign({v:cleanV(p||{}),a:cleanAcc(JSON.parse(m.a||'null')),c:cleanCol(m.c)})}catch(e){}n.hidden=true};
+  $('keepit').onclick=()=>{n.hidden=true}}}
 $('tpl').innerHTML=Object.entries(STY).map(([k,s])=>`<button type="button" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 64 48" aria-hidden="true"><line x1="2" y1="45" x2="62" y2="45"/>${s.svg}</svg><b>${s.n}</b><span>${s.d}</span></button>`).join('');
 $('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;V={...V,...STY[b.dataset.k].v,style:b.dataset.k};toForm();refresh()};
 tables(D);

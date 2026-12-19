@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 — 2026-12-19
+
+- **Share my chair:** a new **Copy share link** button under the Your chair form. The link carries your measurements, tray settings, accessories and finger colour (only what differs from the defaults, so it stays short) and nothing is uploaded anywhere. Whoever opens it gets that chair in the form, with a note saying so and a **Back to my chair** button that restores what they had. A damaged link says so and leaves their chair alone, and every value read from a link is checked against the field's range and options
+- **Save and open design files:** **Save design file** downloads `arms-reach-chair.json` with the full design; **Open design file** loads one back, on any device. The Download all ZIP now includes the same file, so a set of STLs always travels with the settings that made it
+- Links made from the Claude artifact point at the live site
+
 ## 1.11.3 — 2026-12-19
 
 - **Bed size for the overlap you set:** when Finger overlap is trimmed to fit your bed, the warning, the line under Finger overlap and the overlap check now say how long the fingers would be at the overlap you typed, and what bed prints them: the length needed along one side, or the smallest square bed that takes them corner to corner. Handy for asking a friend with a bigger printer, or a print service
