@@ -4,7 +4,7 @@
 
 - **Printer bed X and Y:** the bed is no longer assumed square. Finger length limits, the print checks and the part previewer's bed all use your real X and Y, and diagonal fits are worked out at the best angle for the finger's width
 - **Finger count:** pick Auto (about 3/4" wide, as before) or 6 to 24 fingers. A new Finger width check shows the width and joint count, warns when fingers get too narrow to hold the groove, and notes that wide fingers fit a shorter length on the bed and load each joint more
-- **Collapsible form:** the Chair, Tray, and Laptop and printer groups on Your chair now fold open and closed
+- **Collapsible form:** the Chair, Tray, and Laptop and printer groups on Your chair now fold open and closed, with the same large titles and right-hand chevron as the Checks block
 
 ## 1.4.0 — 2026-12-18
 
