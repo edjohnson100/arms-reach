@@ -44,6 +44,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 - Model toggles (`#bx #bg #bl #bd #bk #bf`) have fixed labels; `.on` + `aria-pressed=true` mean shown/active.
 - Tray display: `disp` mode applies to `parts` (tagged tray meshes) only. `edgesOn()` adds an `EdgesGeometry` (25°) LineSegments child per part on demand; wire hides the mesh material. Fingers and finger roots use `mat.fing`, coloured by `#fcol`.
 - Chair: `seatDrop` (arm top to seat cushion, default 6) sets the render's `seatTop`. `gap` ("Room down the inside of the arm") sets the saddle inner leg: `inner = clamp(gap − 0.5, 1, 10)`, warned past 4".
+- Checks: each `cks` row is `[name, value, status, note, inputs[], figure]`. Non-ok rows flag their inputs (`.f.fl-warn/.fl-bad` plus a `.flag` button, parent `details` too). `FIGS[figure](D)` returns inline SVG plus caption; open pictures are remembered by check name in `FIGOPEN`. Keep notes in plain words.
 - Advanced fold: Tray fields in `ADV` (`fN ovIn dvA dvD dvR fclr rod rodM`) render inside `details.adv#adv`, closed by default, with a live summary in `#advSum`.
 - Bed and fingers: inputs `bed` (X, key kept for saved data), `bedY`, `fN` (finger count, `auto` or even 6–24). `bedMax(X,Y,w)` gives the longest bar a bed holds. Form groups are `details.fg`, open by default.
 - Finger overlap: input `ovIn` (2.75–4 in, default 2.75). `calc` trims it so `F + 1.25` fits the bed (`fLim`: straight, or diagonal less finger width and 10 mm).

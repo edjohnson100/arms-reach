@@ -469,6 +469,54 @@ function calc(v){
  return{bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
 }
 
+/* ---------- check diagrams (inline SVG, drawn from the live numbers) ---------- */
+const FIGOPEN=new Set();
+const svgT=(x,y,t,a,c)=>`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="${a||'start'}" fill="${c||'#231C4C'}">${esc(t)}</text>`;
+const svgR=(x,y,w,h,f,st)=>`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(0,w).toFixed(2)}" height="${Math.max(0,h).toFixed(2)}" fill="${f}"${st?` stroke="${st}" stroke-width="1"`:''} vector-effect="non-scaling-stroke"/>`;
+const svgL=(x1,y1,x2,y2,c,dash)=>`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"${dash?' stroke-dasharray="5 4"':''}/>`;
+const FIGS={
+ dove(D){const c=D.clr,dv=D.dv,fw=D.fw*25.4,w=fw-c,zc=DV_T/2,P=filletPts(...dvSection(w,dv,c),8);
+  const x0=w/2-5,x1=w/2+c+5,z0=-1.2,z1=DV_T+1.2,X=x=>x-x0,Y=z=>z1-z;
+  const poly=(dx,f)=>`<polygon points="${P.map(([x,z])=>X(x+dx).toFixed(3)+','+Y(z).toFixed(3)).join(' ')}" fill="${f}" stroke="#231C4C" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+  // lock band: same geometry as dvLock (tongue's lowest point vs the neighbour's lip)
+  const rad=dv.a*Math.PI/180,k=1/Math.sin((90-dv.a)*Math.PI/360),bz=(u,v)=>(u[1]+v[1])/Math.hypot(u[0]+v[0],u[1]+v[1]),rm=Math.max(dv.r-c,0);
+  let low=-dv.neck/2-dv.cap,top=-dv.neck/2-dv.g;if(dv.r>0)low+=bz([-Math.cos(rad),Math.sin(rad)],[0,1])*dv.r*k-dv.r;if(rm>0)top+=bz([0,-1],[Math.cos(rad),-Math.sin(rad)])*rm*k+rm;
+  const zl=zc+Math.min(low,top),zt=zc+Math.max(low,top),ok=dv.lock>0.05,bx=X(w/2+c),bw=dv.d-c;
+  return `<svg viewBox="0 0 ${(x1-x0).toFixed(2)} ${(z1-z0).toFixed(2)}" role="img" aria-label="Cross-section of two neighbouring fingers at the dovetail joint">
+  ${poly(0,'#7046B4')}${poly(fw,'#C9BCF2')}
+  ${svgR(bx,Y(zt),bw,zt-zl,ok?'rgba(255,79,168,.6)':'rgba(255,126,157,.6)')}${svgL(bx-0.6,Y(zt),bx+bw+0.6,Y(zt),'#FF4FA8')}${svgL(bx-0.6,Y(zl),bx+bw+0.6,Y(zl),'#FF4FA8')}
+  ${svgL(X(w/2-1.1),Y(zc-dv.neck/2),X(w/2-1.1),Y(zc+dv.neck/2),'#FFD84B')}
+  <g font-size="0.62" font-family="Arial,sans-serif">${svgT(X(w/2-1.5),Y(zc)+0.2,'neck '+f2(dv.neck)+' mm','end','#fff')}${svgT(bx-0.9,Y((zl+zt)/2)+0.2,(ok?'lock ':'gap ')+f2(Math.abs(dv.lock))+' mm','end','#FFD6EA')}${svgT(X(x0+0.3),Y(0.6),'this finger','start','#fff')}${svgT(X(x1-0.3),Y(0.6),'neighbour','end')}</g></svg>
+  <p class="cap">Two fingers cut crosswise, ${dv.a}° dovetail. The pink band is the <b>lock</b>: how far the tongue tucks behind the neighbour's lip, so the fingers can't spread apart. The yellow line is the <b>neck</b>, the tongue's thickness where it leaves the finger. The ${f2(c)} mm gap around the tongue is your clearance.</p>`},
+ span(D){const pad=2,xa=Math.min(D.hx,0)-pad,xb=Math.max(D.farOut,D.right)+pad,W=xb-xa,X=x=>x-xa,Y=y=>9-y,aT=4,tY=aT+1.3;
+  const tr=svgR(X(D.hx),Y(tY+0.5),D.right-D.hx,0.5,'#E6C992','#231C4C');
+  const ov=D.sup?svgR(X(D.farIn),Y(tY),D.bearing,tY-aT,'#6BE3A4'):svgR(X(D.right),Y(tY),D.farIn-D.right,tY-aT,'#FFB347');
+  return `<svg viewBox="0 0 ${W.toFixed(2)} 10" role="img" aria-label="Front view of the tray spanning the chair arms">
+  ${svgR(X(0),Y(aT),D.aM,aT,'#8E86B5')}${svgR(X(D.farIn),Y(aT),D.farOut-D.farIn,aT,'#8E86B5')}${svgR(X(D.aM),Y(aT-2.2),D.farIn-D.aM,aT-2.2,'#B9B3CF')}${tr}${ov}
+  <g font-size="1.1" font-family="Arial,sans-serif"><g font-size="0.8">${svgT(X(D.aM/2),Y(1.2),'mount arm','middle','#fff')}${svgT(X((D.farIn+D.farOut)/2),Y(1.2),'far arm','middle','#fff')}</g>${svgT(X((D.aM+D.farIn)/2),Y(0.6),'seat','middle')}
+  ${svgT(X(D.sup?D.farIn+D.bearing/2:(D.right+D.farIn)/2),Y(tY+1.2),D.sup?`rests ${f2(D.bearing)}" on the far arm`:`${f2(D.farIn-D.right)}" short`,'middle')}</g></svg>
+  <p class="cap">Seen from the front, tray fully out. ${D.sup?'The green strip is where the tray sits on the far arm.':'The amber strip is the gap between the end of the tray and the far arm. Lengthen the tray, or narrow the inside width if you measured high.'}</p>`},
+ thigh(D){const v=D.v,H=D.H,sT=H-v.seatDrop,thT=H-v.thighClr,uT=D.deck-0.5,y0=Math.min(sT,thT)-2,y1=D.deck+1.5,X=x=>x+1,Y=y=>y1-y,W=D.farOut+2,cx=(D.aM+D.farIn)/2,ok=D.thigh>=1;
+  return `<svg viewBox="0 0 ${W.toFixed(2)} ${(y1-y0).toFixed(2)}" role="img" aria-label="Front view of the thigh clearance under the tray">
+  ${svgR(X(0),Y(H),D.aM,H-y0,'#8E86B5')}${svgR(X(D.farIn),Y(H),D.farOut-D.farIn,H-y0,'#8E86B5')}${svgR(X(D.aM),Y(sT),D.farIn-D.aM,sT-y0,'#B9B3CF')}
+  <ellipse cx="${X(cx-3.6)}" cy="${Y((sT+thT)/2)}" rx="2.9" ry="${Math.max(0.3,(thT-sT)/2)}" fill="#7d93b8"/><ellipse cx="${X(cx+3.6)}" cy="${Y((sT+thT)/2)}" rx="2.9" ry="${Math.max(0.3,(thT-sT)/2)}" fill="#7d93b8"/>
+  ${svgR(X(D.hx<0?0:D.hx),Y(D.deck),Math.min(D.right,D.farOut)-Math.max(D.hx,0),0.5,'#E6C992','#231C4C')}
+  ${svgL(X(cx+8),Y(thT),X(cx+8),Y(uT),ok?'#16a34a':'#FF4FA8')}${svgL(X(cx-6.5),Y(thT),X(cx+9),Y(thT),'#231C4C',1)}
+  <g font-size="1.1" font-family="Arial,sans-serif">${svgT(X(cx+8.6),Y((thT+uT)/2)+0.3,f2(D.thigh)+'"','start')}${svgT(X(cx),Y(sT)+1.1,'seat','middle')}${svgT(X(D.aM/2),Y(H)+1.2,'arm','middle','#fff')}</g></svg>
+  <p class="cap">Seen from the front with the tray flat. Your thighs sit between the seat (${f2(v.seatDrop)}" below the arm top) and your thigh line (${f2(v.thighClr)}" below it). The tray's underside is ${f2(uT-H)}" above the arm top, so the gap is ${f2(D.thigh)}".</p>`},
+ saddle(D){const v=D.v,H=D.H,aM=D.aM,sT=H-v.seatDrop,yb=Math.min(H-Math.max(6,D.inner,v.gap)-0.5,sT)-0.8,yt=H+1.6,xa=-2.2,xb=aM+5,X=x=>x-xa,Y=y=>yt-y,long=D.inner>4;
+  return `<svg viewBox="0 0 ${(xb-xa).toFixed(2)} ${(yt-yb).toFixed(2)}" role="img" aria-label="Front view of the saddle on the mount arm">
+  ${svgR(X(0),Y(H),aM,H-yb,'#8E86B5')}${svgR(X(aM+0.25),Y(sT),xb-aM,sT-yb,'#B9B3CF')}
+  ${svgR(X(-0.75),Y(H+0.75),aM+1.5,0.75,'#E6C992','#231C4C')}${svgR(X(-0.75),Y(H),0.75,6,'#E6C992','#231C4C')}${svgR(X(aM),Y(H),0.75,D.inner,long?'#FFB347':'#E6C992','#231C4C')}
+  ${svgL(X(aM+1.4),Y(H),X(aM+1.4),Y(H-v.gap),'#231C4C',1)}
+  <g font-size="0.55" font-family="Arial,sans-serif">${svgT(X(aM/2),Y(H-1),'arm','middle','#fff')}${svgT(X(aM+1.7),Y(H-v.gap/2),`room ${f2(v.gap)}"`,'start')}${svgT(X(aM+1.7),Y(H-v.gap/2)+0.8,`leg ${f2(D.inner)}"`,'start')}${svgT(X(-0.9),Y(H-3),'6"','end')}${svgT(X(aM+3),Y(sT)+0.8,'cushion','middle')}</g></svg>
+  <p class="cap">Seen from the front. The saddle's outer leg hangs 6" down the outside of the arm, and the inner leg drops ${f2(D.inner)}" down the inside, 1/2" short of the ${f2(v.gap)}" of room you measured.${long?' Legs past 4" can rub the cushion when you recline.':''}</p>`}
+};
+$('ck').addEventListener('click',e=>{const b=e.target.closest('.shw');if(!b)return;const i=+b.dataset.i,n=b.dataset.n,f=$('ckf_'+i),open=!FIGOPEN.has(n);open?FIGOPEN.add(n):FIGOPEN.delete(n);
+ f.hidden=!open;if(open)f.innerHTML=FIGS[b.dataset.f](D);b.setAttribute('aria-expanded',open);b.textContent=open?'Hide picture':'Show me'});
+$('form').addEventListener('click',e=>{const b=e.target.closest('.flag button');if(!b)return;e.preventDefault();const i=+b.dataset.ck,c=$('checks');c.open=true;
+ const sb=document.querySelector(`#ck_${i} .shw`);if(sb&&sb.getAttribute('aria-expanded')!=='true')sb.click();const r=$('ck_'+i);r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+
 /* ---------- tables ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fill=(id,rows)=>$(id).querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
@@ -581,24 +629,32 @@ function tables(D){
  $('stp').innerHTML=STEPS.map((s,i)=>`<button class="step" data-i="${i}"><div><b>${esc(s.t)}</b><span>${esc(s.d)}</span></div></button>`).join('');
  /* checks */
  const st=(x,okv,wv,hi)=>hi?(x>=okv?'ok':x>=wv?'warn':'bad'):(x<=okv?'ok':x<=wv?'warn':'bad');
+ const pct=Math.round(2.75/D.ov*100);
+ // [name, value, status, plain-words note, inputs that drive it, diagram]
  const cks=[
-  ['Far-arm support',D.sup?f2(D.bearing)+'"':'none',D.sup?'ok':'warn',D.sup?'The free end rests on the far arm.':`Short by ${f2(Math.max(0,-D.bearing))}". Cantilevered from the saddle.`],
-  ['Thigh clearance, flat',f2(D.thigh)+'"',st(D.thigh,1,0.25,1),'Tray underside to the top of your thighs'],
-  ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'The tray hangs beside the chair'],
-  ['Room beside the mount arm','1.9"','ok','Clearance to a wall or table'],
-  ['Saddle inner leg',f2(D.inner)+'"',D.inner>4?'warn':'ok',D.inner>4?'Long leg: check it clears the cushion when you recline, and expect more leverage on the arm':`Drops down the inside of the arm. Your room there is ${f2(D.v.gap)}", less 1/2" to spare`],
-  ['Finger overlap at full extension',f2(D.ov)+'"','ok',`Where the two combs hand the load to each other. The dovetails carry about ${Math.round(2.75/D.ov*100)}% of the load they would at 2.75", and the wobble from joint slop shrinks the same way`+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose, at the cost of shorter plywood ends':'')],
-  ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`Tongue height where it leaves the finger face (the old hook neck was 2.6 mm), with ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. Depth cut to ${f2(D.dv.d)} mm to keep the skins`:'')],
-  ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'Not captive: the tongue can slide out sideways. Add depth or angle, or shrink the fillet':`How far the tongue tip hooks behind the neighbor's groove lip, so fingers can't spread`)+`. Tongue tips and lips are ${90-D.dv.a}° corners, and fillets trade lock for strength there`+(D.dv.r<D.dv.rReq-0.005?` (fillet capped at ${f2(D.dv.r)} mm by the ${f2(D.dv.d)} mm depth)`:'')+(D.dv.a<40?'. Flanks under 40° overhang when printed flat: print a fit test first':'')],
-  ['Finger width',`${f2(D.fw)}" (${Math.round(D.fw*25.4)} mm)`,D.fw*25.4<12?'bad':D.fw*25.4<15?'warn':'ok',`${D.n} fingers, ${D.n-1} dovetail joints sharing the load`+(D.fw*25.4<15?'. Very narrow: little plastic is left beside the groove, so use fewer fingers':D.n<=8?'. Wide fingers print faster and slide with less friction, but each joint carries more and the bed fits a shorter finger':'')],
-  ['Finger print length',Math.round(D.fmm)+' mm',D.orient==='straight'?'ok':D.orient==='diagonal'?'ok':'bad',D.orient==='too long'?'Exceeds the bed diagonal':`Fits ${D.orient} on a ${D.bX} × ${D.bY} mm bed`],
-  ...(D.rodOn?[['Rod channel walls',f2(Math.min(D.rodWallV,D.rodWallS))+' mm',st(Math.min(D.rodWallV,D.rodWallS),2.4,1.6,1),`Plastic left around the ${D.rodLab} rod. Fingers stiffen about ${D.rodX.toFixed(1)}× and no longer creep`]]:[]),
-  ['Sag under the laptop',f2(D.sag)+'"',st(D.sag,0.2,0.5,0),D.sup?'Simply supported, arm to arm':'Cantilevered from the pivot'],
-  ['Swing-away tipping, collapsed',Math.round(D.swingC)+' in-lb','ok',`${Math.round(D.swingE)} in-lb if you swing it extended`],
-  ['Hold-down at the back of the saddle',f2(D.hold)+' lb',st(D.hold,8,15,0),'What the friction fit must resist when swinging away collapsed'],
+  ['Far-arm support',D.sup?f2(D.bearing)+'"':'none',D.sup?'ok':'warn',D.sup?`The free end of the tray rests ${f2(D.bearing)}" onto the far arm, so it's held at both ends.`:`The tray stops ${f2(Math.max(0,-D.bearing))}" short of the far arm, so it hangs off the saddle alone.`,['inside','maxStow','target'],'span'],
+  ['Thigh clearance, flat',f2(D.thigh)+'"',st(D.thigh,1,0.25,1),'Gap between the underside of the tray and the top of your thighs when the tray is flat. An inch or more is comfortable.',['thighClr','seatDrop'],'thigh'],
+  ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'Gap between the floor and the bottom of the tray when it hangs beside the chair.',['maxStow','armH']],
+  ['Room beside the mount arm','1.9"','ok','How much space the hanging tray needs beside the chair, clear of a wall or table.',[]],
+  ['Saddle inner leg',f2(D.inner)+'"',D.inner>4?'warn':'ok',D.inner>4?'A long leg. Recline all the way to check the cushion clears it, and expect it to lever harder on the arm when you swing the tray away.':`The leg that drops down the inside of the arm. Your room there is ${f2(D.v.gap)}", and the leg leaves 1/2" to spare.`,['gap'],'saddle'],
+  ['Finger overlap at full extension',f2(D.ov)+'"','ok',`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn']],
+  ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`How thick the tongue is where it joins the finger. Thicker is stronger. It leaves ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. The depth was cut to ${f2(D.dv.d)} mm so those walls stay thick enough.`:'.'),['dvA','dvD'],'dove'],
+  ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'The fingers can pull apart sideways: nothing tucks behind anything. Make the dovetail deeper or the angle steeper, or use a smaller fillet.':`How far each tongue's tip tucks behind its neighbour's lip. That overlap is what stops the fingers spreading apart. 1 mm or more is good`+(D.dv.lock<1?', and this is on the thin side.':'.'))+(D.dv.r<D.dv.rReq-0.005?` The fillet was trimmed to ${f2(D.dv.r)} mm to fit the ${f2(D.dv.d)} mm depth.`:'')+(D.dv.a<40?' Angles under 40° overhang when printed flat, so print a fit test first.':''),['dvA','dvD','dvR','fclr'],'dove'],
+  ['Finger width',`${f2(D.fw)}" (${Math.round(D.fw*25.4)} mm)`,D.fw*25.4<12?'bad':D.fw*25.4<15?'warn':'ok',`${D.n} fingers, so ${D.n-1} joints share the load`+(D.fw*25.4<15?'. These are narrow: there is little plastic left beside the groove. Pick fewer fingers.':D.n<=8?'. Wide fingers print faster and slide easier, but each joint works harder and your bed fits a shorter finger.':'.'),['fN']],
+  ['Finger print length',Math.round(D.fmm)+' mm',D.orient==='straight'?'ok':D.orient==='diagonal'?'ok':'bad',D.orient==='too long'?'Too long for your bed, even corner to corner. Shorten the stowed length or the overlap.':`Fits ${D.orient==='straight'?'straight':'corner to corner'} on your ${D.bX} × ${D.bY} mm bed.`,['bed','bedY','ovIn','maxStow']],
+  ...(D.rodOn?[['Rod channel walls',f2(Math.min(D.rodWallV,D.rodWallS))+' mm',st(Math.min(D.rodWallV,D.rodWallS),2.4,1.6,1),`Plastic left around the ${D.rodLab} rod. The rods make the fingers about ${D.rodX.toFixed(1)}× stiffer and stop them sagging over time.`,['rod']]]:[]),
+  ['Sag under the laptop',f2(D.sag)+'"',st(D.sag,0.2,0.5,0),`How far the middle of the tray dips with your laptop on it. Under 0.2" is good. `+(D.sup?'Held at both arms.':'Held at the saddle end only.'),['lapWt','rod','inside']],
+  ['Swing-away tipping, collapsed',Math.round(D.swingC)+' in-lb','ok',`The twisting load on the saddle when you swing the folded tray aside (${Math.round(D.swingE)} in-lb if you swing it out extended).`,[]],
+  ['Hold-down at the back of the saddle',f2(D.hold)+' lb',st(D.hold,8,15,0),'How hard the back of the saddle has to grip the arm when you swing the folded tray away. Under 8 lb is comfortable.',['lapWt','flat','pivot']],
  ];
- if(!D.sup)cks.push(['Saddle side load (cantilever)',Math.round(D.cantM)+' in-lb','warn',`About ${Math.round(D.legF)} lb of push on the outer leg, before you lean on it. Add a support leg.`]);
- $('ck').innerHTML=cks.map(c=>`<div class="ck"><div>${esc(c[0])}</div><b class="${c[2]}">${esc(c[1])}</b><div class="n">${esc(c[3])}</div></div>`).join('');
+ if(!D.sup)cks.push(['Saddle side load (cantilever)',Math.round(D.cantM)+' in-lb','warn',`With nothing under the far end, the saddle's outer leg takes about ${Math.round(D.legF)} lb of push before you even lean on it. Add a support leg.`,['inside','target'],'span']);
+ $('ck').innerHTML=cks.map((c,i)=>`<div class="ck" id="ck_${i}"><div>${esc(c[0])}</div><b class="${c[2]}">${esc(c[1])}</b><div class="n">${esc(c[3])}${c[5]?` <button type="button" class="shw" data-f="${c[5]}" data-i="${i}" data-n="${esc(c[0])}" aria-expanded="${FIGOPEN.has(c[0])}" aria-controls="ckf_${i}">${FIGOPEN.has(c[0])?'Hide picture':'Show me'}</button>`:''}</div></div>${c[5]?`<div class="ckfig" id="ckf_${i}"${FIGOPEN.has(c[0])?'':' hidden'}>${FIGOPEN.has(c[0])?FIGS[c[5]](D):''}</div>`:''}`).join('');
+ // flag the inputs behind any check that isn't ok
+ document.querySelectorAll('#form .flag').forEach(e=>e.remove());document.querySelectorAll('#form .f').forEach(r=>r.classList.remove('fl-warn','fl-bad'));document.querySelectorAll('#form details').forEach(d=>d.classList.remove('fl-warn','fl-bad'));
+ const byIn={};cks.forEach((c,i)=>{if(c[2]==='ok')return;for(const k of c[4]||[])(byIn[k]??=[]).push(i)});
+ for(const[k,ix]of Object.entries(byIn)){const r=$('r_'+k);if(!r||(k==='target'&&D.v.autoT)||(k==='rodM'&&!D.rodOn))continue;const bad=ix.some(i=>cks[i][2]==='bad'),cl=bad?'fl-bad':'fl-warn';r.classList.add(cl);
+  r.querySelector('label').insertAdjacentHTML('beforeend',`<span class="flag">${ix.map(i=>`<button type="button" class="${cks[i][2]}" data-ck="${i}">⚠ ${esc(cks[i][0])}</button>`).join('')}</span>`);
+  for(let d=r.closest('details');d;d=d.parentElement.closest('details'))if(!d.classList.contains('fl-bad'))d.classList.remove('fl-warn'),d.classList.add(cl)}
  const nb=cks.filter(c=>c[2]!=='ok').length;
  $('ckh').textContent=nb?`Fit and load checks: ${nb} to look at`:'Fit and load checks: all pass';
  $('verdict').innerHTML=`<span class="chip ${D.sup?'ok':'warn'}">${D.sup?'Supported on the far arm':'Cantilevered'}</span><span>Stows at <b>${f2(D.Lc)}"</b></span><span>Deploys to <b>${f2(D.Lt)}"</b></span><span>Slides <b>${f2(D.E)}"</b></span><span>Deck <b>${f2(D.deck)}"</b> off the floor</span>`;
@@ -1234,6 +1290,16 @@ details.adv>summary:hover b{color:var(--acc)}
 .fcol input[type=color]{flex:none;width:52px;height:44px;padding:2px;border:1px solid #6766A3;background:#15173D;cursor:pointer}
 .sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:28px;height:28px;min-height:28px;padding:0;border:1px solid #6766A3}
 .sw button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.f.fl-warn{box-shadow:inset 4px 0 0 var(--warn);padding-left:10px}.f.fl-bad{box-shadow:inset 4px 0 0 var(--bad);padding-left:10px}
+.f.fl-warn input,.f.fl-warn select{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}.f.fl-bad input,.f.fl-bad select{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.flag{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.flag button{min-height:28px;padding:0 8px;font-size:12.5px;background:transparent;border:1px solid currentColor}.flag button.warn{color:var(--warn)}.flag button.bad{color:var(--bad)}
+details.fl-warn>summary .kick::after,details.fl-bad>summary .kick::after,details.adv.fl-warn>summary b::after,details.adv.fl-bad>summary b::after{content:" ⚠ check below";font-weight:700;letter-spacing:.04em;text-transform:none}
+details.fl-warn>summary .kick::after,details.adv.fl-warn>summary b::after{color:var(--warn)}details.fl-bad>summary .kick::after,details.adv.fl-bad>summary b::after{color:var(--bad)}
+.shw{min-height:30px;padding:0 10px;margin-left:6px;font-size:13px;background:transparent;border:1px solid var(--acc);color:var(--acc);vertical-align:baseline}
+.ckfig{background:var(--lav);color:var(--dink);padding:14px 16px;border-left:5px solid var(--pur);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.ckfig[hidden]{display:none}.ckfig svg{display:block;width:100%;max-height:300px;background:#fff}.ckfig .cap{margin:0;font-size:14px;line-height:1.45}
+@media(max-width:700px){.ckfig{grid-template-columns:minmax(0,1fr)}}
+.ck.hit{animation:hit 1.6s ease-out}@keyframes hit{0%{background:rgba(255,216,75,.35)}100%{background:transparent}}
 .no3d .stage{height:auto;min-height:0}
 .no3d .load{position:static;display:block;place-items:normal;padding:22px 24px;color:var(--dink);text-align:left}.no3d .load p{margin:0 0 10px;max-width:70ch}
 .no3d .load button{background:var(--dink);color:#fff;border-color:var(--dink)}

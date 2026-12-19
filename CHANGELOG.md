@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 — 2026-12-19
+
+- **Flagged inputs:** when a fit and load check turns amber or red, the settings behind it get the same colour: a stripe, a coloured box, and a small button naming the check (for example "⚠ Dovetail lock"). Tap it to jump to that check. A folded group, including Advanced, says "⚠ check below" when something inside it is flagged
+- **Plain-words checks:** every check note has been rewritten in everyday language, with what a good value looks like
+- **Show me pictures:** Far-arm support, Thigh clearance, Saddle inner leg, Dovetail neck and Dovetail lock have a Show me button. It opens a diagram drawn from your numbers. The dovetail one is a true cross-section of two neighbouring fingers, using the same profile as the STLs, with the lock and neck marked
+
 ## 1.8.0 — 2026-12-19
 
 - **Seat below arm top:** a new Chair setting for how far the seat cushion sits below the arm top, where the tray spans. The 3D chair uses it (it was fixed at 6.5"), and each template has a typical value. Ed's recliner is 6". If your thigh clearance is as big as the seat drop, you get a warning to measure again
