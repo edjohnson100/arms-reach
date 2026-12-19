@@ -1,5 +1,76 @@
 # Changelog
 
+## 1.13.0 — 2026-12-19
+
+- **Ed's chair is the starting point:** a fresh page and **Reset everything** now load Ed's recliner with Ed's measured chair, tray and finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods with a print pause). Your laptop and printer values are unchanged
+- **Share links still open correctly:** links now carry a new version number, and links made before this change fill in the old starting values for anything they left out, so they open exactly as they were shared. Design files hold every value, so they are unaffected
+- The repo's finger, fit test and new rod test STEP/STL files in `cad/fingers/dovetail/` are regenerated for the new default chair, and `cad/fingers.py` uses the same defaults
+
+## 1.12.1 — 2026-12-19
+
+- **Ed's recliner template updated** to Ed's measured chair: arm top 23.75", arms 5" each, 23" between them, 11" flat. It now also sets the tray (12" deep, 23" max stowed, pivot 4" back, auto reach) and the Advanced finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods sealed in with a print pause). Your laptop and printer stay as you set them. The page's starting values and existing share links are unchanged
+
+## 1.12.0 — 2026-12-19
+
+- **Share my chair:** a new **Copy share link** button under the Your chair form. The link carries your measurements, tray settings, accessories and finger colour (only what differs from the defaults, so it stays short) and nothing is uploaded anywhere. Whoever opens it gets that chair in the form, with a note saying so and a **Back to my chair** button that restores what they had. A damaged link says so and leaves their chair alone, and every value read from a link is checked against the field's range and options
+- **Save and open design files:** **Save design file** downloads `arms-reach-chair.json` with the full design; **Open design file** loads one back, on any device. The Download all ZIP now includes the same file, so a set of STLs always travels with the settings that made it
+- Links made from the Claude artifact point at the live site
+
+## 1.11.3 — 2026-12-19
+
+- **Bed size for the overlap you set:** when Finger overlap is trimmed to fit your bed, the warning, the line under Finger overlap and the overlap check now say how long the fingers would be at the overlap you typed, and what bed prints them: the length needed along one side, or the smallest square bed that takes them corner to corner. Handy for asking a friend with a bigger printer, or a print service
+
+## 1.11.2 — 2026-12-19
+
+- **Accessories are made for your tray:** the Accessories section now says plainly that accessories are sized to the fingers you print (count, width, clearance and dovetail). If you change those after printing, the accessories you have may not fit, so reprint the keys and stand parts. The print list's twist key row names the finger settings it was sized for
+
+## 1.11.1 — 2026-12-19
+
+- **Clearer overlap trimming:** when your bed is too small for the Finger overlap you set, the page still trims it, but now says so where you look. The warning names Finger overlap and gives both numbers ("trimmed from 4" to 3""), the Finger overlap box gets the amber flag and a line under it ("Using 3", not 4": trimmed so each finger fits your bed"), the Advanced fold shows "⚠ check below" and "overlap trimmed to 3"" in its summary, and the overlap check turns amber with what you can change to keep more
+
+## 1.11.0 — 2026-12-19
+
+- **Accessories:** a new section under the Model tab's 3D view, for add-ons that lock onto the tray without drilling. Slide the tray out and the fingers leave open slots between them. Each accessory sits on a printed **twist key**: drop the key into a slot, give the accessory a quarter turn, and the key's toggle bar tucks under the fingers on both sides. The key is sized from your finger width, dovetail and clearance, and a cross-section shows how it locks. Take accessories off before you slide the tray in; they block the slide (and so stop it creeping shut)
+- **Laptop stand:** brings back the tilt we took out. Pick 8° to 15°. Two risers lift the hinge side and two stops behind the near edge stop the laptop sliding toward you. The page works out which slots to use, the riser heights, and whether your laptop and tray suit it, and the 3D laptop tilts to match
+- **Cupholder:** sits by the pivot end, where the fingers meet the plywood. Set the widest cup you use; the ring has a slot for a mug handle. The page warns if it lands where the laptop sits
+- Tick **Add to my tray** and the accessory shows in the 3D model (slid out and deployed), and its parts join the print list, hardware list and ZIP. Each card also has its own STL and 3D-preview buttons. Choices are saved in this browser
+- **Fix:** the part previewer now opens from any tab, not just Materials
+
+## 1.10.0 — 2026-12-19
+
+- **Views on Your chair:** the live preview beside the form now has the tray position buttons (Stowed, Flip up, Deployed, Swing away) and the camera views (Iso, Front, Side, Top, Joint, Seated), so you can check your chair from any angle while you type. Drag to rotate as before. The other model toggles stay on the Model tab
+
+## 1.9.0 — 2026-12-19
+
+- **Rod install help:** the help under Rod install now explains the two choices: Pause print seals the rod inside for good, and Open bore leaves the tip open so you slide the rod in after printing
+
+- **Flagged inputs:** when a fit and load check turns amber or red, the settings behind it get the same colour: a stripe, a coloured box, and a small button naming the check (for example "⚠ Dovetail lock"). Tap it to jump to that check. A folded group, including Advanced, says "⚠ check below" when something inside it is flagged
+- **Plain-words checks:** every check note has been rewritten in everyday language, with what a good value looks like
+- **Show me pictures:** Far-arm support, Thigh clearance, Saddle inner leg, Dovetail neck and Dovetail lock have a Show me button. It opens a diagram drawn from your numbers. The dovetail one is a true cross-section of two neighbouring fingers, using the same profile as the STLs, with the lock and neck marked
+
+## 1.8.0 — 2026-12-19
+
+- **Seat below arm top:** a new Chair setting for how far the seat cushion sits below the arm top, where the tray spans. The 3D chair uses it (it was fixed at 6.5"), and each template has a typical value. Ed's recliner is 6". If your thigh clearance is as big as the seat drop, you get a warning to measure again
+- **Room down the inside of the arm:** the old "Cushion gap depth", renamed, because it was never the cushion's thickness. It's how far a board can slide down between the mount arm and the cushion, and it sets the saddle's inner leg (½" less, to spare). Range is now 1–12"
+- **Longer inner leg:** the leg can now run up to 10" (was capped at 2.5"), for chairs where it can drop all the way down beside the cushion. A new Saddle inner leg check turns amber past 4", and a warning asks you to check that the cushion clears it when you recline and to expect more leverage on the arm
+
+## 1.7.0 — 2026-12-19
+
+- **Finger filament colour:** pick the colour you'll print the fingers in, from a colour picker or ten common filament swatches, under the Model tab's controls. The fingers and their roots in the 3D model follow it, and your pick is remembered in this browser
+- **Tray display modes:** Shaded, Edges and Wireframe, for the tray parts only (the chair, figure and laptop stay shaded). Edges draws Fusion-style lines wherever faces meet at more than 25°. Wireframe hides the surfaces and shows just those edges. Highlighted build steps show their edges in pink. Your choice is remembered
+
+## 1.6.0 — 2026-12-19
+
+Usability pass, prompted by an outside UX review.
+
+- **Works without 3D:** if WebGL is off or the 3D library can't load, the Your chair form, templates, checks and tables all still work. The model area says what happened, with a Try again button, instead of showing a blank box. STL downloads still work without WebGL; the part preview tells you it needs WebGL
+- **Slimmer top:** the "Design theory — not built yet" notice is now one slim line on every tab (it stays, and can't be dismissed). The header shrinks to one row once you scroll, with the tabs and Prototype chip still showing
+- **Advanced fold:** finger count, overlap, the dovetail settings, clearance and stiffener rods now sit in an "Advanced: fingers and joint" fold under Tray, closed by default. Its title shows your current finger count, clearance and dovetail angle
+- **Model toggles:** the buttons now keep fixed names (Laptop, Part labels, Dimensions, Seated figure) and turn yellow with a check mark when on. The laptop button used to report the wrong state to screen readers
+- **Greyed-out settings explain themselves:** Arm top slope, Rod install and Target deployed length now say what unlocks them, with higher contrast
+- **Headings:** section titles are smaller than the Arm's Reach title, as they should be
+- **Skip link:** keyboard users can jump straight past the header to the current tab
+
 ## 1.5.0 — 2026-12-18
 
 - **Printer bed X and Y:** the bed is no longer assumed square. Finger length limits, the print checks and the part previewer's bed all use your real X and Y, and diagonal fits are worked out at the best angle for the finger's width

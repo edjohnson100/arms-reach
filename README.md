@@ -35,12 +35,12 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 ## Using the configurator
 
 1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
-2. **Model** — play the full motion, explode it, switch camera views, show dimensions.
+2. **Model** — play the full motion, explode it, switch camera views, show dimensions. Below the model, **Accessories** adds twist-lock add-ons (a laptop stand and a cupholder so far) that lock into the open slots between the fingers, with STLs sized to your tray.
 3. **Materials** — hardware, plywood cut list, and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
 4. **Build** — step-by-step assembly (click a step to see its parts) and a Markdown build sheet.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
-Your measurements are saved in your own browser only.
+Your measurements are saved in your own browser. To move a chair to another device or send it to someone, use **Copy share link** (the whole design rides in the link, nothing is uploaded) or **Save design file** under the form, and **Open design file** to load one back. The Download all ZIP includes the design file too.
 
 ## What's in this repo
 
@@ -55,10 +55,10 @@ assets/               Social preview image
 docs/images/          Screenshots
 ```
 
-The STEP files are sized for the default chair. To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
+The STEP files are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
 
 ```bash
-python cad/fingers.py out --angle 45 --depth 2.5 --fillet 0.4 --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
+python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --rod 4.7625 --rod-method pause
 ```
 
 `--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
