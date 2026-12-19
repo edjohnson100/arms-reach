@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.0 — 2026-12-19
+
+- **Accessories:** a new section under the Model tab's 3D view, for add-ons that lock onto the tray without drilling. Slide the tray out and the fingers leave open slots between them. Each accessory sits on a printed **twist key**: drop the key into a slot, give the accessory a quarter turn, and the key's toggle bar tucks under the fingers on both sides. The key is sized from your finger width, dovetail and clearance, and a cross-section shows how it locks. Take accessories off before you slide the tray in; they block the slide (and so stop it creeping shut)
+- **Laptop stand:** brings back the tilt we took out. Pick 8° to 15°. Two risers lift the hinge side and two stops behind the near edge stop the laptop sliding toward you. The page works out which slots to use, the riser heights, and whether your laptop and tray suit it, and the 3D laptop tilts to match
+- **Cupholder:** sits by the pivot end, where the fingers meet the plywood. Set the widest cup you use; the ring has a slot for a mug handle. The page warns if it lands where the laptop sits
+- Tick **Add to my tray** and the accessory shows in the 3D model (slid out and deployed), and its parts join the print list, hardware list and ZIP. Each card also has its own STL and 3D-preview buttons. Choices are saved in this browser
+- **Fix:** the part previewer now opens from any tab, not just Materials
+
 ## 1.10.0 — 2026-12-19
 
 - **Views on Your chair:** the live preview beside the form now has the tray position buttons (Stowed, Flip up, Deployed, Swing away) and the camera views (Iso, Front, Side, Top, Joint, Seated), so you can check your chair from any angle while you type. Drag to rotate as before. The other model toggles stay on the Model tab
