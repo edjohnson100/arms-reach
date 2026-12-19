@@ -157,7 +157,7 @@ legend{padding:0 6px;font-weight:500}
   <p class="sub" style="margin-top:16px">Estimates assume ½" Baltic birch (about 0.025 lb/in³), PETG fingers (E ≈ 290 ksi), a 1.31" pivot rise above the arm (tray resting on the swivel disc, 1/16" proud of the saddle), and the hinge axis 1.4" outboard of the arm. Tipping loads are taken about the front edge of the arm.</p>
     </details>
    </div>
-   <div class="dock" id="dock"></div>
+   <div class="dock" id="dock"><div class="dbar" id="dbar"><div class="dposes" id="dposes" role="group" aria-label="Tray position"></div><div class="dviews" id="dviews" role="group" aria-label="Camera views"></div><span class="sub dhint">Drag to rotate · scroll or pinch to zoom</span></div></div>
   </div>
 </section>
 
@@ -702,7 +702,7 @@ $('copy').onclick=async()=>{const t=HW.map(r=>r[0]+' × '+r[1]+': '+r[2]).join('
 
 const TABS=['fit','model','materials','build','fusion','about'],ALIAS={howto:'about',checks:'fit',hardware:'materials',cut:'materials',print:'materials',steps:'build',sheet:'build',params:'fusion'};
 function showTab(id,focus){let blk=ALIAS[id]?id:null;if(blk)id=ALIAS[id];if(!TABS.includes(id))id='fit';
- const sg=$('stage');if(id==='fit')$('dock').appendChild(sg);else if(sg.parentNode.id==='dock')document.querySelector('.viewer').prepend(sg);
+ const sg=$('stage');if(id==='fit')$('dock').prepend(sg);else if(sg.parentNode.id==='dock')document.querySelector('.viewer').prepend(sg);
  TABS.forEach(k=>{$(k).hidden=k!==id;const a=$('t_'+k);a.setAttribute('aria-selected',k===id);a.tabIndex=k===id?0:-1});
  if(focus)$('t_'+id).focus();window.scrollTo(0,0);$('t_'+id).scrollIntoView({block:'nearest',inline:'nearest'});
  if(blk){const d=$(blk);d.open=true;requestAnimationFrame(()=>d.scrollIntoView({block:'start'}))}}
@@ -892,6 +892,7 @@ const names=['Stowed','Flip up','Deployed','Swing away'];
 $('poses').innerHTML=names.map((n,i)=>`<button data-p="${i}">${n}</button>`).join('');
 const setT=(p,e)=>{tgt.pos=p;if(e!=null)tgt.ext=e;posI.value=p;extI.value=tgt.ext};
 $('poses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;setT(p,p>=2?1:0)};
+$('dposes').innerHTML=$('poses').innerHTML;$('dposes').onclick=$('poses').onclick;
 posI.oninput=()=>{play&&stopPlay();tgt.pos=+posI.value};extI.oninput=()=>{tgt.ext=+extI.value};
 const bx=$('bx'),bgh=$('bg');
 bx.onclick=()=>{tgt.ex=tgt.ex?0:1;bx.classList.toggle('on',!!tgt.ex);bx.setAttribute('aria-pressed',!!tgt.ex)};
@@ -905,6 +906,7 @@ const VIEWS={Iso:D=>{const c=D.farOut/2;return[[c-48,D.H+30,48],[c,D.H-2,-6]]},F
  Seated:D=>{const c=D.farOut/2;return[[c,D.H+31,-41],[c,D.H,5]]}};
 $('views').innerHTML=Object.keys(VIEWS).map(k=>`<button data-v="${k}">${k}</button>`).join('');
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[p,q]=VIEWS[b.dataset.v](D);camT={p:new THREE.Vector3(...p),t:new THREE.Vector3(...q)};if(rm){cam.position.copy(camT.p);ctl.target.copy(camT.t);camT=null}};
+$('dviews').innerHTML=$('views').innerHTML;$('dviews').onclick=$('views').onclick;
 const KF=[[0,0,0,0.6],[1,0,0,2.4],[2,0,0,1.8],[2,1,0,1.4],[2,1,0,1.2],[2,0,0,1.2],[3,0,0,2.2],[3,0,0,0.8]];
 let play=null;const pb=$('play');
 const stopPlay=()=>{play=null;pb.classList.remove('on');pb.textContent='Play full sequence'};
@@ -1300,6 +1302,9 @@ details.fl-warn>summary .kick::after,details.adv.fl-warn>summary b::after{color:
 .ckfig[hidden]{display:none}.ckfig svg{display:block;width:100%;max-height:300px;background:#fff}.ckfig .cap{margin:0;font-size:14px;line-height:1.45}
 @media(max-width:700px){.ckfig{grid-template-columns:minmax(0,1fr)}}
 .ck.hit{animation:hit 1.6s ease-out}@keyframes hit{0%{background:rgba(255,216,75,.35)}100%{background:transparent}}
+.dbar{display:flex;flex-direction:column;gap:6px;margin-top:8px}.dposes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dviews{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dbar button{min-height:38px;padding:0 4px;font-size:13.5px}.dhint{font-size:12.5px}
+.no3d .dbar{display:none}
 .no3d .stage{height:auto;min-height:0}
 .no3d .load{position:static;display:block;place-items:normal;padding:22px 24px;color:var(--dink);text-align:left}.no3d .load p{margin:0 0 10px;max-width:70ch}
 .no3d .load button{background:var(--dink);color:#fff;border-color:var(--dink)}

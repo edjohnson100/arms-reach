@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0 — 2026-12-19
+
+- **Views on Your chair:** the live preview beside the form now has the tray position buttons (Stowed, Flip up, Deployed, Swing away) and the camera views (Iso, Front, Side, Top, Joint, Seated), so you can check your chair from any angle while you type. Drag to rotate as before. The other model toggles stay on the Model tab
+
 ## 1.9.0 — 2026-12-19
 
 - **Rod install help:** the help under Rod install now explains the two choices: Pause print seals the rod inside for good, and Open bore leaves the tip open so you slide the rod in after printing
