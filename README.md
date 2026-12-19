@@ -55,10 +55,10 @@ assets/               Social preview image
 docs/images/          Screenshots
 ```
 
-The STEP files are sized for the default chair. To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
+The STEP files are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
 
 ```bash
-python cad/fingers.py out --angle 45 --depth 2.5 --fillet 0.4 --clearance 0.15 --length 11.4 --pitch 0.75 --rod 4.7625 --rod-method pause
+python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --rod 4.7625 --rod-method pause
 ```
 
 `--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.

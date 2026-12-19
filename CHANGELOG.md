@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0 — 2026-12-19
+
+- **Ed's chair is the starting point:** a fresh page and **Reset everything** now load Ed's recliner with Ed's measured chair, tray and finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods with a print pause). Your laptop and printer values are unchanged
+- **Share links still open correctly:** links now carry a new version number, and links made before this change fill in the old starting values for anything they left out, so they open exactly as they were shared. Design files hold every value, so they are unaffected
+- The repo's finger, fit test and new rod test STEP/STL files in `cad/fingers/dovetail/` are regenerated for the new default chair, and `cad/fingers.py` uses the same defaults
+
 ## 1.12.1 — 2026-12-19
 
 - **Ed's recliner template updated** to Ed's measured chair: arm top 23.75", arms 5" each, 23" between them, 11" flat. It now also sets the tray (12" deep, 23" max stowed, pivot 4" back, auto reach) and the Advanced finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods sealed in with a print pause). Your laptop and printer stay as you set them. The page's starting values and existing share links are unchanged

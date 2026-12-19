@@ -387,30 +387,30 @@ const STYOPT=[['','',Object.entries(STY).map(([k,s])=>[k,s.n])]];
 const FIELDS=[
 ['Chair',[
  ['style','Arm shape','sets the 3D arm and saddle notes','sel','box',STYOPT],
- ['armH','Arm top height','above the floor, at the highest point','in',23.5,12,36,0.25],
- ['armL','Left arm width','as seated','in',4.5,2,12,0.125],
- ['armR','Right arm width','as seated','in',4.5,2,12,0.125],
- ['inside','Inside width between arms','measured at arm top','in',22.75,14,48,0.25],
+ ['armH','Arm top height','above the floor, at the highest point','in',23.75,12,36,0.25],
+ ['armL','Left arm width','as seated','in',5,2,12,0.125],
+ ['armR','Right arm width','as seated','in',5,2,12,0.125],
+ ['inside','Inside width between arms','measured at arm top','in',23,14,48,0.25],
  ['angle','Arm inner face lean','0 = square; leans in toward the seat','°',0,0,30,1],
  ['slope','Arm top slope','sloped tops: drop toward the seat','°',0,0,20,1],
- ['flat','Flat arm length','from the front, before it curves','in',12,4,30,0.5],
+ ['flat','Flat arm length','from the front, before it curves','in',11,4,30,0.5],
  ['seatDrop','Seat below arm top','arm top down to the seat cushion, where the tray spans','in',6,3,12,0.25],
  ['gap','Room down the inside of the arm','how far a board can slide down between the mount arm and the cushion','in',3,1,12,0.25],
  ['thighClr','Thigh clearance','below a straightedge on the arms','in',2.75,0,8,0.25],
 ]],
 ['Tray',[
  ['depth','Tray depth','front to back','in',12,8,20,0.25],
- ['maxStow','Max length when stowed','hangs beside the chair','in',22,10,40,0.25],
+ ['maxStow','Max length when stowed','hangs beside the chair','in',23,10,40,0.25],
  ['autoT','Reach the far arm automatically','sets the deployed length','',true],
  ['target','Target deployed length','used when auto is off','in',30.25,10,60,0.25],
- ['pivot','Pivot behind tray front','tray front sits at the arm front','in',4.5,2,10,0.25],
- ['fN','Finger count','auto is about 3/4" wide; fewer means wider','sel','auto',[['','',[['auto','Auto'],['6','6'],['8','8'],['10','10'],['12','12'],['14','14'],['16','16'],['18','18'],['20','20'],['22','22'],['24','24']]]]],
- ['ovIn','Finger overlap','at full extension; more eases the load on the joints','in',2.75,2.75,4,0.25],
- ['dvA','Dovetail angle','flank angle off square; 45 prints without support','°',45,15,60,1],
- ['dvD','Dovetail depth','how far the tongue sticks out','mm',2.5,1,4,0.1],
- ['dvR','Dovetail fillet radius','rounds every corner; 0 = sharp','mm',0.4,0,1.5,0.1],
+ ['pivot','Pivot behind tray front','tray front sits at the arm front','in',4,2,10,0.25],
+ ['fN','Finger count','auto is about 3/4" wide; fewer means wider','sel','10',[['','',[['auto','Auto'],['6','6'],['8','8'],['10','10'],['12','12'],['14','14'],['16','16'],['18','18'],['20','20'],['22','22'],['24','24']]]]],
+ ['ovIn','Finger overlap','at full extension; more eases the load on the joints','in',4,2.75,4,0.25],
+ ['dvA','Dovetail angle','flank angle off square; 45 prints without support','°',40,15,60,1],
+ ['dvD','Dovetail depth','how far the tongue sticks out','mm',3,1,4,0.1],
+ ['dvR','Dovetail fillet radius','rounds every corner; 0 = sharp','mm',0.5,0,1.5,0.1],
  ['fclr','Finger clearance','pick the snuggest fit test that still slides','sel','0.15',[['','',[['0.1','0.10 mm'],['0.15','0.15 mm'],['0.2','0.20 mm'],['0.3','0.30 mm'],['0.4','0.40 mm']]]]],
- ['rod','Finger stiffener rod','stainless rod inside each finger','sel','none',RODOPT],
+ ['rod','Finger stiffener rod','stainless rod inside each finger','sel','i3/16',RODOPT],
  ['rodM','Rod install','Pause print seals the rod inside, captive for good: pause at the layer in the print list and drop it in. Open bore prints straight through, open at the tip, and you slide the rod in after','sel','pause',[['','',[['pause','Pause print'],['bore','Open bore']]]]],
 ]],
 ['Laptop and printer',[
@@ -422,6 +422,8 @@ const FIELDS=[
 ]],
 ];
 const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[4]));DEF.side='L';
+// Defaults before 1.13.0 (Ed's chair became the default then). Share links with f:1 left these out, so they fill the gaps
+const DEF1={armH:23.5,armL:4.5,armR:4.5,inside:22.75,flat:12,maxStow:22,pivot:4.5,fN:'auto',ovIn:2.75,dvA:45,dvD:2.5,dvR:0.4,rod:'none'};
 const KEY='recliner-tray-v4';
 let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...DEF,...s}}catch(e){}
 // Accessories (Model tab): kept apart from the chair inputs
@@ -444,7 +446,7 @@ function cleanAcc(s){const o={};if(!s||typeof s!=='object')return o;
  if(isFinite(+s.tilt)&&s.tilt!==null)o.tilt=Math.min(15,Math.max(8,+s.tilt));if(isFinite(+s.cupD)&&s.cupD!==null)o.cupD=Math.min(4.5,Math.max(2,+s.cupD));return o}
 const cleanCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():null;
 const diff=(cur,def)=>{const o={};for(const k in def)if(cur[k]!==def[k])o[k]=cur[k];return o};
-function packDesign(){const d={f:1,v:diff(V,DEF)},a=diff(ACC,ACC0);if(Object.keys(a).length)d.a=a;if(COL&&COL!==FCOL0)d.c=COL;return d}
+function packDesign(){const d={f:2,v:diff(V,DEF)},a=diff(ACC,ACC0);if(Object.keys(a).length)d.a=a;if(COL&&COL!==FCOL0)d.c=COL;return d}
 const b64u={enc:t=>{let b='';new TextEncoder().encode(t).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  dec:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
 const LIVE='https://armsreach.makingwithanedj.com/';
@@ -455,6 +457,7 @@ function designFile(){return JSON.stringify({app:"Arm's Reach",format:1,saved:ne
 // Reads a design file, or the inside of a share link; returns null if it isn't one of ours
 function readDesign(d){if(!d||typeof d!=='object')return null;
  const raw=d.chair||d.v,v=cleanV(raw);if(!raw||(!Object.keys(v).length&&Object.keys(raw).length))return null;
+ if(!d.chair&&!(d.f>=2))for(const k in DEF1)if(!(k in v))v[k]=DEF1[k];
  return{v,a:cleanAcc(d.accessories||d.a),c:cleanCol(d.filament||d.c)}}
 // Opening a share link: the shared chair replaces this browser's, and the old one is kept aside so "Back to mine" can restore it
 let SHARED=null;{const q=new URLSearchParams(location.search).get('chair');

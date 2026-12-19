@@ -14,7 +14,7 @@ import cadquery as cq
 IN = 25.4
 
 # ---- parameters (inches unless noted) -----------------------------------
-FINGER_W = 0.75        # pitch across the tray depth (TrayDepth / FingerCount)
+FINGER_W = 1.2         # pitch across the tray depth (TrayDepth / FingerCount)
 FINGER_T = 0.5         # same as the plywood
 FINGER_LEN = 11.4      # exposed length (Extension + MinOverlap)
 ROOT_LEN = 1.25        # half-lap root that sits under the plywood lip
@@ -22,14 +22,14 @@ CLR = 0.15             # mm, side clearance between neighbours (pick yours with 
 FIT_CLEARANCES = (0.1, 0.15, 0.2, 0.3, 0.4)  # mm, one fit test pair each
 INSERT_D = 5.6         # mm, heat-set insert hole (M4 x 5.7), pressed from below
 TIP_CHAMFER = 1.0      # mm, lead-in on the free end
-ROD_D = 0.0            # mm, stiffener rod diameter (0 = none). 3/16" = 4.7625
+ROD_D = 4.7625         # mm, stiffener rod diameter (0 = none). 3/16" = 4.7625
 ROD_METHOD = "pause"   # "pause" (sealed channel, drop the rod in at a print pause) or "bore" (open at the tip)
 ROD_CLR = 0.2          # mm, radial clearance around the rod
 
 # ---- dovetail joint (mm). Keep identical to index.html: dvProfile, dvSection, filletPts
-DOVETAIL_ANGLE = 45.0  # degrees, flank angle off square; also the print overhang from horizontal
-DOVETAIL_DEPTH = 2.5   # how far the tongue sticks out of the finger face
-DOVETAIL_FILLET = 0.4  # tongue corner radius (groove gets r + clearance and r - clearance); 0 = sharp
+DOVETAIL_ANGLE = 40.0  # degrees, flank angle off square; also the print overhang from horizontal
+DOVETAIL_DEPTH = 3.0   # how far the tongue sticks out of the finger face
+DOVETAIL_FILLET = 0.5  # tongue corner radius (groove gets r + clearance and r - clearance); 0 = sharp
 DV_SKIN = 1.6          # plastic left above and below the groove; the neck takes the rest
 DV_NECK_MIN = 3.0
 DV_SKIN_MIN = 1.2
