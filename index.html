@@ -370,7 +370,8 @@ window.TRAY_STL={pivot_clevis:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 const RODS={none:['None',0],'i1/8':['1/8"',3.175],'i5/32':['5/32"',3.969],'i3/16':['3/16"',4.7625],'i1/4':['1/4"',6.35],m3:['3 mm',3],m4:['4 mm',4],m5:['5 mm',5],m6:['6 mm',6]};
 const RODOPT=[['','',[['none','None']]],['Imperial','',['i1/8','i5/32','i3/16','i1/4'].map(k=>[k,RODS[k][0]])],['Metric','',['m3','m4','m5','m6'].map(k=>[k,RODS[k][0]])]];
 const STY={
- box:{n:"Ed's recliner",d:'Box arm, flat top, curves down at the back',v:{armH:23.5,armL:4.5,armR:4.5,inside:22.75,angle:0,flat:12,gap:3,thighClr:2.75,slope:0,seatDrop:6},
+ box:{n:"Ed's recliner",d:'Box arm, flat top, curves down at the back',v:{armH:23.75,armL:5,armR:5,inside:23,angle:0,flat:11,gap:3,thighClr:2.75,slope:0,seatDrop:6,
+   depth:12,maxStow:23,autoT:true,pivot:4,fN:'10',ovIn:4,dvA:40,dvD:3,dvR:0.5,fclr:'0.15',rod:'i3/16',rodM:'pause'},
   svg:'<rect x="22" y="8" width="20" height="36" rx="3"/>'},
  track:{n:'Track arm',d:'Modern sofa: square, long and flat',v:{armH:25,armL:5.5,armR:5.5,inside:24,angle:0,flat:30,gap:2,thighClr:3,slope:0,seatDrop:7},
   svg:'<rect x="19" y="6" width="26" height="38" rx="1"/>'},

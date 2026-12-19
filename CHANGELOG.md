@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 — 2026-12-19
+
+- **Ed's recliner template updated** to Ed's measured chair: arm top 23.75", arms 5" each, 23" between them, 11" flat. It now also sets the tray (12" deep, 23" max stowed, pivot 4" back, auto reach) and the Advanced finger settings (10 fingers, 4" overlap, 40° dovetail, 3 mm deep, 0.5 mm fillets, 0.15 mm clearance, 3/16" rods sealed in with a print pause). Your laptop and printer stay as you set them. The page's starting values and existing share links are unchanged
+
 ## 1.12.0 — 2026-12-19
 
 - **Share my chair:** a new **Copy share link** button under the Your chair form. The link carries your measurements, tray settings, accessories and finger colour (only what differs from the defaults, so it stays short) and nothing is uploaded anywhere. Whoever opens it gets that chair in the form, with a note saying so and a **Back to my chair** button that restores what they had. A damaged link says so and leaves their chair alone, and every value read from a link is checked against the field's range and options
