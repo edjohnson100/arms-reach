@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.1 — 2026-12-20
+
+- **Setup offers to install Python (Ed's ask):** if Python 3.9 or newer is missing, `cad\setup.bat` asks to install Python 3.12 with winget (just for you, no admin) and carries on; without winget it opens python.org's download page. `cad/setup.sh` offers Homebrew on macOS and apt, dnf or pacman on Linux. Both ignore Windows' Microsoft Store "python" stub, and nothing installs without a yes
+
 ## 1.19.0 — 2026-12-20
 
 - **Every part in STEP (Ed's ask):** new `cad/parts.py` builds the swivel disc, far-arm foot and shim, knuckle leaf, travel stop, cord clip, the ticked accessories (twist key, laptop stand risers and stops, cupholder) and all five plywood parts as CadQuery solids, with true arcs for tweaking in Fusion. The plywood solids have their rabbets, stepped swivel and bearing pocket and countersunk M4 holes. With fingers.py and clevis.py, that's every part

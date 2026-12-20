@@ -311,7 +311,7 @@ legend{padding:0 6px;font-weight:500}
   <div class="stepon" id="stepon" hidden><p class="sub" id="stepst"></p><div class="tot"><button id="stepdl">Download STEP files (ZIP)</button><span class="sub" id="stepnote">Every part, built for the design open in this page. Takes about 15 seconds, with the checks in step-log.txt.</span></div></div>
   <ol class="fg" id="stepoff">
    <li><b>Get the repo:</b> <code>git clone https://github.com/edjohnson100/arms-reach</code>, or download it as a ZIP from GitHub.</li>
-   <li><b>Run the setup script</b> in the <code>arms-reach</code> folder: <code>sh cad/setup.sh</code> on macOS or Linux, or double-click <code>cad\setup.bat</code> on Windows. It needs Python 3.9 or newer, installs CadQuery into a private <code>.venv</code> folder, and opens this page from your own computer.</li>
+   <li><b>Run the setup script</b> in the <code>arms-reach</code> folder: <code>sh cad/setup.sh</code> on macOS or Linux, or double-click <code>cad\setup.bat</code> on Windows. If Python 3.9 or newer is missing, it offers to install it (winget on Windows, Homebrew on a Mac, your package manager on Linux). Then it installs CadQuery into a private <code>.venv</code> folder, and opens this page from your own computer.</li>
    <li><b>Download STEP files</b> appears right here when the page runs that way, and the build package adds a <code>step</code> folder. Later, start it with <code>.venv/bin/python cad/serve.py</code> (Windows: <code>.venv\Scripts\python cad\serve.py</code>).</li>
   </ol>
   <p class="sub">Prefer the command line? The build package's <code>cad</code> folder has the scripts and a <code>make_step.py</code> set to your design, or run these in the repo folder with CadQuery installed:</p>

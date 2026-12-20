@@ -19,7 +19,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 | `cad/clevis.py` | CadQuery: pivot clevis and upright |
 | `cad/parts.py` | CadQuery: every other printed part, the accessories and the plywood parts, from the JSON spec the page writes (`stepSpec(D)`). Ports `stlParts`/`keyGeo`/`socket`/`riserGeo`/`stopGeo`/`cupGeo`/`plyParts`: change both together. Plywood adds countersinks the STLs don't have. |
 | `cad/serve.py` | Serves the repo at 127.0.0.1:8017 (stdlib only) and answers `GET/POST /api/step`: POST `{args}` (fingers.py options, validated against `FLOATS`/`CHOICES`) runs fingers.py + clevis.py (+ parts.py with `{spec}`) and returns a ZIP of STEP files plus `step-log.txt`. Refuses other Hosts/Origins. |
-| `cad/setup.sh`, `cad/setup.bat` | Make `.venv`, pip install cadquery, start serve.py (`--no-start` to skip) |
+| `cad/setup.sh`, `cad/setup.bat` | Find Python 3.9+ (offer winget / Homebrew / apt-dnf-pacman if missing; setup.bat also checks the per-user install folder and ignores the Store stub), make `.venv`, pip install cadquery, start serve.py (`--no-start` to skip) |
 | `cad/fingers/dovetail/`, `cad/pivot/` | Generated STEP + STL for the default chair |
 | `assets/social-preview.png` | 1200×630 share image (og:image) |
 | `docs/images/` | README screenshots |
