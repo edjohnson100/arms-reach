@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.17.0 — 2026-12-20
+
+- **Download build package (Ed's ask):** one button on Your chair, Materials and Build zips up the whole build in `arms-reach-build-package.zip`:
+  - `1-assembly-guide.pdf`, `2-build-sheet.pdf`, `3-hardware-list.pdf`, `4-plywood-cut-list.pdf`
+  - `plywood/arms-reach-plywood.dxf`
+  - `stl/` (tray parts), `stl/fit-tests/` and, when ticked on the Model tab, `stl/accessories/`
+  - `arms-reach-chair.json` (design file), `SHARE.txt` (the full share link), `fusion/arms-reach-parameters.csv`, `fusion/fusion-mcp-prompt.txt`, `build-sheet.md` and a `README.txt` that lists it all
+- **Assembly guide PDF:** the illustrated guide on the Build tab was web-only until now. **Download assembly guide (PDF)** prints it one step per page: the picture drawn from your design with its callouts, the You need box, the numbered steps and the tip. It draws the pictures even if the Assembly fold is closed, and falls back to words only where the 3D model can't run
+- **Hardware list PDF:** Materials › Hardware has **Download hardware list (PDF)**, a printable checklist with tick boxes
+- **Build sheet PDF:** Build › Build sheet has **Download build sheet (PDF)**: hardware, cut list, print list, checks, warnings, the steps in brief and the Fusion parameters
+- The print list's ZIP button is now **Download all STLs (ZIP)**, so it isn't confused with the package
+
 ## 1.16.1 — 2026-12-20
 
 - **Part preview turns long parts to fit the bed (Ed's ask):** when a part is too long to lie straight on your print bed but fits corner to corner, the 3D previewer now shows it turned 45° (or whatever angle fits a non-square bed best), the way you'd place it in the slicer. A part that only fits straight with a quarter turn is shown turned too

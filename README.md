@@ -36,11 +36,11 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 
 1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
 2. **Model** — play the full motion, explode it, switch camera views, show dimensions. Below the model, **Accessories** adds twist-lock add-ons (a laptop stand and a cupholder so far) that lock into the open slots between the fingers, with STLs sized to your tray.
-3. **Materials** — hardware, plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
-4. **Build** — an illustrated, IKEA-style assembly guide: twelve steps, each with a picture drawn from your design (new parts in yellow), a parts list and numbered instructions, plus a Markdown build sheet.
+3. **Materials** — hardware (download it as a printable PDF checklist), plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
+4. **Build** — an illustrated, IKEA-style assembly guide: twelve steps, each with a picture drawn from your design (new parts in yellow), a parts list and numbered instructions. Download the guide as a PDF with one step per page, and the build sheet as a PDF or Markdown.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
-Your measurements are saved in your own browser. To move a chair to another device or send it to someone, use **Copy share link** (the whole design rides in the link, nothing is uploaded) or **Save design file** under the form, and **Open design file** to load one back. The Download all ZIP includes the design file too.
+Your measurements are saved in your own browser. To move a chair to another device or send it to someone, use **Copy share link** (the whole design rides in the link, nothing is uploaded) or **Save design file** under the form, and **Open design file** to load one back. **Download build package (ZIP)** (on Your chair, Materials and Build) puts the whole build in one zip: every STL (accessories too, when you tick them), the assembly guide, build sheet, hardware list and cut list as PDFs, the plywood DXF, the Fusion parameter CSV and MCP prompt, your design file, and a `SHARE.txt` with the full share link. The Download all STLs ZIP on the print list has just the printed parts and the design file.
 
 ## What's in this repo
 
@@ -76,7 +76,7 @@ This project uses two licenses:
 
 The **Making With An EdJ** name, the NERD! badge and my likeness are not covered by either license. Please don't use them in your own projects.
 
-Third-party libraries load from CDNs under their own licenses: [three.js](https://github.com/mrdoob/three.js) (MIT) and [JSZip](https://github.com/Stuk/jszip) (MIT or GPLv3).
+Third-party libraries load from CDNs under their own licenses: [three.js](https://github.com/mrdoob/three.js) (MIT) [JSZip](https://github.com/Stuk/jszip) (MIT or GPLv3), [jsPDF](https://github.com/parallax/jsPDF) (MIT) and [clipper-lib](https://www.npmjs.com/package/clipper-lib) (Boost).
 
 ## About
 

@@ -202,7 +202,7 @@ legend{padding:0 6px;font-weight:500}
     <div class="tplh"><span class="kick">Start from a template</span><span class="sub">Sets the arm shape and typical sizes. Then fine-tune with your own measurements.</span></div>
     <div class="tpl" id="tpl" role="group" aria-label="Chair templates"></div>
     <form id="form" class="groups" autocomplete="off"></form>
-    <div class="acts" role="group" aria-label="Save and share"><button id="share" type="button" class="keep">Copy share link</button><button id="dsave" type="button">Save design file</button><button id="dopen" type="button">Open design file</button><input type="file" id="dfile" accept=".json,application/json" hidden><button id="preset" type="button">Reset everything</button><span class="sub" id="saved" style="align-self:center"></span></div>
+    <div class="acts" role="group" aria-label="Save and share"><button id="share" type="button" class="keep">Copy share link</button><button id="dsave" type="button">Save design file</button><button type="button" class="pkg" data-note="saved">Download build package (ZIP)</button><button id="dopen" type="button">Open design file</button><input type="file" id="dfile" accept=".json,application/json" hidden><button id="preset" type="button">Reset everything</button><span class="sub" id="saved" style="align-self:center"></span></div>
     <div class="sharebox" id="sharebox" hidden><label for="shareurl" class="sub" id="sharemsg">Share link</label><input id="shareurl" readonly></div>
     <ul class="warns" id="warns"></ul>
     <details class="blk" id="checks" style="margin-top:18px"><summary><span class="kick">Checks</span><h3 id="ckh">Fit and load checks</h3></summary>
@@ -220,8 +220,9 @@ legend{padding:0 6px;font-weight:500}
 <section id="materials" class="w" role="tabpanel" aria-labelledby="t_materials" hidden>
   <h2>Materials</h2>
   <p class="sub" style="margin:-8px 0 16px">Everything to buy, cut and print, sized for your chair. Tap a heading to fold it away.</p>
+  <div class="tot"><button type="button" class="pkg" data-note="pkgnote1">Download build package (ZIP)</button><span class="sub" id="pkgnote1">Everything in one zip: STLs, cut list PDF and DXF, hardware list, assembly guide, build sheet, Fusion parameters, your design file and share link.</span></div>
   <details class="blk" id="hardware"><summary><span class="kick">Buy</span><h3>Hardware</h3></summary>
-  <div class="tot"><button id="copy">Copy shopping list</button><span class="sub" id="copied"></span></div>
+  <div class="tot"><button id="hwpdf">Download hardware list (PDF)</button><button id="copy">Copy shopping list</button><span class="sub" id="copied">The PDF is a printable checklist for the store.</span></div>
   <table class="stack" id="hw"><thead><tr><th>Qty</th><th>Item</th><th>Spec</th><th>Used for</th></tr></thead><tbody></tbody></table>
   </details>
   <details class="blk" id="cut"><summary><span class="kick">Cut</span><h3>Plywood cut list</h3></summary>
@@ -257,13 +258,15 @@ legend{padding:0 6px;font-weight:500}
 
 <section id="build" class="w" role="tabpanel" aria-labelledby="t_build" hidden>
   <h2>Build</h2>
+  <div class="tot"><button type="button" class="pkg" data-note="pkgnote2">Download build package (ZIP)</button><span class="sub" id="pkgnote2">Everything in one zip: the assembly guide and build sheet as PDFs, plus STLs, cut list PDF and DXF, hardware list, Fusion parameters, your design file and share link.</span></div>
   <details class="blk" id="steps"><summary><span class="kick">Step by step</span><h3>Assembly</h3></summary>
   <p class="sub gint">Twelve steps from fit test to first sit-down. The pictures are drawn from your design, so they change when you change your chair, and the parts added in each step are yellow. <span class="no3d-only">The pictures need the 3D model, which can't show in this browser, so you get the words only.</span></p>
   <p class="gnote"><b>Design theory:</b> nobody has built an Arm's Reach yet. Treat this as the plan, not a proven recipe, and check each fit as you go.</p>
+  <div class="tot"><button id="gpdf">Download assembly guide (PDF)</button><span class="sub" id="gnote">One step per page with its picture, ready to print for the workbench.</span></div>
   <div class="guide" id="stp"></div>
   </details>
   <details class="blk" id="sheet"><summary><span class="kick">Take it with you</span><h3>Build sheet</h3></summary>
-  <div class="tot"><button id="copysheet">Copy build sheet</button><span class="sub" id="copied2">Markdown text: paste it into a doc, a note or your project folder.</span></div>
+  <div class="tot"><button id="spdf">Download build sheet (PDF)</button><button id="copysheet">Copy build sheet</button><span class="sub" id="copied2">The PDF is laid out for printing. Copy gives Markdown text to paste into a doc, a note or your project folder.</span></div>
   <pre id="sheetTxt" style="background:var(--card);padding:16px;border-radius:10px;font-size:14px;line-height:1.5;white-space:pre-wrap"></pre>
   </details>
 </section>
@@ -328,7 +331,7 @@ legend{padding:0 6px;font-weight:500}
      <li><b>Pick a mount side.</b> On the Model tab, choose the arm the saddle goes on.</li>
      <li><b>Read the verdict.</b> The badge in the header shows whether the tray reaches the far arm or is cantilevered. The Your chair tab shows a count when something needs a look. Open Fit and load checks below the form to see each check and what it measures.</li>
      <li><b>Explore the motion.</b> Use the position buttons, sliders or Play full sequence. Camera views jump to Front, Side, Top or your seated eye point. Turn on dimensions, part labels or the seated figure when you want them.</li>
-     <li><b>Build from the lists.</b> The Materials tab has the hardware, plywood cut list and print list, all sized for your chair. Tap 👁 next to any part to inspect it in 3D (spin it, check that it fits your bed, slice through it), or tap its name to download the STL. The Build tab walks through the assembly, and clicking a step highlights its parts on the model.</li>
+     <li><b>Build from the lists.</b> The Materials tab has the hardware, plywood cut list and print list, all sized for your chair. <b>Download build package (ZIP)</b> gets everything at once: STLs, PDFs of the assembly guide, build sheet, hardware list and cut list, the DXF, Fusion parameters, your design file and share link. Tap 👁 next to any part to inspect it in 3D (spin it, check that it fits your bed, slice through it), or tap its name to download the STL. The Build tab walks through the assembly, and clicking a step highlights its parts on the model.</li>
      <li><b>Take it to Fusion.</b> Copy the parameters as CSV from the Fusion tab and import them as User Parameters. Linked values stay as Fusion expressions. Then follow the design guide on that tab, or paste the MCP prompt into Claude Code or Codex and let an agent do the clicking.</li>
      <li><b>Keep a copy.</b> The build sheet, at the bottom of the Build tab, gathers everything into one Markdown text you can paste anywhere.</li>
     </ol>
@@ -432,7 +435,7 @@ let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V=
 const ACC0={stand:false,tilt:10,cup:false,cupD:3.25},ACCKEY='recliner-tray-acc';
 let ACC={...ACC0};try{const s=JSON.parse(localStorage.getItem(ACCKEY)||'null');if(s)ACC={...ACC0,...s}}catch(e){}
 // Finger colour lives with the 3D view, but share links and design files carry it too
-const COLKEY='recliner-tray-filament',FCOL0='#2e3035';let COL=null,colHook=null,guideHook=null;const GIMG=[];try{COL=localStorage.getItem(COLKEY)}catch(e){}
+const COLKEY='recliner-tray-filament',FCOL0='#2e3035';let COL=null,colHook=null,guideHook=null,guideNow=null,stlAll=null;const GIMG=[];try{COL=localStorage.getItem(COLKEY)}catch(e){}
 /* ---------- share links and design files ---------- */
 // A link or file holds only what differs from the defaults; everything read back is checked against each field's options and range
 const FDEF={};FIELDS.forEach(g=>g[1].forEach(f=>FDEF[f[0]]=f));
@@ -674,7 +677,7 @@ $('form').addEventListener('click',e=>{const b=e.target.closest('.flag button');
 /* ---------- tables ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fill=(id,rows)=>$(id).querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
-let HW=[],STEPS=[],PAR=[],PLY=[];
+let HW=[],STEPS=[],PAR=[],PLY=[],CKS=[];
 const FAV=new Set(['ArmTopHeight','MountArmWidth','SaddleLength','SaddleGapWidth','PivotRise','TrayThickness','TrayDepth','TrayLengthStowed','TrayExtension','SolidEndLength','FingerLength','FingerWidth','FingerCount']);
 function mcpPrompt(D,PAR){const v=D.v,pl=PAR.map(p=>`${p.n} = ${p.e}${p.c?'   // '+p.c:''}`).join('\n');
 return `You are helping me model "Arm's Reach", a flip-up laptop tray that friction-fits on the arm of ${({box:'a box-arm recliner',track:'a track-arm sofa',pillow:'an overstuffed chair',rolled:'a rolled-arm sofa',sloped:'a chair with a sloped arm top',open:'a chair with open wood arms'})[v.style]||'a recliner'}, in Autodesk Fusion through the Fusion MCP Server. Work in the design that is open now.
@@ -878,7 +881,7 @@ function tables(D){
   ['Swing-away tipping, collapsed',Math.round(D.swingC)+' in-lb','ok',`The twisting load on the saddle when you swing the folded tray aside (${Math.round(D.swingE)} in-lb if you swing it out extended).`,[]],
   ['Hold-down at the back of the saddle',f2(D.hold)+' lb',st(D.hold,8,15,0),'How hard the back of the saddle has to grip the arm when you swing the folded tray away. Under 8 lb is comfortable.',['lapWt','flat','pivot']],
  ];
- if(!D.sup)cks.push(['Saddle side load (cantilever)',Math.round(D.cantM)+' in-lb','warn',`With nothing under the far end, the saddle's outer leg takes about ${Math.round(D.legF)} lb of push before you even lean on it. Add a support leg.`,['inside','target'],'span']);
+ CKS=cks;if(!D.sup)cks.push(['Saddle side load (cantilever)',Math.round(D.cantM)+' in-lb','warn',`With nothing under the far end, the saddle's outer leg takes about ${Math.round(D.legF)} lb of push before you even lean on it. Add a support leg.`,['inside','target'],'span']);
  $('ck').innerHTML=cks.map((c,i)=>`<div class="ck" id="ck_${i}"><div>${esc(c[0])}</div><b class="${c[2]}">${esc(c[1])}</b><div class="n">${esc(c[3])}${c[5]?` <button type="button" class="shw" data-f="${c[5]}" data-i="${i}" data-n="${esc(c[0])}" aria-expanded="${FIGOPEN.has(c[0])}" aria-controls="ckf_${i}">${FIGOPEN.has(c[0])?'Hide picture':'Show me'}</button>`:''}</div></div>${c[5]?`<div class="ckfig" id="ckf_${i}"${FIGOPEN.has(c[0])?'':' hidden'}>${FIGOPEN.has(c[0])?FIGS[c[5]](D):''}</div>`:''}`).join('');
  // flag the inputs behind any check that isn't ok
  document.querySelectorAll('#form .flag,#form .trim').forEach(e=>e.remove());document.querySelectorAll('#form .f').forEach(r=>r.classList.remove('fl-warn','fl-bad'));document.querySelectorAll('#form details').forEach(d=>d.classList.remove('fl-warn','fl-bad'));
@@ -957,8 +960,9 @@ function accUI(D){const A=D.acc,k=A.key,sd=A.stand,cp=A.cup,S=D.S,fe=D.S+D.F+D.E
 {const n=new Date();if(n>new Date(2026,11,25,23,59,59))$('promo').hidden=true}
 $('copycode').onclick=async()=>{const b=$('copycode');try{await navigator.clipboard.writeText('LEARN3D2027');b.textContent='Copied'}catch(e){b.textContent='Select the code to copy'}};
 $('copymcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcpTxt').textContent);$('copied4').textContent='Copied. Paste it into Claude Code or Codex.'}catch(e){$('copied4').textContent='Copy was blocked. Select the text instead.'}};
-$('copycsv').onclick=async()=>{const q=s=>/[",\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':s;
- const csv=['Name,Unit,Expression,Value,Comments,Favorite',...PAR.map(p=>[p.n,p.u,p.e,p.v,p.c,FAV.has(p.n)?'true':'false'].map(q).join(','))].join('\n');
+const parCSV=()=>{const q=s=>/[",\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':s;
+ return ['Name,Unit,Expression,Value,Comments,Favorite',...PAR.map(p=>[p.n,p.u,p.e,p.v,p.c,FAV.has(p.n)?'true':'false'].map(q).join(','))].join('\n')};
+$('copycsv').onclick=async()=>{const csv=parCSV();
  try{await navigator.clipboard.writeText(csv);$('copied3').textContent=`Copied ${PAR.length} parameters as CSV`}catch(e){$('copied3').textContent='Copy was blocked. Select the table instead.'}};
 $('copysheet').onclick=async()=>{try{await navigator.clipboard.writeText($('sheetTxt').textContent);$('copied2').textContent='Copied the build sheet'}catch(e){$('copied2').textContent='Copy was blocked. Select the text instead.'}};
 $('copy').onclick=async()=>{const t=HW.map(r=>r[0]+' × '+r[1]+': '+r[2]).join('\n');try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied '+HW.length+' lines'}catch(e){$('copied').textContent='Copy was blocked. Select the table instead.'}};
@@ -1087,6 +1091,117 @@ async function plyPDF(D){const{jsPDF}=await loadPDF(),doc=new jsPDF({unit:'in',f
  return doc.output('blob')}
 $('plydxf').onclick=()=>{try{save(new Blob([plyDXF(D)],{type:'application/dxf'}),'arms-reach-plywood.dxf','plynote')}catch(e){$('plynote').textContent='Could not build the DXF: '+e.message}};
 $('plypdf').onclick=async()=>{const b=$('plypdf'),t=b.textContent;b.disabled=true;b.textContent='Building PDF…';try{await save(await plyPDF(D),'arms-reach-cut-list.pdf','plynote')}catch(e){$('plynote').textContent='Could not build the PDF: '+e.message}finally{b.disabled=false;b.textContent=t}};
+/* ---------- more PDFs (hardware list, build sheet, assembly guide) and the build package ZIP ---------- */
+const pdfT=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u2010-\u2012\u2212]/g,'-').replace(/≈/g,'~').replace(/[→›]/g,'>').replace(/★/g,'*').replace(/[^\x20-\xFF\u2013\u2014\u2022]/g,'');
+const sumLine=D=>`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(D.v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}", mounted on the ${D.v.side==='L'?'left':'right'} arm (as seated). ${D.sup?'Supported on the far arm':'Cantilevered (no far-arm support)'}.`;
+const NOTBUILT='Design theory, not built yet. Nobody has built an Arm\'s Reach, so check every size against your own chair and parts, and print the fit tests before the fingers.';
+// one look for every PDF: indigo title band, purple rules, pink warning box, page footer
+async function pdfKit(title,what){const{jsPDF}=await loadPDF(),doc=new jsPDF({unit:'in',format:'letter'}),PW=8.5,PH=11,M=0.5,CW=PW-2*M,T=pdfT;
+ const k={doc,PW,PH,M,CW,T,ink:[17,19,53],sub:[90,90,120],pink:[255,79,168],pur:[112,70,180],y:M};
+ k.col=c=>doc.setTextColor(...c);k.font=(st,sz,f)=>{doc.setFont(f||'helvetica',st);doc.setFontSize(sz)};
+ k.foot=()=>{k.font('normal',8);k.col(k.sub);doc.text(T(`Arm's Reach · ${what} · design theory, not built yet · armsreach.makingwithanedj.com`),M,PH-0.3);doc.text('Page '+doc.getNumberOfPages(),PW-M,PH-0.3,{align:'right'})};
+ k.page=()=>{k.foot();doc.addPage();k.y=M};
+ k.room=h=>{if(k.y+h>PH-0.6)k.page()};
+ k.p=(t,o={})=>{const sz=o.sz||10,st=o.st||'normal',ind=o.ind||0,h=sz*1.3/72;k.font(st,sz);const ls=doc.splitTextToSize(T(t),CW-ind-(o.r||0));
+  ls.forEach((l,i)=>{k.room(h);k.font(st,sz);k.col(o.c||k.ink);doc.text(i===0&&o.lead?o.lead+l:l,M+ind-(i===0&&o.lead?doc.getTextWidth(o.lead):0),k.y);k.y+=h});k.y+=o.after||0};
+ k.h=(t,sz=15)=>{k.room(1.5);k.y+=0.1;doc.setFillColor(...k.pur);doc.rect(M,k.y,CW,0.04,'F');k.y+=0.32;k.font('bold',sz,'times');k.col(k.ink);doc.text(T(t),M,k.y);k.y+=0.22};
+ k.warn=t=>{k.font('bold',9.5);const w=doc.splitTextToSize(T(t),CW-0.3),h=w.length*0.17+0.2;k.room(h+0.1);doc.setDrawColor(...k.pink);doc.setLineWidth(0.02);doc.setFillColor(255,240,248);doc.rect(M,k.y,CW,h,'FD');k.col([140,20,80]);w.forEach((l,i)=>doc.text(l,M+0.15,k.y+0.25+i*0.17));k.y+=h+0.22};
+ // cols: [[heading, width in inches]] adding up to CW. box: first column is an empty tick box
+ k.table=(cols,rows,o={})=>{const head=()=>{doc.setFillColor(...k.pur);doc.rect(M,k.y,CW,0.28,'F');k.font('bold',9);doc.setTextColor(255,255,255);let x=M+0.06;for(const[c,w]of cols){doc.text(T(c),x,k.y+0.19);x+=w}k.y+=0.36};
+  k.room(0.9);head();
+  for(const r of rows){k.font('normal',8.5);const cells=r.map((c,i)=>doc.splitTextToSize(T(c),cols[i][1]-0.12)),hh=Math.max(1,...cells.map(c=>c.length))*0.15+0.1;
+   if(k.y+hh>PH-0.6){k.page();head()}
+   let x=M+0.06;cells.forEach((c,i)=>{if(i===0&&o.box){doc.setDrawColor(...k.ink);doc.setLineWidth(0.012);doc.rect(x+0.02,k.y-0.08,0.13,0.13,'S')}
+    k.font(i===(o.b??0)?'bold':'normal',8.5);k.col(k.ink);c.forEach((l,j)=>doc.text(l,x,k.y+0.04+j*0.15));x+=cols[i][1]});
+   k.y+=hh;doc.setDrawColor(200,200,215);doc.setLineWidth(0.005);doc.line(M,k.y-0.06,M+CW,k.y-0.06)}
+  k.y+=0.1};
+ k.out=()=>{k.foot();return doc.output('blob')};
+ doc.setFillColor(...k.ink);doc.rect(0,0,PW,0.95,'F');doc.setFillColor(...k.pink);doc.rect(0,0.95,PW,0.05,'F');
+ doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text(T(title),M,0.6);k.y=1.35;
+ return k}
+const rowsOf=id=>[...$(id).tBodies[0].rows].map(r=>[...r.cells].map(c=>c.textContent));
+const headsOf=id=>[...$(id).tHead.rows[0].cells].map(c=>c.textContent);
+const domTable=(k,id,ws,o)=>k.table(headsOf(id).map((h,i)=>[h,ws[i]]),rowsOf(id),o);
+async function hwPDF(D){const k=await pdfKit("Arm's Reach hardware list",'hardware list');
+ k.p(sumLine(D),{after:0.08});k.warn(NOTBUILT);
+ k.table([['',0.3],['Qty',0.45],['Item',1.75],['Spec',2.5],['Used for',2.5]],HW.map(r=>['',...r]),{box:1,b:2});
+ k.p('Tick each line as you buy it. The plywood is on the cut list, and the printed parts are on the build sheet\'s print list.',{sz:9,c:k.sub});
+ return k.out()}
+async function sheetPDF(D){const k=await pdfKit("Arm's Reach build sheet",'build sheet');
+ k.p(`Stows at ${f2(D.Lc)}", deploys to ${f2(D.Lt)}", slides ${f2(D.E)}". Deck ${f2(D.deck)}" off the floor.`,{st:'bold',sz:11});k.p(sumLine(D),{after:0.08});k.warn(NOTBUILT);
+ k.h('Hardware');domTable(k,'hw',[0.45,2,2.5,2.55],{b:1});
+ k.h('Plywood cut list');domTable(k,'ply',[1.55,0.4,1.15,1.15,3.25]);
+ k.h('Print list (PETG)');k.p('Defaults: 0.2 mm layers, 5 walls, 40% gyroid, no supports unless noted. Fingers lie flat so the layer lines run along their length.',{sz:9,c:k.sub,after:0.06});domTable(k,'prt',[1.6,0.7,1.6,3.6]);
+ k.h('Checks');for(const c of CKS){k.p(`${c[0]}: ${c[1]}`,{st:'bold',sz:9.5,lead:c[2]==='ok'?'OK   ':c[2]==='warn'?'LOOK   ':'FIX   '});k.p(c[3],{sz:9,c:k.sub,ind:0.2,after:0.05})}
+ if(D.W.length){k.h('Warnings');for(const w of D.W)k.p('• '+w,{sz:9.5,after:0.03})}
+ k.h('Assembly in brief');k.p('The assembly guide PDF has these steps with a picture of each one.',{sz:9,c:k.sub,after:0.06});
+ STEPS.forEach((s,i)=>{k.room(0.6);k.p(`${i+1}. ${s.t}`,{st:'bold',sz:10.5});k.p('You need: '+s.need.join('; ')+'.',{sz:9,ind:0.2,c:k.sub});s.how.forEach((h,j)=>k.p(`${j+1}. ${h}`,{sz:9,ind:0.2}));if(s.tip)k.p(s.tip,{sz:8.5,st:'italic',ind:0.2,c:k.sub});k.y+=0.08});
+ k.h('Fusion parameters');k.p('* marks the 13 core parameters. The CSV in the build package imports straight into Fusion, with those as favorites.',{sz:9,c:k.sub,after:0.06});domTable(k,'par',[2.1,1.7,0.9,2.8]);
+ return k.out()}
+// step pictures: the guide's PNG renders (and step 1's SVG) become JPEGs for a smaller PDF
+const toJPG=(src,W)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const w=W||im.naturalWidth,h=Math.round(w*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);ok({url:c.toDataURL('image/jpeg',0.88),w,h})};im.onerror=()=>no(new Error('a step picture did not draw'));im.src=src});
+const svgJPG=svg=>{const m=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);if(!m)return Promise.reject(new Error('no picture size'));
+ const vw=+m[1],vh=+m[2],pd=vw*0.2,W=1200,H=Math.round(W*vh/(vw+2*pd)); // side margins: some labels hang past the edge on screen
+ return toJPG('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(m[0],`viewBox="${-pd} 0 ${vw+2*pd} ${vh}"`).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" `)),W)};
+async function guidePDF(D){const pics=guideNow?guideNow():false,k=await pdfKit("Arm's Reach assembly guide",'assembly guide'),doc=k.doc,M=k.M,CW=k.CW;
+ k.p(sumLine(D),{after:0.08});k.warn('Design theory: nobody has built an Arm\'s Reach yet. Treat this as the plan, not a proven recipe, and check each fit as you go.');
+ k.p(`${STEPS.length} steps from fit test to first sit-down. The pictures are drawn from your design, so they match your chair, and the parts added in each step are yellow.`,{after:0.06});
+ if(!pics)k.p('The step pictures need the 3D model, which could not draw in this browser, so this guide has the words only (step 1 keeps its diagram).',{c:[140,20,80],after:0.06});
+ k.p('Keep the hardware list and the plywood cut list PDFs next to this one: the steps refer to them.',{c:k.sub,sz:9.5,after:0.1});
+ k.h('Steps');STEPS.forEach((s,i)=>k.p(s.t,{sz:11,ind:0.35,lead:(i+1)+'.  ',after:0.04}));
+ for(let i=0;i<STEPS.length;i++){const s=STEPS[i];k.page();
+  doc.setFillColor(255,216,75);doc.circle(M+0.27,k.y+0.22,0.27,'F');k.font('bold',16);k.col(k.ink);doc.text(String(i+1),M+0.27,k.y+0.3,{align:'center'});
+  k.font('bold',18,'times');doc.text(k.T(s.t),M+0.7,k.y+0.3);k.y+=0.72;
+  let im=null;try{im=s.fig?await svgJPG(FIGS[s.fig](D).split('<p class="cap">')[0]):GIMG[i]&&pics?await toJPG(GIMG[i].src):null}catch(e){im=null}
+  if(im){let w=CW,h=w*im.h/im.w;if(h>4.6){h=4.6;w=h*im.w/im.h}const x0=M+(CW-w)/2,y0=k.y;
+   doc.addImage(im.url,'JPEG',x0,y0,w,h);doc.setDrawColor(200,200,215);doc.setLineWidth(0.01);doc.rect(M,y0,CW,h,'S');
+   if(!s.fig&&GIMG[i])for(const l of GIMG[i].lab){k.font('bold',8,'courier');const t=k.T(l.t),tw=doc.getTextWidth(t)+0.14,x=x0+w*l.x/100,y=y0+h*l.y/100;
+    doc.setFillColor(255,255,255);doc.setDrawColor(27,23,64);doc.setLineWidth(0.015);doc.rect(x-tw/2,y-0.1,tw,0.2,'FD');k.col([27,23,64]);doc.text(t,x,y+0.04,{align:'center'})}
+   k.y+=h+0.25}
+  // You need box
+  k.font('normal',9.5);const nl=s.need.map(n=>doc.splitTextToSize(k.T(n),CW-0.55)),nh=0.42+nl.reduce((a,b)=>a+b.length,0)*0.17;k.room(nh+0.1);
+  doc.setFillColor(243,239,255);doc.setDrawColor(...k.pur);doc.setLineWidth(0.015);doc.rect(M,k.y,CW,nh,'FD');doc.setFillColor(...k.pur);doc.rect(M,k.y,0.06,nh,'F');
+  k.font('bold',10);k.col(k.ink);doc.text('You need',M+0.2,k.y+0.26);let yy=k.y+0.46;k.font('normal',9.5);
+  for(const ls of nl)ls.forEach((l,j)=>{doc.text((j?'   ':'•  ')+l,M+0.2,yy);yy+=0.17});k.y+=nh+0.25;
+  s.how.forEach((h,j)=>k.p(h,{sz:10.5,ind:0.35,lead:(j+1)+'.  ',after:0.06}));
+  if(s.tip){k.y+=0.08;k.font('italic',9.5);const tl=doc.splitTextToSize(k.T(s.tip),CW-0.3),th=tl.length*0.16+0.12;k.room(th);doc.setFillColor(...k.pink);doc.rect(M,k.y-0.14,0.05,th,'F');k.col(k.sub);tl.forEach((l,j)=>doc.text(l,M+0.2,k.y+j*0.16));k.y+=th}}
+ return k.out()}
+const pdfBtn=(id,note,fn,name)=>{$(id).onclick=async()=>{const b=$(id),t=b.textContent;b.disabled=true;b.textContent='Building PDF…';try{await save(await fn(D),name,note)}catch(e){$(note).textContent='Could not build the PDF: '+e.message}finally{b.disabled=false;b.textContent=t}}};
+pdfBtn('hwpdf','copied',hwPDF,'arms-reach-hardware-list.pdf');
+pdfBtn('gpdf','gnote',guidePDF,'arms-reach-assembly-guide.pdf');
+pdfBtn('spdf','copied2',sheetPDF,'arms-reach-build-sheet.pdf');
+// the whole build in one ZIP: PDFs, DXF, STLs (accessories when ticked), design file, share link, Fusion files
+async function buildPackage(say){if(!window.JSZip)throw new Error('the ZIP library did not load');
+ const z=new JSZip(),R=z.folder('arms-reach-build-package'),idx=[],tick=()=>new Promise(r=>setTimeout(r,0));
+ const add=(p,data,what)=>{R.file(p,data);if(what)idx.push([p,what])};
+ say('Drawing the assembly guide…');await tick();
+ add('1-assembly-guide.pdf',await guidePDF(D),'Step-by-step assembly guide, one step per page, with pictures of your tray.');
+ say('Writing the PDFs…');await tick();
+ add('2-build-sheet.pdf',await sheetPDF(D),'Build sheet: hardware, cut list, print list, checks, warnings, the steps in brief, and Fusion parameters.');
+ add('3-hardware-list.pdf',await hwPDF(D),'Hardware shopping list with tick boxes.');
+ add('4-plywood-cut-list.pdf',await plyPDF(D),'Plywood cut list plus a dimensioned drawing of every part. Print at 100%.');
+ add('plywood/arms-reach-plywood.dxf',plyDXF(D),'Plywood outlines for a CNC or a Fusion sketch (inches; layers OUTLINE, POCKET, RABBET, DRILL, LABEL).');
+ let stl=[];if(stlAll){say('Making the STL files…');await tick();stl=stlAll();
+  for(const[n,u]of stl)add((/^(fit_test|rod_test)/.test(n)?'stl/fit-tests/':ACCN[n]?'stl/accessories/':'stl/')+n+'.stl',u)}
+ if(!stlAll)idx.push(['(no STL files)','The STL files need the 3D library, which did not load in this browser. Download the package again where the 3D model shows.']);
+ const nAcc=stl.filter(([n])=>ACCN[n]).length,nFit=stl.filter(([n])=>/^(fit_test|rod_test)/.test(n)).length;
+ if(stl.length){idx.push(['stl/',`${stl.length-nAcc-nFit} printed tray parts, in millimetres, oriented flat for printing. How many of each to print is on the build sheet's print list.`]);if(nFit)idx.push(['stl/fit-tests/','Dovetail fit tests'+(stl.some(([n])=>n==='rod_test')?' and the rod test':'')+'. Print these first, then set Finger clearance (Your chair, Advanced) to the pair that slides best.']);if(nAcc)idx.push(['stl/accessories/',`${nAcc} accessory part${nAcc>1?'s':''} you ticked on the Model tab, with the twist key. They fit these fingers only.`])}
+ add('arms-reach-chair.json',designFile(),'Your design file. Open it on the Your chair tab (Open design file) to get every setting back.');
+ const url=shareURL();
+ add('SHARE.txt',`Arm's Reach share link for this design\r\n\r\n${url}\r\n\r\nOpen it in a browser and Arm's Reach loads this chair, tray, accessories and finger colour. The other person's own chair is kept aside, with a button to go back to it.\r\nMade ${new Date().toLocaleString()}.\r\n`,'The full share link for this design.');
+ add('fusion/arms-reach-parameters.csv',parCSV(),'Fusion user parameters. Import with the Parameters dialog; driven values stay linked as expressions.');
+ add('fusion/fusion-mcp-prompt.txt',$('mcpTxt').textContent,'Prompt for the Fusion MCP Server, with your measurements filled in.');
+ add('build-sheet.md',$('sheetTxt').textContent,'The build sheet as Markdown text, for notes or a project folder.');
+ R.file('README.txt',[`Arm's Reach build package`,'',pdfT(sumLine(D)),'',NOTBUILT.toUpperCase(),'',
+  'What is in here:','',...idx.map(([p,w])=>`  ${p}\r\n      ${pdfT(w)}`),'',
+  `Suggested order: print the fit tests, read the assembly guide, buy from the hardware list, cut the plywood, then print the rest.`,'',
+  `Made with Arm's Reach, ${LIVE}`,`Designs and documents: CC BY-NC-SA 4.0. Code: MIT. See the site for details.`].join('\r\n')+'\r\n');
+ say('Zipping…');await tick();
+ return{blob:await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}),n:Object.values(z.files).filter(f=>!f.dir).length}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button.pkg');if(!b)return;const note=b.dataset.note,t=b.textContent,say=m=>{$(note).textContent=m};
+ document.querySelectorAll('button.pkg').forEach(x=>x.disabled=true);b.textContent='Building package…';
+ try{const{blob,n}=await buildPackage(say);await save(blob,'arms-reach-build-package.zip',note);if(!dlCap)say(`Saved arms-reach-build-package.zip: ${n} files, ${(blob.size/1048576).toFixed(1)} MB.`)}
+ catch(err){say('Could not build the package: '+err.message)}finally{document.querySelectorAll('button.pkg').forEach(x=>x.disabled=false);b.textContent=t}});
 const TABS=['fit','model','materials','build','fusion','about'],ALIAS={howto:'about',checks:'fit',hardware:'materials',cut:'materials',print:'materials',steps:'build',sheet:'build',params:'fusion'};
 function showTab(id,focus){let blk=ALIAS[id]?id:null;if(blk)id=ALIAS[id];if(!TABS.includes(id))id='fit';
  const sg=$('stage');if(id==='fit')$('dock').prepend(sg);else if(sg.parentNode.id==='dock')document.querySelector('.viewer').prepend(sg);
@@ -1407,7 +1522,7 @@ scene={build:d=>{build(d);st.hl=null}};
   lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(Math.abs(lab[i].x-lab[i-1].x)<22&&lab[i].y-lab[i-1].y<7)lab[i].y=lab[i-1].y+7;
   for(const l of lab){l.x=Math.min(92,Math.max(8,l.x));l.y=Math.min(95,Math.max(6,l.y))}
   return{src,lab}}
- function draw(){GR.tm=0;if(!$('steps').open){GR.dirty=true;return}
+ function draw(force){GR.tm=0;if(force!==true&&!$('steps').open){GR.dirty=true;return}
   if(GR.R===null){try{GR.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});GR.R.setPixelRatio(1);GR.R.setSize(1200,800,false);GR.R.setClearColor(0xffffff,1)}catch(e){GR.R=false}}
   if(!GR.R){$('stp').classList.add('nopic');return}
   GR.dirty=false;edgesOn();
@@ -1415,6 +1530,8 @@ scene={build:d=>{build(d);st.hl=null}};
   try{STEPS.forEach((s,i)=>{if(!s.show)return;GIMG[i]=shoot(s,mats);const f=document.querySelector(`#gs_${i} .gpic`);if(f)f.innerHTML=gPic(GIMG[i],s,i)})}
   finally{for(const[o,v]of vis)o.visible=v;for(const[m,mt]of mats)m.material=mt;for(const m of parts)m.position.copy(m.userData.base);Object.assign(st,keep);apply()}}
  guideHook=()=>{GR.dirty=true;clearTimeout(GR.tm);GR.tm=setTimeout(draw,250)};
+ // the PDF guide needs every picture now, even with the Assembly fold closed
+ guideNow=()=>{clearTimeout(GR.tm);if(GR.dirty||STEPS.some((s,i)=>s.show&&!GIMG[i]))draw(true);return !!GR.R&&STEPS.every((s,i)=>!s.show||GIMG[i])};
  $('steps').addEventListener('toggle',()=>{if($('steps').open&&GR.dirty)guideHook()});
  guideHook()}
 
@@ -1536,11 +1653,12 @@ const stlOf=name=>{if(EMB[name]){const s=atob(EMB[name]),u=new Uint8Array(s.leng
 const stlNames=()=>Object.keys(stlParts()).filter(n=>n!=='pivot_upright_old').concat(Object.keys(EMB));
 function dlButtons(){if(!EXP){$('dl').innerHTML='<span class="sub">The STL exporter did not load.</span>';return}
  const names=stlNames();
- $('dl').innerHTML='<button class="pvall" data-v="'+names[0]+'">👁 Preview parts in 3D</button>'+(window.JSZip?'<button class="all" data-all="1">Download all (ZIP)</button>':'')+names.map(n=>`<span class="pp"><button data-v="${n}" class="pvb" aria-label="Preview ${n.replace(/_/g,' ')} in 3D" title="Preview in 3D">👁</button><button data-n="${n}" title="Download STL">${n.replace(/_/g,' ')} <span aria-hidden="true">⬇</span></button></span>`).join('')}
+ $('dl').innerHTML='<button class="pvall" data-v="'+names[0]+'">👁 Preview parts in 3D</button>'+(window.JSZip?'<button class="all" data-all="1">Download all STLs (ZIP)</button>':'')+names.map(n=>`<span class="pp"><button data-v="${n}" class="pvb" aria-label="Preview ${n.replace(/_/g,' ')} in 3D" title="Preview in 3D">👁</button><button data-n="${n}" title="Download STL">${n.replace(/_/g,' ')} <span aria-hidden="true">⬇</span></button></span>`).join('')}
 $('dl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
  try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('arms-reach-chair.json',designFile());z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers use ${D.clr} mm clearance and a ${D.dv.a}° dovetail, ${r2(D.dv.d)} mm deep with ${r2(D.dv.r)} mm fillets; print the fit tests first. arms-reach-chair.json is your design: open it on the Your chair tab to get these settings back.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
   else save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('dlnote').textContent='Could not build that part: '+err.message}};
 dlButtons();window.__dlKey=stlNames().join();
+stlAll=()=>stlNames().map(n=>[n,stlOf(n)]);
 document.body.appendChild($('pv')); // the previewer is opened from the Model tab too, so it can't live inside a hidden tab
 $('acc').addEventListener('click',e=>{const b=e.target.closest('button[data-n],button[data-v]');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
  try{save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('accnote').textContent='Could not build that part: '+err.message}});
@@ -1692,8 +1810,8 @@ button{border-radius:0;background:#212052;border-color:#4A4A8A;color:var(--ink);
 button:hover{border-color:var(--acc)}
 button.on,button[aria-pressed=true].on{background:var(--acc);border-color:var(--acc);color:#15231F}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #00D6EE;outline-offset:2px}
-#play,#copy,#copysheet,#copycsv,#plypdf,.dl .all{background:var(--acc);border-color:var(--acc);color:#15231F}
-#play:hover,#copy:hover,#copysheet:hover,#copycsv:hover,#plypdf:hover,.dl .all:hover{background:#FFE888;transform:translateY(-2px)}
+#play,#copy,#copysheet,#copycsv,#plypdf,#hwpdf,#gpdf,#spdf,.pkg,.dl .all{background:var(--acc);border-color:var(--acc);color:#15231F}
+#play:hover,#copy:hover,#copysheet:hover,#copycsv:hover,#plypdf:hover,#hwpdf:hover,#gpdf:hover,#spdf:hover,.pkg:hover,.dl .all:hover{background:#FFE888;transform:translateY(-2px)}
 #play.on{background:#FF4FA8;border-color:#FF4FA8;color:#fff}
 select,.f input[type=number]{border-radius:2px;background:#15173D;border:1px solid #6766A3;color:#fff}
 select:focus-visible,.f input[type=number]:focus-visible{outline:2px solid var(--acc)}
