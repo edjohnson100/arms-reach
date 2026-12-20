@@ -36,7 +36,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 
 1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
 2. **Model** — play the full motion, explode it, switch camera views, show dimensions. Below the model, **Accessories** adds twist-lock add-ons (a laptop stand and a cupholder so far) that lock into the open slots between the fingers, with STLs sized to your tray.
-3. **Materials** — hardware (download it as a printable PDF checklist), plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
+3. **Materials** — hardware (download it as a printable PDF checklist), STLs of the plywood parts for anyone who would rather print the whole tray, plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
 4. **Build** — an illustrated, IKEA-style assembly guide: twelve steps, each with a picture drawn from your design (new parts in yellow), a parts list and numbered instructions. Download the guide as a PDF with one step per page, and the build sheet as a PDF or Markdown.
 5. **Fusion** — a parameter CSV with full-word names, a design guide, and a ready-made prompt for building the model with an AI agent through the Autodesk Fusion MCP Server.
 
@@ -49,6 +49,7 @@ index.html            The whole site: configurator, 3D model and build guide in 
 cad/
   fingers.py          CadQuery source for the sliding fingers and fit test
   clevis.py           CadQuery source for the pivot clevis and upright
+  parts.py            CadQuery source for every other printed part, the accessories and the plywood parts (from a spec the page writes)
   serve.py            Runs the page on your computer, with a Download STEP files button
   setup.sh, setup.bat Install CadQuery in .venv, then start serve.py
   fingers/dovetail/   STEP + STL, captive dovetail joint, lock fingers (default settings)
@@ -59,9 +60,9 @@ docs/images/          Screenshots
 
 ### STEP files for your own chair
 
-The easy way: clone the repo, then run `sh cad/setup.sh` (macOS, Linux) or double-click `cad\setup.bat` (Windows). It needs Python 3.9 or newer, installs [CadQuery](https://cadquery.readthedocs.io/) into a private `.venv` folder, and opens the page at `http://127.0.0.1:8017`. Running that way, the Fusion tab's **STEP files with CadQuery** block gets a **Download STEP files** button built from the design open in the page, and the build package adds a `step` folder. Next time, start it with `.venv/bin/python cad/serve.py` (Windows: `.venv\Scripts\python cad\serve.py`). It only listens on your own computer.
+The easy way: clone the repo, then run `sh cad/setup.sh` (macOS, Linux) or double-click `cad\setup.bat` (Windows). It needs Python 3.9 or newer, installs [CadQuery](https://cadquery.readthedocs.io/) into a private `.venv` folder, and opens the page at `http://127.0.0.1:8017`. Running that way, the Fusion tab's **STEP files with CadQuery** block gets a **Download STEP files** button built from the design open in the page (every part: fingers, pivot, the other printed parts, ticked accessories and the plywood parts), and the build package adds a `step` folder. Next time, start it with `.venv/bin/python cad/serve.py` (Windows: `.venv\Scripts\python cad\serve.py`). It only listens on your own computer.
 
-Every build package also has a `cad` folder with the scripts and a `make_step.py` set to that design: `pip install cadquery`, then `python cad/make_step.py`. The Fusion tab shows the same commands to copy.
+Every build package also has a `cad` folder with the scripts, a `make_step.py` and an `arms-reach-step-spec.json` set to that design: `pip install cadquery`, then `python cad/make_step.py`. The Fusion tab shows the same commands to copy.
 
 The STEP files in the repo are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To run the scripts by hand:
 

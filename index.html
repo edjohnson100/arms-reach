@@ -251,7 +251,7 @@ legend{padding:0 6px;font-weight:500}
     </div>
    </div>
   </dialog>
-  <p class="sub" id="dlnote" style="font-size:14px;margin-top:0">STL files are generated in your browser from your measurements, in millimetres, oriented flat for printing. Small screw and insert holes are included; drill the bearing and tab screw holes to match your hardware. The pivot clevis and upright are exact CadQuery parts built into the page; they don't change with chair size. You can also host this page on GitHub Pages or your own site and the downloads work the same way.</p>
+  <p class="sub" id="dlnote" style="font-size:14px;margin-top:0">STL files are generated in your browser from your measurements, in millimetres, oriented flat for printing. Small screw and insert holes are included; drill the bearing and tab screw holes to match your hardware. The pivot clevis and upright are exact CadQuery parts built into the page; they don't change with chair size. The plywood parts are here too (the <b>plywood</b> files) for anyone who would rather print the whole tray. Most are bigger than a print bed, so split them in your slicer, which can usually add alignment pins or dowels at the cut. Their screw holes are plain; countersink them, or use the STEP files, which have the countersinks. You can also host this page on GitHub Pages or your own site and the downloads work the same way.</p>
   <table class="stack" id="prt"><thead><tr><th>Part</th><th>Qty</th><th>Size</th><th>Orientation and notes</th></tr></thead><tbody></tbody></table>
   </details>
 </section>
@@ -307,15 +307,15 @@ legend{padding:0 6px;font-weight:500}
   <pre id="mcpTxt" style="padding:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;max-height:520px;overflow:auto"></pre>
   </details>
   <details class="blk" id="step"><summary><span class="kick">Solid bodies</span><h3>STEP files with CadQuery</h3></summary>
-  <p>The page makes STL meshes. For solid bodies in Fusion, the repo's CadQuery scripts build the fingers, the two lock fingers, the fit test, the rod test and the pivot clevis and upright as STEP files, from the same dovetail maths. CadQuery is Python, so it runs on your computer rather than in this page.</p>
-  <div class="stepon" id="stepon" hidden><p class="sub" id="stepst"></p><div class="tot"><button id="stepdl">Download STEP files (ZIP)</button><span class="sub" id="stepnote">Built for the design open in this page. Takes about 10 seconds, with the interference checks in step-log.txt.</span></div></div>
+  <p>The page makes STL meshes. For solid bodies in Fusion, the repo's CadQuery scripts build every part as a STEP file: fingers, lock fingers, fit test, rod test, pivot clevis and upright, the other printed parts, any accessories you ticked, and the plywood parts with their rabbets, pockets and countersunk holes. CadQuery is Python, so it runs on your computer rather than in this page.</p>
+  <div class="stepon" id="stepon" hidden><p class="sub" id="stepst"></p><div class="tot"><button id="stepdl">Download STEP files (ZIP)</button><span class="sub" id="stepnote">Every part, built for the design open in this page. Takes about 15 seconds, with the checks in step-log.txt.</span></div></div>
   <ol class="fg" id="stepoff">
    <li><b>Get the repo:</b> <code>git clone https://github.com/edjohnson100/arms-reach</code>, or download it as a ZIP from GitHub.</li>
    <li><b>Run the setup script</b> in the <code>arms-reach</code> folder: <code>sh cad/setup.sh</code> on macOS or Linux, or double-click <code>cad\setup.bat</code> on Windows. It needs Python 3.9 or newer, installs CadQuery into a private <code>.venv</code> folder, and opens this page from your own computer.</li>
    <li><b>Download STEP files</b> appears right here when the page runs that way, and the build package adds a <code>step</code> folder. Later, start it with <code>.venv/bin/python cad/serve.py</code> (Windows: <code>.venv\Scripts\python cad\serve.py</code>).</li>
   </ol>
   <p class="sub">Prefer the command line? The build package's <code>cad</code> folder has the scripts and a <code>make_step.py</code> set to your design, or run these in the repo folder with CadQuery installed:</p>
-  <div class="tot"><button id="copystep">Copy STEP commands</button><span class="sub" id="copied5">They update as you change your chair. The plywood parts come as a DXF from Materials, and the other printed parts are STL only for now.</span></div>
+  <div class="tot"><button id="copystep">Copy STEP commands</button><span class="sub" id="copied5">They update as you change your chair. The last line needs the spec file from the build package.</span></div>
   <pre id="stepTxt" style="padding:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow:auto"></pre>
   </details>
 </section>
@@ -1195,10 +1195,10 @@ async function buildPackage(say){if(!window.JSZip)throw new Error('the ZIP libra
  add('4-plywood-cut-list.pdf',await plyPDF(D),'Plywood cut list plus a dimensioned drawing of every part. Print at 100%.');
  add('plywood/arms-reach-plywood.dxf',plyDXF(D),'Plywood outlines for a CNC or a Fusion sketch (inches; layers OUTLINE, POCKET, RABBET, DRILL, LABEL).');
  let stl=[];if(stlAll){say('Making the STL files…');await tick();stl=stlAll();
-  for(const[n,u]of stl)add((/^(fit_test|rod_test)/.test(n)?'stl/fit-tests/':ACCN[n]?'stl/accessories/':'stl/')+n+'.stl',u)}
+  for(const[n,u]of stl)add((/^(fit_test|rod_test)/.test(n)?'stl/fit-tests/':ACCN[n]?'stl/accessories/':/^plywood_/.test(n)?'stl/plywood/':'stl/')+n+'.stl',u)}
  if(!stlAll)idx.push(['(no STL files)','The STL files need the 3D library, which did not load in this browser. Download the package again where the 3D model shows.']);
- const nAcc=stl.filter(([n])=>ACCN[n]).length,nFit=stl.filter(([n])=>/^(fit_test|rod_test)/.test(n)).length;
- if(stl.length){idx.push(['stl/',`${stl.length-nAcc-nFit} printed tray parts, in millimetres, oriented flat for printing. How many of each to print is on the build sheet's print list.`]);if(nFit)idx.push(['stl/fit-tests/','Dovetail fit tests'+(stl.some(([n])=>n==='rod_test')?' and the rod test':'')+'. Print these first, then set Finger clearance (Your chair, Advanced) to the pair that slides best.']);if(nAcc)idx.push(['stl/accessories/',`${nAcc} accessory part${nAcc>1?'s':''} you ticked on the Model tab, with the twist key. They fit these fingers only.`])}
+ const nAcc=stl.filter(([n])=>ACCN[n]).length,nFit=stl.filter(([n])=>/^(fit_test|rod_test)/.test(n)).length,nPly=stl.filter(([n])=>/^plywood_/.test(n)).length;
+ if(stl.length){if(nPly)idx.push(['stl/plywood/',`The ${nPly} plywood parts as solids, in case you'd rather print them. Most are bigger than a print bed: split them in your slicer.`]);idx.push(['stl/',`${stl.length-nAcc-nFit-nPly} printed tray parts, in millimetres, oriented flat for printing. How many of each to print is on the build sheet's print list.`]);if(nFit)idx.push(['stl/fit-tests/','Dovetail fit tests'+(stl.some(([n])=>n==='rod_test')?' and the rod test':'')+'. Print these first, then set Finger clearance (Your chair, Advanced) to the pair that slides best.']);if(nAcc)idx.push(['stl/accessories/',`${nAcc} accessory part${nAcc>1?'s':''} you ticked on the Model tab, with the twist key. They fit these fingers only.`])}
  add('arms-reach-chair.json',designFile(),'Your design file. Open it on the Your chair tab (Open design file) to get every setting back.');
  const url=shareURL();
  add('SHARE.txt',`Arm's Reach share link for this design\r\n\r\n${url}\r\n\r\nOpen it in a browser and Arm's Reach loads this chair, tray, accessories and finger colour. The other person's own chair is kept aside, with a button to go back to it.\r\nMade ${new Date().toLocaleString()}.\r\n`,'The full share link for this design.');
@@ -1206,10 +1206,10 @@ async function buildPackage(say){if(!window.JSZip)throw new Error('the ZIP libra
  add('5-fusion-guide.pdf',await fusionPDF(D),'Fusion design guide, core parameters, Fusion MCP Server setup and the prompt, and the STEP commands.');
  add('fusion/fusion-mcp-prompt.md',mcpMD(D),'Fusion MCP Server setup and the prompt, with your measurements filled in, as Markdown.');
  say('Adding the CadQuery scripts…');await tick();
- const [fpy,cpy]=await Promise.all([cadSrc('fingers.py'),cadSrc('clevis.py')]);
- if(fpy)R.file('cad/fingers.py',fpy);if(cpy)R.file('cad/clevis.py',cpy);
- add('cad/make_step.py',makeStepPy(D),fpy&&cpy?'CadQuery scripts set to your design. With CadQuery installed (pip install cadquery), run: python cad/make_step.py. STEP files land in step/.':'make_step.py set to your design. fingers.py and clevis.py could not be fetched, so put them from github.com/edjohnson100/arms-reach/tree/main/cad next to it, then run: python cad/make_step.py');
- if(STEPSRV&&STEPSRV.cadquery){say('Running CadQuery for the STEP files…');try{const sz=await JSZip.loadAsync(await stepZip(D));for(const[n,f]of Object.entries(sz.files))if(!f.dir)R.file('step/'+n,await f.async('uint8array'));idx.push(['step/','STEP solids made on this computer with CadQuery: fingers, lock fingers, fit test, rod test, pivot clevis and upright. step-log.txt has the interference checks.'])}catch(e){idx.push(['step/ (missing)','CadQuery could not make the STEP files: '+e.message])}}
+ const [fpy,cpy,ppy]=await Promise.all([cadSrc('fingers.py'),cadSrc('clevis.py'),cadSrc('parts.py')]);
+ if(fpy)R.file('cad/fingers.py',fpy);if(cpy)R.file('cad/clevis.py',cpy);if(ppy)R.file('cad/parts.py',ppy);R.file('cad/arms-reach-step-spec.json',JSON.stringify(stepSpec(D),null,1));
+ add('cad/make_step.py',makeStepPy(D),fpy&&cpy&&ppy?'CadQuery scripts set to your design: every printed part, accessory and plywood part as STEP. With CadQuery installed (pip install cadquery), run: python cad/make_step.py. STEP files land in step/.':'make_step.py set to your design. fingers.py, clevis.py and parts.py could not be fetched, so put them from github.com/edjohnson100/arms-reach/tree/main/cad next to it, then run: python cad/make_step.py');
+ if(STEPSRV&&STEPSRV.cadquery){say('Running CadQuery for the STEP files…');try{const sz=await JSZip.loadAsync(await stepZip(D));for(const[n,f]of Object.entries(sz.files))if(!f.dir)R.file('step/'+n,await f.async('uint8array'));idx.push(['step/','STEP solids made on this computer with CadQuery: every printed part (accessories too, when ticked) and the plywood parts. step-log.txt has the checks.'])}catch(e){idx.push(['step/ (missing)','CadQuery could not make the STEP files: '+e.message])}}
  add('build-sheet.md',$('sheetTxt').textContent,'The build sheet as Markdown text, for notes or a project folder.');
  R.file('README.txt',[`Arm's Reach build package`,'',pdfT(sumLine(D)),'',NOTBUILT.toUpperCase(),'',
   'What is in here:','',...idx.map(([p,w])=>`  ${p}\r\n      ${pdfT(w)}`),'',
@@ -1225,11 +1225,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button.pkg
 const r4=x=>String(Math.round(x*1e4)/1e4);
 // fingers.py options for this design: one list for the commands, make_step.py and the helper
 function stepArgs(D){const v=D.v;return['--length',r4(D.F),'--pitch',r4(D.fw),'--clearance',r4(D.clr),'--overlap',r4(D.ov),'--angle',r4(+v.dvA),'--depth',r4(+v.dvD),'--fillet',r4(+v.dvR),'--rod',r4(D.rodOn?D.rodD:0),'--rod-method',v.rodM,'--side',v.side]}
+// parts.py input: printed part sizes (mm) and the plywood geometry (inches) for this design
+function stepSpec(D){const A=D.acc,sd=A.stand,cp=A.cup,hex=A.key.hex,P={swivel_disc:{},knuckle_leaf:{},travel_stop:{},cord_clip:{}};
+ if(D.sup){const fl=(D.v.depth-2)*25.4;P.far_arm_foot={fl,fh:(D.deck-0.5-D.H)*25.4};P.foot_shim={fl}}
+ if(A.keys){const k=A.key;P.twist_key={Lb:k.Lb,s:k.s,tb:k.tb,grip:k.grip,hex:k.hex,boss:k.boss}}
+ if(sd.on&&sd.ok){['pivot','far'].forEach((n,i)=>{P['stand_riser_'+n+'_side']={h0:sd.risers[i].h0,h1:sd.risers[i].h1,hex};P['stand_stop_'+n+'_side']={back:sd.stops[i].back,lip:sd.stops[i].lip,hex}})}
+ if(cp.on&&cp.ok)P.cupholder={OD:cp.OD,ID:cp.ID,base:cp.base,ht:cp.ht,hex};
+ return{app:"Arm's Reach",made:new Date().toISOString(),parts:P,ply:plyParts(D).map(p=>({name:p.name,t:/3\/4/.test(p.stock)?0.75:0.5,L:p.L,W:p.W,out:p.out,lines:p.lines,circ:p.circ,poly:p.poly||[]}))}}
 function stepCmd(D){return `# Arm's Reach STEP files for this design (needs CadQuery: pip install cadquery)
 # Run in the arms-reach folder. The files land in ./step
 mkdir step
 python cad/fingers.py step ${stepArgs(D).join(' ')}
-python cad/clevis.py step`}
+python cad/clevis.py step
+# the rest (printed parts, accessories, plywood) need the spec file from the build package's cad folder:
+python cad/parts.py step arms-reach-step-spec.json`}
 function makeStepPy(D){return `# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Ed Johnson
 """Arm's Reach: make STEP files for this design with CadQuery.
@@ -1240,7 +1249,8 @@ print the fit test before the fingers.
     pip install cadquery
     python make_step.py
 
-The STEP files (and matching STLs) land in a "step" folder next to this "cad" folder.
+Every part lands as a STEP file in a "step" folder next to this "cad" folder
+(fingers.py and clevis.py also write matching STLs).
 """
 import os
 import subprocess
@@ -1249,9 +1259,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "step")
 FINGERS = ${JSON.stringify(stepArgs(D))}
+SPEC = os.path.join(HERE, "arms-reach-step-spec.json")  # printed parts, accessories and plywood for parts.py
 
 os.makedirs(OUT, exist_ok=True)
-for script, args in (("fingers.py", FINGERS), ("clevis.py", [])):
+for script, args in (("fingers.py", FINGERS), ("clevis.py", []), ("parts.py", [SPEC])):
     path = os.path.join(HERE, script)
     if not os.path.exists(path):
         sys.exit(f"{script} is missing. Get it from https://github.com/edjohnson100/arms-reach/tree/main/cad")
@@ -1263,7 +1274,7 @@ print("Done. STEP files are in", os.path.abspath(OUT))
 async function cadSrc(f){for(const u of [new URL('cad/'+f,location.href).href,'https://raw.githubusercontent.com/edjohnson100/arms-reach/main/cad/'+f]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const t=await r.text();if(/^# SPDX-License-Identifier: MIT/.test(t)&&/^import cadquery/m.test(t)&&!/<html/i.test(t))return t}}catch(e){}}return null}
 // cad/serve.py answers /api/step when the page runs from the repo on this computer
 let STEPSRV=null;
-async function stepZip(D){const r=await fetch('/api/step',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args:stepArgs(D)})});
+async function stepZip(D){const r=await fetch('/api/step',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args:stepArgs(D),spec:stepSpec(D)})});
  if(!r.ok){let m='the helper answered '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}return r.blob()}
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('/api/step',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.app!=='arms-reach-step')return;STEPSRV=j;
  $('stepon').hidden=false;$('stepoff').hidden=true;
@@ -1301,7 +1312,7 @@ async function fusionPDF(D){const k=await pdfKit("Arm's Reach Fusion guide",'Fus
  k.h('Build it with the Fusion MCP Server');for(const p of document.querySelectorAll('#mcp > p'))k.p(p.textContent.trim(),{after:0.08});
  liText('#mcp ol.fg > li').forEach(([h,t],i)=>k.p(h+' '+t,{sz:9.5,ind:0.3,lead:(i+1)+'.  ',after:0.06}));
  k.p('The prompt, with your measurements filled in, is on the next pages and in fusion/fusion-mcp-prompt.md.',{sz:9,c:k.sub,after:0.06});
- k.h('STEP files with CadQuery');k.p('For solid fingers, lock fingers, fit test, rod test and the pivot clevis and upright, run the repo\'s CadQuery scripts. Easiest: clone the repo and run cad/setup.sh (macOS, Linux) or cad\\setup.bat (Windows), which installs CadQuery and opens the page with a Download STEP files button. Or, with CadQuery installed, run cad/make_step.py from the build package, or these commands in the repo folder:',{sz:9.5,after:0.06});
+ k.h('STEP files with CadQuery');k.p('Every part comes as a STEP file from the repo\'s CadQuery scripts: fingers, pivot, the other printed parts, accessories and plywood. Easiest: clone the repo and run cad/setup.sh (macOS, Linux) or cad\\setup.bat (Windows), which installs CadQuery and opens the page with a Download STEP files button. Or, with CadQuery installed, run cad/make_step.py from the build package, or these commands in the repo folder:',{sz:9.5,after:0.06});
  for(const l of stepCmd(D).split('\n'))k.p(l,{sz:8,ind:0.2,lh:0.14,c:l.startsWith('#')?k.sub:k.ink,st:'normal',font:'courier'});
  k.page();k.font('bold',15,'times');k.col(k.ink);doc.text('Prompt for the Fusion MCP Server',k.M,k.y+0.2);k.y+=0.5;
  for(const l of $('mcpTxt').textContent.split('\n'))k.p(l||' ',{sz:8.5,font:'courier'});
@@ -1726,6 +1737,21 @@ function cupGeo(c){const ro=c.OD/2,ri=c.ID/2,disc=()=>{const s=new THREE.Shape()
  const out=socket(disc,c.base),ring=disc();ring.holes.push(hole(0,0,ri));out.push(lay(ring,c.base,c.base+15));
  const ao=Math.asin(14/ro),ai=Math.asin(14/ri),cs=new THREE.Shape();cs.absarc(0,0,ro,ao,2*Math.PI-ao,false);cs.absarc(0,0,ri,2*Math.PI-ai,ai,true);
  out.push(lay(cs,c.base+15,c.base+c.ht));return out}
+// plywood parts as printable solids (mm, top face up): layers split where the rabbet and the pockets start, screw holes through
+const plyName=p=>'plywood_'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function plyGeo(p){const t=(/3\/4/.test(p.stock)?0.75:0.5)*IN,L=p.L*IN,B=1e3,V=(x,y)=>new THREE.Vector2(x,y);
+ const outline=()=>new THREE.Shape(bulgePts(p.out,16).map(([x,y])=>V(x*IN,y*IN)));
+ // half-step start: no vertex level with the circle's centre, where it could line up with an outline edge and trip the triangulator
+ const circ=(x,y,r,n)=>{const o=[];for(let i=0;i<n;i++){const a=(i+0.5)/n*2*Math.PI;o.push(V(x+r*Math.cos(a),y+r*Math.sin(a)))}return o};
+ const rect=(x0,y0,x1,y1)=>[V(x0,y0),V(x1,y0),V(x1,y1),V(x0,y1)];
+ const drill=p.circ.filter(c=>c.l==='DRILL').map(c=>circ(c.x*IN,c.y*IN,c.r*IN,24));
+ const pockC=p.circ.filter(c=>c.l==='POCKET').map(c=>circ(c.x*IN,c.y*IN,c.r*IN,96)),pockP=(p.poly||[]).filter(q=>q.l==='POCKET').map(q=>q.pts.map(([x,y])=>V(x*IN,y*IN)));
+ const rab=p.lines.filter(l=>l.l==='RABBET').map(l=>{const x=l.a[0]*IN;return x>L/2?rect(x,-B,L+B,B):rect(-B,-B,x,B)});
+ const zr=0.25*IN,zc=t-0.1875*IN,zp=t-0.5*IN,zs=[0,t];if(rab.length)zs.push(zr);if(pockC.length)zs.push(zc);if(pockP.length)zs.push(zp);
+ const Z=[...new Set(zs)].sort((a,b)=>a-b),out=[];
+ for(let i=0;i<Z.length-1;i++){const m=(Z[i]+Z[i+1])/2,clips=[...drill,...(m<zr?rab:[]),...(m>zc?pockC:[]),...(m>zp?pockP:[])];
+  for(const sh of clips.length?shapeMinus(outline(),clips):[outline()])out.push(lay(sh,Z[i],Z[i+1]))}
+ return out}
 function stlParts(){const v=D.v,P={};
  P.finger_left=()=>fingerGeo(D.clr,D.F,1.25,true);
  P.finger_right=()=>fingerGeo(D.clr,D.F,1.25,true).map(mirrorX);
@@ -1750,6 +1776,7 @@ function stlParts(){const v=D.v,P={};
  if(A.keys)P.twist_key=()=>keyGeo(A.key);
  if(sd.on&&sd.ok){P.stand_riser_pivot_side=()=>riserGeo(sd.risers[0]);P.stand_riser_far_side=()=>riserGeo(sd.risers[1]);P.stand_stop_pivot_side=()=>stopGeo(sd.stops[0]);P.stand_stop_far_side=()=>stopGeo(sd.stops[1])}
  if(cp.on&&cp.ok)P.cupholder=()=>cupGeo(cp);
+ for(const p of plyParts(D))P[plyName(p)]=()=>plyGeo(p);
  return P}
 function mesh(geos){const grp=new THREE.Group();const m=new THREE.MeshBasicMaterial();
  const box=new THREE.Box3();geos.forEach(g=>{g.computeBoundingBox();box.union(g.boundingBox)});

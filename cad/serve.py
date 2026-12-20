@@ -3,7 +3,7 @@
 """Arm's Reach on your own computer, with STEP export.
 
 Serves index.html at http://127.0.0.1:8017 and answers the page's
-"Download STEP files" button by running fingers.py and clevis.py with
+"Download STEP files" button by running fingers.py, clevis.py and parts.py with
 CadQuery, using the settings of the design open in the page.
 
     python cad/serve.py              (cad/setup.sh or cad\\setup.bat installs CadQuery first)
@@ -63,12 +63,17 @@ def clean(args):
     return out
 
 
-def make_step(args):
+def make_step(args, spec):
     """Run the CadQuery scripts into a temporary folder; return a ZIP of the STEP files and the log."""
     with tempfile.TemporaryDirectory() as tmp:
-        log = []
-        for cmd in ([sys.executable, os.path.join(CAD, "fingers.py"), tmp, *args],
-                    [sys.executable, os.path.join(CAD, "clevis.py"), tmp]):
+        log, cmds = [], [[sys.executable, os.path.join(CAD, "fingers.py"), tmp, *args],
+                         [sys.executable, os.path.join(CAD, "clevis.py"), tmp]]
+        if spec:  # printed parts, accessories and plywood, as the page sized them
+            sp = os.path.join(tmp, "spec.json")
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump(spec, f)
+            cmds.append([sys.executable, os.path.join(CAD, "parts.py"), tmp, sp])
+        for cmd in cmds:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
             log.append("$ python " + " ".join([os.path.basename(cmd[1]), "<out>"] + cmd[3:]))
             log.append(r.stdout.strip())
@@ -121,14 +126,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.reply(503, b'{"error":"CadQuery is not installed for this Python. Run cad/setup.sh (macOS, Linux) or cad\\\\setup.bat (Windows)."}')
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > 10000:
+            if n > 200000:
                 raise ValueError("request too large")
-            args = clean(json.loads(self.rfile.read(n) or b"{}").get("args"))
+            body = json.loads(self.rfile.read(n) or b"{}")
+            args = clean(body.get("args"))
+            spec = body.get("spec")
+            if spec is not None and not isinstance(spec, dict):
+                raise ValueError("spec must be an object")
         except (ValueError, TypeError, AttributeError) as e:
             return self.reply(400, json.dumps({"error": str(e)}).encode())
         print("Making STEP files:", " ".join(args), flush=True)
         try:
-            data = make_step(args)
+            data = make_step(args, spec)
         except Exception as e:  # report CadQuery trouble to the page in plain words
             return self.reply(500, json.dumps({"error": str(e)}).encode())
         self.reply(200, data, "application/zip", "arms-reach-step.zip")

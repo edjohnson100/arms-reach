@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.0 — 2026-12-20
+
+- **Every part in STEP (Ed's ask):** new `cad/parts.py` builds the swivel disc, far-arm foot and shim, knuckle leaf, travel stop, cord clip, the ticked accessories (twist key, laptop stand risers and stops, cupholder) and all five plywood parts as CadQuery solids, with true arcs for tweaking in Fusion. The plywood solids have their rabbets, stepped swivel and bearing pocket and countersunk M4 holes. With fingers.py and clevis.py, that's every part
+- The page writes the sizes for your design to a spec (`cad/arms-reach-step-spec.json` in the build package). The Download STEP files button, `make_step.py` and the package's `step/` folder now include all of them. Volumes match the STLs to within 1% (the countersinks account for the plywood difference)
+- **Plywood parts as STL (Ed's ask):** the print list has STLs of the five plywood parts for anyone who'd rather print the whole tray, and the package puts them in `stl/plywood/`. Most are bigger than a bed, so split them in your slicer
+
 ## 1.18.0 — 2026-12-20
 
 - **STEP files from the app (Ed's ask):** `cad/setup.sh` (macOS, Linux) and `cad/setup.bat` (Windows) install CadQuery into a private `.venv` and start `cad/serve.py`, which runs the page at `http://127.0.0.1:8017`. Running that way, Fusion › STEP files with CadQuery has **Download STEP files (ZIP)**: fingers, lock fingers, fit test, rod test, pivot clevis and upright, built from the design open in the page, with the interference checks in `step-log.txt`. The build package adds them as `step/`

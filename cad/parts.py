@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Ed Johnson
+"""Arm's Reach: every part that isn't a finger or the pivot, as STEP solids (CadQuery).
+
+fingers.py makes the fingers, lock fingers, fit test and rod test, and clevis.py the
+pivot clevis and upright. This script makes the rest from a spec the web page writes
+for your design (the build package's cad/arms-reach-step-spec.json, or the page's
+Download STEP files button through serve.py):
+
+  printed parts   swivel disc, far-arm foot and shim, knuckle leaf, travel stop,
+                  cord clip, and any accessories you ticked (twist key, laptop stand
+                  risers and stops, cupholder). Millimetres, flat on the bed like the STLs.
+  plywood parts   both tray solids and the three saddle pieces, with their rabbets,
+                  pockets and countersunk screw holes. Millimetres, top face up.
+
+    python cad/parts.py OUT_FOLDER SPEC.json
+
+Each part's geometry matches the page's STL code (stlParts, keyGeo, socket, riserGeo,
+stopGeo, cupGeo and plyParts in index.html). Keep them in step.
+"""
+import json
+import math
+import os
+import re
+import sys
+
+import cadquery as cq
+
+IN = 25.4
+AX = 0.3125 * IN / 2 + 0.15  # J3 bolt hole radius in the knuckle leaf
+
+
+def num(x, lo=-1e4, hi=1e4):
+    v = float(x)
+    if not (lo <= v <= hi) or math.isnan(v):
+        raise ValueError(f"value {x} is out of range")
+    return v
+
+
+def prism(wp2d, z0, z1):
+    """A 2D sketch on XY extruded from z0 to z1."""
+    return wp2d.extrude(z1 - z0).translate((0, 0, z0))
+
+
+def disc(r, z0, z1, x=0.0, y=0.0):
+    return prism(cq.Workplane("XY").center(x, y).circle(r), z0, z1)
+
+
+def box(x0, y0, x1, y1, z0, z1):
+    return prism(cq.Workplane("XY").center((x0 + x1) / 2, (y0 + y1) / 2).rect(x1 - x0, y1 - y0), z0, z1)
+
+
+def hex_prism(af, z0, z1):
+    # vertices at 30 + k*60 degrees, like hexPts() in the page
+    r = af / math.sqrt(3)
+    pts = [(r * math.cos(math.pi / 6 + k * math.pi / 3), r * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
+    return prism(cq.Workplane("XY").polyline(pts).close(), z0, z1)
+
+
+def sector(cx, cy, r_out, a0, a1, z0, z1):
+    """Wedge of a disc from angle a0 to a1 (radians, counter-clockwise), used to trim rings."""
+    n = 24
+    pts = [(cx, cy)] + [(cx + 2 * r_out * math.cos(a0 + (a1 - a0) * i / n), cy + 2 * r_out * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+    return prism(cq.Workplane("XY").polyline(pts).close(), z0, z1)
+
+
+def ring(cx, cy, ri, ro, z0, z1):
+    return disc(ro, z0, z1, cx, cy).cut(disc(ri, z0, z1, cx, cy))
+
+
+def rrect(w, h, r, t):
+    return box(0, 0, w, h, 0, t).edges("|Z").fillet(r)
+
+
+# ---- printed parts ---------------------------------------------------------
+def swivel_disc(p):
+    R, t = 2.25 * IN, 0.25 * IN
+    d = disc(R, 0, t).cut(disc(4.1, 0, t, R - 12, 0))
+    rr, hw, a0, a1 = R - 20, 3.4, math.pi * 0.6, math.pi * 1.1
+    slot = ring(0, 0, rr - hw, rr + hw, 0, t).intersect(sector(0, 0, R, a0, a1, 0, t))
+    for a in (a0, a1):
+        slot = slot.union(disc(hw, 0, t, rr * math.cos(a), rr * math.sin(a)))
+    return d.cut(slot)
+
+
+def foot(p, height=None):
+    fl, fw = num(p["fl"], 10, 2000), 1.5 * IN
+    h = height if height is not None else num(p["fh"], 1, 500)
+    f = rrect(fl, fw, 4, h)
+    for x in (fl * 0.2, fl * 0.8):
+        f = f.cut(disc(2.2, 0, h, x, fw / 2))
+    return f
+
+
+def knuckle_leaf(p):
+    r, ln = 0.45 * IN, 1.2 * IN
+    return box(0, -r, ln, r, 0, 30).union(disc(r, 0, 30)).cut(disc(AX, 0, 30))
+
+
+def travel_stop(p):
+    return rrect(19, 12.7, 2, 10).cut(disc(2.25, 0, 10, 9.5, 6.35))
+
+
+def cord_clip(p):
+    R1, R0 = 9.5, 4
+    c = ring(0, R1, R0, R1, 0, 12).intersect(sector(0, R1, R1, math.pi * 0.35, math.pi * 1.65, 0, 12))
+    tab = box(-19, -4, 19, 0.5, 0, 12)
+    for x in (-13, 13):
+        tab = tab.cut(disc(2.2, 0, 12, x, -1.75))
+    return c.union(tab)
+
+
+def twist_key(k):
+    Lb, s, tb, grip, hx, boss = (num(k[n], 0, 200) for n in ("Lb", "s", "tb", "grip", "hex", "boss"))
+    key = box(-Lb / 2, -s / 2, Lb / 2, s / 2, 0, tb - 0.45)
+    for i in range(1, 4):  # stepped lead-in along the top edges of the toggle bar
+        w = s - 0.8 * i
+        key = key.union(box(-Lb / 2, -w / 2, Lb / 2, w / 2, tb - 0.45 + 0.15 * (i - 1), tb - 0.45 + 0.15 * i))
+    key = key.union(disc(s / 2, tb, tb + grip)).union(hex_prism(hx, tb + grip, tb + grip + boss))
+    top = tb + grip + boss
+    return key.cut(disc(1.9, 0, top)).cut(disc(3.7, 0, 2))
+
+
+def socket(plan, top, hx):
+    """Hex pocket 4.3 deep for the twist key, then a 2.8 mm pilot to 11 mm, solid above."""
+    return plan(0, top).cut(hex_prism(hx + 0.3, 0, 4.3)).cut(disc(1.4, 4.3, 11))
+
+
+def riser(r):
+    h0, h1, hx = num(r["h0"], 0, 300), num(r["h1"], 0, 300), num(r["hex"], 1, 50)
+    base = socket(lambda z0, z1: box(-15, -14, 15, 14, z0, z1), 16, hx)
+    wedge = cq.Workplane("YZ").polyline([(-14, 16), (14, 16), (14, h1), (-14, h0)]).close().extrude(30).translate((-15, 0, 0))
+    return base.union(wedge)
+
+
+def stand_stop(q):
+    back, lip, hx = num(q["back"], -300, 300), num(q["lip"], -300, 300), num(q["hex"], 1, 50)
+    return socket(lambda z0, z1: box(-15, back, 15, lip, z0, z1), 12, hx)
+
+
+def cupholder(c):
+    OD, ID, base, ht, hx = (num(c[n], 0, 500) for n in ("OD", "ID", "base", "ht", "hex"))
+    ro, ri = OD / 2, ID / 2
+    cup = socket(lambda z0, z1: disc(ro, z0, z1), base, hx).union(ring(0, 0, ri, ro, base, base + 15))
+    upper = ring(0, 0, ri, ro, base + 15, base + ht).cut(box(0, -14, ro + 1, 14, base + 15, base + ht))  # mug handle slot
+    return cup.union(upper)
+
+
+PRINTED = {"swivel_disc": swivel_disc, "far_arm_foot": foot, "foot_shim": lambda p: foot(p, 3.175),
+           "knuckle_leaf": knuckle_leaf, "travel_stop": travel_stop, "cord_clip": cord_clip,
+           "twist_key": twist_key, "stand_riser_pivot_side": riser, "stand_riser_far_side": riser,
+           "stand_stop_pivot_side": stand_stop, "stand_stop_far_side": stand_stop, "cupholder": cupholder}
+
+
+# ---- plywood parts (inches in the spec, millimetres out) ------------------------
+def outline(pts, t):
+    """Closed outline of [x, y, bulge] vertices (DXF bulge: tan of a quarter of the arc angle, + = counter-clockwise)."""
+    P = [(num(x) * IN, num(y) * IN, num(b, -10, 10)) for x, y, b in pts]
+    wp = cq.Workplane("XY").moveTo(P[0][0], P[0][1])
+    for i, (x0, y0, b) in enumerate(P):
+        x1, y1, _ = P[(i + 1) % len(P)]
+        if abs(b) < 1e-9:
+            wp = wp.lineTo(x1, y1)
+        else:
+            dx, dy = x1 - x0, y1 - y0
+            d = math.hypot(dx, dy)
+            s = b * d / 2  # sagitta, to the right of the chord for a counter-clockwise arc
+            wp = wp.threePointArc(((x0 + x1) / 2 + dy / d * s, (y0 + y1) / 2 - dx / d * s), (x1, y1))
+    return wp.close().extrude(t)
+
+
+def plywood(p):
+    t = num(p["t"], 0.1, 2) * IN
+    L = num(p["L"], 0, 200) * IN
+    part = outline(p["out"], t)
+    big = 1000.0
+    for ln in p.get("lines", []):  # rabbet underneath, from the line to the nearer end, 1/4" deep
+        if ln.get("l") != "RABBET":
+            continue
+        x = num(ln["a"][0]) * IN
+        part = part.cut(box(x, -big, L + big, big, -1, 0.25 * IN) if x > L / 2 else box(-big, -big, x, big, -1, 0.25 * IN))
+    for c in p.get("circ", []):
+        x, y, r = num(c["x"]) * IN, num(c["y"]) * IN, num(c["r"], 0, 20) * IN
+        if c.get("l") == "POCKET":  # swivel disc pocket, 3/16" deep from the top
+            part = part.cut(disc(r, t - 0.1875 * IN, t + 1, x, y))
+        elif c.get("l") == "DRILL":  # through hole, countersunk from the top for an M4 flat head
+            cs = cq.Workplane("XY").add(cq.Solid.makeCone(r, 4.2, 4.2 - r, cq.Vector(x, y, t - (4.2 - r)), cq.Vector(0, 0, 1)))
+            part = part.cut(disc(r, -1, t + 1, x, y)).cut(cs)
+    for q in p.get("poly", []):  # bearing pocket, down to 1/2" below the top
+        if q.get("l") != "POCKET":
+            continue
+        pts = [(num(x) * IN, num(y) * IN) for x, y, _ in q["pts"]]
+        part = part.cut(prism(cq.Workplane("XY").polyline(pts).close(), t - 0.5 * IN, t + 1))
+    return part
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+def main():
+    out, spec_path = sys.argv[1], sys.argv[2]
+    with open(spec_path, encoding="utf-8") as f:
+        spec = json.load(f)
+    os.makedirs(out, exist_ok=True)
+    jobs = [(name, PRINTED[name], p) for name, p in spec.get("parts", {}).items() if name in PRINTED]
+    jobs += [("plywood_" + slug(p["name"]), plywood, p) for p in spec.get("ply", [])]
+    bad = 0
+    for name, fn, p in jobs:
+        try:
+            part = fn(p)
+            solid = part.val()
+            ok = solid.isValid()
+            cq.exporters.export(part, os.path.join(out, name + ".step"))
+            bb = solid.BoundingBox()
+            print(f"{name}: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, volume {solid.Volume():.0f} mm3" + ("" if ok else "  (NOT VALID)"), flush=True)
+            bad += not ok
+        except Exception as e:  # keep going, report the part
+            print(f"{name}: failed: {e}", flush=True)
+            bad += 1
+    if bad:
+        sys.exit(f"{bad} part(s) need a look")
+
+
+if __name__ == "__main__":
+    main()
