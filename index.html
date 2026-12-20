@@ -514,6 +514,8 @@ function filletPts(P,rad,seg){const o=[],N=P.length;
 function bedMax(X,Y,w){let best=Math.max(w<=Math.min(X,Y)-8?Math.max(X,Y)-8:0,w<=Math.max(X,Y)-8?Math.max(X,Y)-8:0);
  for(let d=1;d<90;d+=0.5){const t=d*Math.PI/180,L=Math.min((X-w*Math.sin(t))/Math.cos(t),(Y-w*Math.cos(t))/Math.sin(t))-10;if(L>best)best=L}
  return best}
+// Best angle (radians, from the bed's X axis) to lay an L by w part corner to corner on an X by Y bed, and the room left at each side (mm)
+function bedAng(X,Y,w,L){let bt=0,bs=-1e9;for(let d=1;d<90;d+=0.5){const t=d*Math.PI/180,sp=Math.min(X-L*Math.cos(t)-w*Math.sin(t),Y-L*Math.sin(t)-w*Math.cos(t))/2;if(sp>bs+1e-9){bs=sp;bt=t}}return{t:bt,spare:bs}}
 function calc(v){
  const W=[],aM=v.side==='L'?v.armL:v.armR,aF=v.side==='L'?v.armR:v.armL;
  const H=v.armH,deck=H+1.3125,hx=-1.4,t=Math.tan(v.angle*Math.PI/180);
@@ -1582,14 +1584,22 @@ function pvLoad(name){PV.i=Math.max(0,PV.names.indexOf(name));$('pvSel').value=n
  PV.st0=new THREE.Mesh(g,PV.sBack);PV.st1=new THREE.Mesh(g,PV.sFront);PV.st0.renderOrder=PV.st1.renderOrder=1;
  PV.grp.add(PV.st0,PV.st1,PV.front,PV.edges);
  const big=Math.max(s.x,s.y,s.z)*3+20;PV.cap.scale.set(big,big,1);
- const bX=D.bX,bY=D.bY,B=`${bX} × ${bY}`,fp=Math.max(s.x,s.y),fq=Math.min(s.x,s.y),fit=fp<=Math.max(bX,bY)-8&&fq<=Math.min(bX,bY)-8?'Fits straight':fp<=bedMax(bX,bY,fq)?'Fits diagonally':'Too big: split it';
- $('pvInfo').innerHTML=`<dt>Size</dt><dd>${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} mm</dd><dt>On a ${B} mm bed</dt><dd>${fit}</dd><dt>Solid volume</dt><dd>${vol.toFixed(1)} cm³ · about ${Math.round(vol*1.27)} g of PETG if solid</dd><dt>Triangles</dt><dd>${tri.toLocaleString()}</dd><dt>Orientation</dt><dd>As it sits on the bed</dd>`;
+ const bX=D.bX,bY=D.bY,B=`${bX} × ${bY}`,fp=Math.max(s.x,s.y),fq=Math.min(s.x,s.y),dg=bedAng(bX,bY,fq,fp);
+ // turn the bed under the part (and the camera with it) so the part sits the way it would print: as is, a quarter turn, or corner to corner
+ let rot=0,ori='As it sits on the bed',fit;
+ if(s.x<=bX-8&&s.y<=bY-8)fit='Fits straight';
+ else if(s.y<=bX-8&&s.x<=bY-8){fit='Fits straight';rot=Math.PI/2;ori='Turned a quarter turn to fit the bed'}
+ else if(dg.spare>=0){const a=Math.round(dg.t*180/Math.PI);rot=s.x>=s.y?dg.t:dg.t-Math.PI/2;ori=`Turned ${a}° to fit corner to corner`;
+  fit=`Fits diagonally, ${dg.spare.toFixed(1)} mm to spare at the corners${dg.spare<4?'. Tight: check your slicer\'s printable area':''}`}
+ else fit='Too big: split it';
+ PV.rot=rot;PV.bed.rotation.z=-rot;
+ $('pvInfo').innerHTML=`<dt>Size</dt><dd>${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} mm</dd><dt>On a ${B} mm bed</dt><dd>${fit}</dd><dt>Solid volume</dt><dd>${vol.toFixed(1)} cm³ · about ${Math.round(vol*1.27)} g of PETG if solid</dd><dt>Triangles</dt><dd>${tri.toLocaleString()}</dd><dt>Orientation</dt><dd>${ori}</dd>`;
  pvAxis(PV.ax||'off',true);pvView(PV.lastView||'iso')}
 function pvView(k){if(!PV.bb)return;PV.lastView=k==='fit'?PV.lastView||'iso':k;const s=new THREE.Vector3(),c=new THREE.Vector3();PV.bb.getSize(s);PV.bb.getCenter(c);if(PV.ax&&PV.ax!=='off'){c[PV.ax]=PV.cutAt??c[PV.ax]}
  const vk=PV.lastView,span={iso:Math.max(s.x,s.y,s.z),top:Math.max(s.x,s.y),front:Math.max(s.x,s.z),back:Math.max(s.x,s.z),side:Math.max(s.y,s.z)}[vk]||Math.max(s.x,s.y,s.z);
  const r=Math.max(span,12)*0.5,dist=r/Math.sin(PV.cam.fov*Math.PI/360)*(vk==='iso'?1.6:1.6);
  const dir={iso:[-0.75,-1,0.8],top:[0,-0.0001,1],front:[0,-1,0.12],back:[0,1,0.12],side:[1,0,0.12]}[vk]||[-0.75,-1,0.8];
- const v=new THREE.Vector3(...dir).normalize().multiplyScalar(dist);PV.ctl.target.copy(c);PV.cam.position.copy(c).add(v);PV.cam.near=dist/100;PV.cam.far=dist*20;PV.cam.updateProjectionMatrix();PV.ctl.update()}
+ const v=new THREE.Vector3(...dir).normalize().multiplyScalar(dist);if((vk==='iso'||vk==='top')&&PV.rot)v.applyAxisAngle(new THREE.Vector3(0,0,1),-PV.rot);PV.ctl.target.copy(c);PV.cam.position.copy(c).add(v);PV.cam.near=dist/100;PV.cam.far=dist*20;PV.cam.updateProjectionMatrix();PV.ctl.update()}
 function pvAxis(a,keep){PV.ax=a;document.querySelectorAll('#pvAx button').forEach(b=>{const on=b.dataset.ax===a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const cut=$('pvCut');cut.disabled=a==='off';const planes=a==='off'?[]:[PV.clip];[PV.mF,PV.mE].forEach(m=>{m.clippingPlanes=planes;m.needsUpdate=true});
  const on=a!=='off'&&!PV.mF.wireframe;PV.cap.visible=on;if(PV.st0){PV.st0.visible=PV.st1.visible=on}

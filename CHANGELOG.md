@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.1 — 2026-12-20
+
+- **Part preview turns long parts to fit the bed (Ed's ask):** when a part is too long to lie straight on your print bed but fits corner to corner, the 3D previewer now shows it turned 45° (or whatever angle fits a non-square bed best), the way you'd place it in the slicer. A part that only fits straight with a quarter turn is shown turned too
+- The previewer's bed line now uses the part's real outline, tongues included, and says how much room is left at the corners. The default chair's fingers fit a 256 × 256 mm bed diagonally with about 2.6 mm to spare, so it flags that as tight. Before, it called them too big
+- The Orientation line says when the part is turned. Section cuts and the Front and Side views still line up with the part. The STL files are unchanged: turn the part in your slicer
+
 ## 1.16.0 — 2026-12-20
 
 - **Finger lock (Ed's design):** a 1/8" quick-release pin goes in at the front edge of the tray, through the front finger and into its neighbour, so the tray stays put closed or fully out. Pull the pin to slide it
