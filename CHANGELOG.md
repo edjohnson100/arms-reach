@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.0 — 2026-12-20
+
+- **Finger lock (Ed's design):** a 1/8" quick-release pin goes in at the front edge of the tray, through the front finger and into its neighbour, so the tray stays put closed or fully out. Pull the pin to slide it
+  - The front finger gets a 3.5 mm hole right through it, half way along the overlap that's left at full extension (1.5" from its tip on the default chair). Its neighbour gets two blind holes, one for stowed and one for fully out, each stopping 2.5 mm short of its rod
+  - The 3/16" rod runs down the middle of every finger, so the front finger's rod stops short of its hole: cut one rod shorter (241 mm on the default chair). Lock fingers always seal their rod in at the print pause, even with Open bore
+  - Two new STLs, **finger lock front** and **finger lock neighbour**, in the downloads, the ZIP and the 3D previewer. The print list now has 2 lock fingers plus the regular ones, the hardware list adds the pin, and the Fusion parameters add LockHoleDiameter, LockHoleFromFingerTip and LockHoleDepth
+  - The 3D model shows the pin, and the assembly guide places the lock fingers in step 8 and fits the pin in step 9
+  - `cad/fingers.py` makes the same two fingers (new `--overlap` and `--side` options) and checks that the pin clears both fingers stowed and fully out, and is blocked half way. The default chair's STEP and STL files are in `cad/fingers/dovetail/`
+- The lock fingers' holes need one more small library, clipper-lib 6.4.2 from jsDelivr. Nothing else depends on it
+
 ## 1.15.1 — 2026-12-20
 
 - **Assembly guide, bench order (Ed's call):** the tray now goes together with every finger laid out on the bench in the stowed position, clamped square, and both tray solids screwed on while they're held that way. That keeps every finger square and aligned with its neighbours. Steps 8 and 9 are now **Lay out the fingers, stowed** and **Screw on both tray solids**, with new pictures

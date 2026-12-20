@@ -3,7 +3,9 @@
 """Arm's Reach: sliding finger parts (CadQuery).
 
 Generates the left-comb finger, the right-comb finger (mirror), a
-five-clearance fit test and, with a rod, a short rod test. Neighbouring
+five-clearance fit test, with a rod a short rod test, and the two lock
+fingers: a front finger with a pin hole right through it and its neighbour
+with a stowed hole and an extended hole. Neighbouring
 fingers lock together with a dovetail on their side faces, so the deck stays
 flat. All geometry is driven by the parameters below, which match the guide's
 Parameters tab. Output in millimetres.
@@ -25,6 +27,10 @@ TIP_CHAMFER = 1.0      # mm, lead-in on the free end
 ROD_D = 4.7625         # mm, stiffener rod diameter (0 = none). 3/16" = 4.7625
 ROD_METHOD = "pause"   # "pause" (sealed channel, drop the rod in at a print pause) or "bore" (open at the tip)
 ROD_CLR = 0.2          # mm, radial clearance around the rod
+OVERLAP = 3.0          # in, finger overlap at full extension (FingerMinimumOverlap, after bed trimming)
+SIDE = "L"             # chair arm the tray mounts on; the default chair is a left mount
+LOCK_R = 1.75          # mm, finger lock pin hole radius (1/8" pin, LockHoleDiameter 3.5)
+LOCK_WALL = 2.5        # mm, plastic kept between a blind lock hole and the rod channel
 
 # ---- dovetail joint (mm). Keep identical to index.html: dvProfile, dvSection, filletPts
 DOVETAIL_ANGLE = 40.0  # degrees, flank angle off square; also the print overhang from horizontal
@@ -135,7 +141,16 @@ def section_wp(w, dv, c, x0):
     return wp.close()
 
 
-def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0):
+def lock_depth(clr=CLR):
+    """Depth of the neighbour's blind lock holes, from its body face (LockHoleDepth)."""
+    w = FINGER_W * IN - clr
+    return max(4.0, min(10.0, w / 2 - ((ROD_D / 2 + ROD_CLR) if ROD_D > 0 else 0) - LOCK_WALL))
+
+
+def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0, lock=None):
+    """lock: list of (x, a_min) pin holes across the finger at mid thickness, x in mm from the body start,
+    a_min where a blind hole stops (None = right through). A lock finger always uses the sealed (pause)
+    rod channel, and a through hole stops the rod short of it."""
     w = FINGER_W * IN - clr          # body width, so neighbours sit clr apart
     t = FINGER_T * IN
     L = length_in * IN
@@ -144,10 +159,15 @@ def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0)
     dv = dv_profile(DOVETAIL_ANGLE, DOVETAIL_DEPTH, DOVETAIL_FILLET, clr)
     body = section_wp(w, dv, clr, R).extrude(L)
 
+    lock = lock or []
+    bore = ROD_METHOD == "bore" and not lock
     if ROD_D > 0 and holes:
         rh = ROD_D / 2 + ROD_CLR
-        x0, x1 = R + 3, (R + L if ROD_METHOD == "bore" else R + L - 3)
-        if ROD_METHOD == "bore":   # teardrop, prints without support, open at the tip
+        x0, x1 = R + 3, (R + L if bore else R + L - 3)
+        for x, a_min in lock:
+            if a_min is None:
+                x1 = min(x1, R + x - LOCK_R - 3)
+        if bore:   # teardrop, prints without support, open at the tip
             s = math.sqrt(0.5)
             prof = (cq.Workplane("YZ", origin=(x0, 0, 0)).moveTo(rh, zc)
                     .threePointArc((0, zc - rh), (-rh, zc)).lineTo(-rh * s, zc + rh * s)
@@ -157,6 +177,12 @@ def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0)
             prof = (cq.Workplane("YZ", origin=(x0, 0, 0)).moveTo(rh, zc)
                     .threePointArc((0, zc - rh), (-rh, zc)).lineTo(-rh, zc + rh).lineTo(rh, zc + rh).close())
         body = body.cut(prof.extrude(x1 - x0))
+
+    # finger lock pin holes, along Y (across the finger) from beyond the +Y tongue
+    for x, a_min in lock:
+        y0 = w / 2 + 5
+        y1 = -w / 2 - 5 if a_min is None else a_min
+        body = body.cut(cq.Workplane(obj=cq.Solid.makeCylinder(LOCK_R, y0 - y1, cq.Vector(R + x, y0, zc), cq.Vector(0, -1, 0))))
 
     # lead-in chamfer on the free end
     try:
@@ -176,6 +202,38 @@ def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0)
     for i in range(marks):
         body = body.cut(cq.Workplane("XY").circle(1.2).extrude(1.0).translate((R + 8 + i * 5, 0, t - 0.6)))
     return body
+
+
+def lock_fingers(clr=CLR):
+    """Front lock finger (pivot end) and its neighbour (free end), oriented like finger_left/right for SIDE."""
+    w, L, ov = FINGER_W * IN - clr, FINGER_LEN * IN, OVERLAP * IN
+    front = finger(clr, FINGER_LEN, ROOT_LEN, lock=[(L - ov / 2, None)])
+    nb = finger(clr, FINGER_LEN, ROOT_LEN, lock=[(ov / 2, w / 2 - lock_depth(clr)), (L - ov / 2, w / 2 - lock_depth(clr))])
+    return (front.mirror("YZ"), nb) if SIDE == "L" else (front, nb.mirror("YZ"))
+
+
+def check_lock(clr=CLR):
+    """Pin volume inside the lock fingers (mm^3) at travel 0, full and half: expect 0, 0 and > 0."""
+    w, L, ov, R = FINGER_W * IN - clr, FINGER_LEN * IN, OVERLAP * IN, ROOT_LEN * IN
+    E = L - ov
+    front, nb = lock_fingers(clr)
+    s = -1 if SIDE == "L" else 1                 # the free comb slides toward +X for a right mount
+    xp = R + L - ov / 2 if SIDE == "R" else -(R + L - ov / 2)
+    pin_len = w + clr + lock_depth(clr) - 0.3
+    pin = cq.Workplane(obj=cq.Solid.makeCylinder(1.5875, pin_len + 3, cq.Vector(xp, w / 2 + 3, FINGER_T * IN / 2), cq.Vector(0, -1, 0)))
+    out = []
+    for e in (0.0, E, E / 2):
+        # neighbour body over the front finger's body, one pitch behind (-Y), then slid out by e
+        shift = (2 * R + L + s * e) if SIDE == "R" else (-(2 * R + L) + s * e)
+        n = nb.translate((shift, -FINGER_W * IN, 0))
+        vol = 0.0
+        for part in (front, n):
+            try:
+                vol += pin.intersect(part).val().Volume()
+            except Exception:
+                pass
+        out.append(vol)
+    return out
 
 
 def check_mate(clr, dy=0.0, dz=0.0):
@@ -207,11 +265,14 @@ if __name__ == "__main__":
     ap.add_argument("--length", type=float, default=FINGER_LEN, help="exposed finger length, inches")
     ap.add_argument("--pitch", type=float, default=FINGER_W, help="finger pitch, inches")
     ap.add_argument("--clearance", type=float, default=CLR, help="finger side clearance in mm, from your fit test")
+    ap.add_argument("--overlap", type=float, default=OVERLAP, help="finger overlap at full extension, inches (sets the lock holes)")
+    ap.add_argument("--side", choices=["L", "R"], default=SIDE, help="chair arm the tray mounts on (sets which way the lock fingers face)")
     ap.add_argument("--no-check", action="store_true", help="skip the interference checks")
     a = ap.parse_args()
     out = a.out
     DOVETAIL_ANGLE, DOVETAIL_DEPTH, DOVETAIL_FILLET = a.angle, a.depth, a.fillet
     ROD_D, ROD_METHOD, FINGER_LEN, FINGER_W, CLR = a.rod, a.rod_method, a.length, a.pitch, a.clearance
+    OVERLAP, SIDE = a.overlap, a.side
 
     left = finger(CLR, FINGER_LEN, ROOT_LEN)
     right = left.mirror("YZ")
@@ -219,6 +280,12 @@ if __name__ == "__main__":
     cq.exporters.export(right, f"{out}/finger_right.step")
     cq.exporters.export(left, f"{out}/finger_left.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(right, f"{out}/finger_right.stl", tolerance=0.05, angularTolerance=0.1)
+
+    # lock fingers: the pin goes through the front finger into the neighbour, stowed or fully out
+    lf, ln = lock_fingers(CLR)
+    for name, part in (("finger_lock_front", lf), ("finger_lock_neighbour", ln)):
+        cq.exporters.export(part, f"{out}/{name}.step")
+        cq.exporters.export(part, f"{out}/{name}.stl", tolerance=0.05, angularTolerance=0.1)
 
     # rod test: a short finger section with the same rod channel, to check the rod fit
     # and the print pause before committing to the full-length fingers
@@ -245,5 +312,7 @@ if __name__ == "__main__":
         for c in FIT_CLEARANCES:
             print(f"clearance {c} mm: interference {check_mate(c):.4f} mm^3, min gap {min_gap(c):.3f} mm, "
                   f"pulled apart 1 mm: {check_mate(c, dy=1.0):.1f} mm^3, lifted 1 mm: {check_mate(c, dz=1.0):.1f} mm^3")
+        v0, v1, vh = check_lock(CLR)
+        print(f"lock pin in the fingers: stowed {v0:.4f} mm^3, fully out {v1:.4f} mm^3, half way {vh:.1f} mm^3 (blocked)")
     bb = left.val().BoundingBox()
     print(f"finger bbox mm: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
