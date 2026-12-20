@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.1 — 2026-12-20
+
+- **Assembly guide, bench order (Ed's call):** the tray now goes together with every finger laid out on the bench in the stowed position, clamped square, and both tray solids screwed on while they're held that way. That keeps every finger square and aligned with its neighbours. Steps 8 and 9 are now **Lay out the fingers, stowed** and **Screw on both tray solids**, with new pictures
+
 ## 1.15.0 — 2026-12-19
 
 - **Illustrated assembly guide:** the Build tab's Assembly is now a step-by-step picture guide, IKEA style but with plenty of words. Twelve steps run from the fit test to the first sit-down, and each one has:
