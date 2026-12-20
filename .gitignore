@@ -18,3 +18,6 @@ out/
 *.mp4
 *.mov
 *.zip
+
+# STEP files from cad/make_step.py
+step/

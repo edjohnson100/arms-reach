@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.0 — 2026-12-20
+
+- **STEP files from the app (Ed's ask):** `cad/setup.sh` (macOS, Linux) and `cad/setup.bat` (Windows) install CadQuery into a private `.venv` and start `cad/serve.py`, which runs the page at `http://127.0.0.1:8017`. Running that way, Fusion › STEP files with CadQuery has **Download STEP files (ZIP)**: fingers, lock fingers, fit test, rod test, pivot clevis and upright, built from the design open in the page, with the interference checks in `step-log.txt`. The build package adds them as `step/`
+- The helper only listens on your own computer, refuses requests from other sites, and only accepts the fingers.py options the page can set, within their ranges
+- Every build package has a `cad/` folder: `fingers.py`, `clevis.py` and a `make_step.py` set to that design (`pip install cadquery`, then `python cad/make_step.py`). The Fusion tab shows the same commands to copy
+- **Fusion guide PDF:** Fusion has **Download Fusion guide (PDF)**: the design guide, the 13 core parameters, the Fusion MCP Server setup, the STEP commands and the prompt. In the package as `5-fusion-guide.pdf`
+- **MCP prompt as Markdown:** **Download MCP prompt (Markdown)** on the Fusion tab, and `fusion/fusion-mcp-prompt.md` in the package (it was a .txt), with the setup steps above the prompt
+
 ## 1.17.0 — 2026-12-20
 
 - **Download build package (Ed's ask):** one button on Your chair, Materials and Build zips up the whole build in `arms-reach-build-package.zip`:

@@ -49,13 +49,21 @@ index.html            The whole site: configurator, 3D model and build guide in 
 cad/
   fingers.py          CadQuery source for the sliding fingers and fit test
   clevis.py           CadQuery source for the pivot clevis and upright
+  serve.py            Runs the page on your computer, with a Download STEP files button
+  setup.sh, setup.bat Install CadQuery in .venv, then start serve.py
   fingers/dovetail/   STEP + STL, captive dovetail joint, lock fingers (default settings)
   pivot/              STEP + STL, clevis and upright
 assets/               Social preview image
 docs/images/          Screenshots
 ```
 
-The STEP files are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To regenerate fingers for yours (needs [CadQuery](https://cadquery.readthedocs.io/)):
+### STEP files for your own chair
+
+The easy way: clone the repo, then run `sh cad/setup.sh` (macOS, Linux) or double-click `cad\setup.bat` (Windows). It needs Python 3.9 or newer, installs [CadQuery](https://cadquery.readthedocs.io/) into a private `.venv` folder, and opens the page at `http://127.0.0.1:8017`. Running that way, the Fusion tab's **STEP files with CadQuery** block gets a **Download STEP files** button built from the design open in the page, and the build package adds a `step` folder. Next time, start it with `.venv/bin/python cad/serve.py` (Windows: `.venv\Scripts\python cad\serve.py`). It only listens on your own computer.
+
+Every build package also has a `cad` folder with the scripts and a `make_step.py` set to that design: `pip install cadquery`, then `python cad/make_step.py`. The Fusion tab shows the same commands to copy.
+
+The STEP files in the repo are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To run the scripts by hand:
 
 ```bash
 python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --rod 4.7625 --rod-method pause --overlap 3 --side L
