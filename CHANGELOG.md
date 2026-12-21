@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0 — 2026-12-21
+
+- **Finger clearance spinner (Ed's ask):** Finger clearance is now a number box from 0 to 0.50 mm in 0.01 mm steps instead of five presets, for fine-tuning between fit test pairs. The five fit test pairs stay, and a value between them adds a sixth pair at your clearance (`fit_test_0.17mm`, say). `cad/fingers.py` also runs its interference checks at your `--clearance`
+- **Overlap warns instead of trimming (Ed's ask):** Finger overlap is no longer cut down to fit your print bed. The fingers are sized as you set them, and if they outgrow the bed you get a warning with the bed size they need (straight, or corner to corner), so you can knowingly send them to a friend's bigger printer or a print service. New checkbox **Trim overlap to fit my bed** (Advanced) brings back the old trimming. Fingers too long for the bed are now a warning in the checks, not a failure
+- The default overlap is now 3", what Ed's chair actually printed at on a 256 mm bed, so the default chair's parts don't change. Share links are now `f:3`; older links and design files, and settings saved in your browser before this, keep the old 4" default and keep trimming, so they open exactly as before
 ## 1.19.1 — 2026-12-20
 
 - **Setup offers to install Python (Ed's ask):** if Python 3.9 or newer is missing, `cad\setup.bat` asks to install Python 3.12 with winget (just for you, no admin) and carries on; without winget it opens python.org's download page. `cad/setup.sh` offers Homebrew on macOS and apt, dnf or pacman on Linux. Both ignore Windows' Microsoft Store "python" stub, and nothing installs without a yes

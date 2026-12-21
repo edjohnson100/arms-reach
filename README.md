@@ -70,7 +70,7 @@ The STEP files in the repo are sized for the default chair (Ed's recliner: 10 fi
 python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --rod 4.7625 --rod-method pause --overlap 3 --side L
 ```
 
-`--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm. `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
+`--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm (the site takes any value from 0 to 0.5 in 0.01 mm steps). `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
 
 ## Build it carefully
 

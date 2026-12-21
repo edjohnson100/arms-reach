@@ -309,7 +309,7 @@ if __name__ == "__main__":
     print(f"dovetail {dv['a']:.0f} deg, depth {dv['d']:.2f} mm, fillet {dv['r']:.2f} mm: neck {dv['neck']:.2f} mm, "
           f"skins {dv['skin']:.2f} mm, capture {dv['cap']:.2f} mm, lock {dv['lock']:.2f} mm" + (" (depth limited)" if dv["limited"] else ""))
     if not a.no_check:
-        for c in FIT_CLEARANCES:
+        for c in sorted(set(FIT_CLEARANCES) | {CLR}):  # the fit test clearances plus yours
             print(f"clearance {c} mm: interference {check_mate(c):.4f} mm^3, min gap {min_gap(c):.3f} mm, "
                   f"pulled apart 1 mm: {check_mate(c, dy=1.0):.1f} mm^3, lifted 1 mm: {check_mate(c, dz=1.0):.1f} mm^3")
         v0, v1, vh = check_lock(CLR)
