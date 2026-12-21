@@ -17,7 +17,7 @@ IN = 25.4
 
 # ---- parameters (inches unless noted) -----------------------------------
 FINGER_W = 1.2         # pitch across the tray depth (TrayDepth / FingerCount)
-FINGER_T = 0.5         # same as the plywood
+FINGER_T = 0.5         # same as the tray plywood, as measured (--thickness, in mm)
 FINGER_LEN = 11.4      # exposed length (Extension + MinOverlap)
 ROOT_LEN = 1.25        # half-lap root that sits under the plywood lip
 CLR = 0.15             # mm, side clearance between neighbours (pick yours with the fit test)
@@ -264,6 +264,7 @@ if __name__ == "__main__":
     ap.add_argument("--rod-method", choices=["pause", "bore"], default=ROD_METHOD)
     ap.add_argument("--length", type=float, default=FINGER_LEN, help="exposed finger length, inches")
     ap.add_argument("--pitch", type=float, default=FINGER_W, help="finger pitch, inches")
+    ap.add_argument("--thickness", type=float, default=FINGER_T * IN, help="finger thickness in mm: the measured thickness of your tray plywood (9-19.05)")
     ap.add_argument("--clearance", type=float, default=CLR, help="finger side clearance in mm, from your fit test")
     ap.add_argument("--overlap", type=float, default=OVERLAP, help="finger overlap at full extension, inches (sets the lock holes)")
     ap.add_argument("--side", choices=["L", "R"], default=SIDE, help="chair arm the tray mounts on (sets which way the lock fingers face)")
@@ -273,6 +274,9 @@ if __name__ == "__main__":
     DOVETAIL_ANGLE, DOVETAIL_DEPTH, DOVETAIL_FILLET = a.angle, a.depth, a.fillet
     ROD_D, ROD_METHOD, FINGER_LEN, FINGER_W, CLR = a.rod, a.rod_method, a.length, a.pitch, a.clearance
     OVERLAP, SIDE = a.overlap, a.side
+    if not 9 <= a.thickness <= 19.05:
+        ap.error("--thickness must be 9 to 19.05 mm")
+    FINGER_T = a.thickness / IN
 
     left = finger(CLR, FINGER_LEN, ROOT_LEN)
     right = left.mirror("YZ")

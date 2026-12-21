@@ -27,7 +27,7 @@ import zipfile
 CAD = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(CAD)
 # fingers.py options the page may send, with the ranges the page allows
-FLOATS = {"--length": (1, 60), "--pitch": (0.3, 4), "--clearance": (0, 1), "--overlap": (0.5, 10),
+FLOATS = {"--length": (1, 60), "--pitch": (0.3, 4), "--thickness": (9, 19.05), "--clearance": (0, 1), "--overlap": (0.5, 10),
           "--angle": (15, 60), "--depth": (1, 4), "--fillet": (0, 1.5), "--rod": (0, 10)}
 CHOICES = {"--rod-method": ("pause", "bore"), "--side": ("L", "R")}
 

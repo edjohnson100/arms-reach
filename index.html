@@ -171,6 +171,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
 fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;margin:0;background:var(--card)}
 legend{padding:0 6px;font-weight:500}
 .f{display:grid;grid-template-columns:minmax(0,1fr) 96px 28px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.f.ply{grid-template-columns:minmax(0,1fr) 74px 62px}.f.ply select{min-width:0;width:100%;padding:0 4px}
 .f:last-child{border:0}
 .f label{font-size:15px}.f small{display:block;color:var(--sub);font-size:13px}
 .f input[type=number]{font:inherit;font-size:16px;width:100%;min-height:40px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
@@ -193,7 +194,7 @@ legend{padding:0 6px;font-weight:500}
 </style>
 <section id="fit" class="w" role="tabpanel" aria-labelledby="t_fit" hidden>
   <h2>Your chair and tray</h2>
-  <p class="sub" style="margin:-8px 0 14px">Enter your chair and tray measurements. The model, materials, prints and checks resize to match. All dimensions in inches. <a class="newhere" href="#howto">New here? See how to use Arm's Reach →</a></p>
+  <p class="sub" style="margin:-8px 0 14px">Enter your chair and tray measurements. The model, materials, prints and checks resize to match. Dimensions are in inches; plywood thickness takes inches or mm. <a class="newhere" href="#howto">New here? See how to use Arm's Reach →</a></p>
   <div class="verdict" id="verdict"></div>
   <div class="sharednote" id="sharednote" role="status" hidden></div>
   <div class="fitg">
@@ -286,7 +287,7 @@ legend{padding:0 6px;font-weight:500}
    <li><b>Saddle.</b> On the front plane, sketch the upside-down U: a top plate <code>SaddlePlywoodThickness</code> thick, an outer leg <code>SaddleOuterLegLength</code> long, an inner leg <code>SaddleInnerLegLength</code> long, and a <code>SaddleGapWidth</code> gap between the legs. Extrude it <code>SaddleLength</code> toward the back.</li>
    <li><b>Swivel.</b> On the saddle top, sketch the bearing pocket centered <code>SwivelInboardOffset</code> in from the outer face and <code>PivotBehindFront</code> back from the front. In the Swivel component, extrude a <code>SwivelDiscDiameter</code> disc <code>SwivelDiscThickness</code> thick that sits <code>SwivelDiscProud</code> above the saddle. Add a revolute joint at the disc center, limited to 0–90°.</li>
    <li><b>Pivot.</b> Insert the clevis and upright STEP files from the CadQuery zip, or the STLs from Materials as meshes. Put the J1 axle <code>PivotOutboardOffset</code> outboard of the arm and <code>PivotRise</code> above the arm top, size it with <code>AxleDiameter</code>, and add two revolute joints: J1 along X (0–180°, the flip) and J3 along Y (0–90°, the lowering hinge).</li>
-   <li><b>Pivot end of the tray.</b> Sketch a <code>TrayDepth</code> × <code>SolidEndLength</code> rectangle and extrude it <code>TrayThickness</code>. Round the corners with <code>CornerRadius</code>, cut the <code>PivotNotchWidth</code> × <code>PivotNotchDepth</code> notch where the pivot sits, and cut the rabbet under the finger edge: <code>FingerRootLength</code> wide and half of <code>TrayThickness</code> deep.</li>
+   <li><b>Pivot end of the tray.</b> Sketch a <code>TrayDepth</code> × <code>SolidEndLength</code> rectangle and extrude it <code>TrayThickness</code>. Round the corners with <code>CornerRadius</code>, cut the <code>PivotNotchWidth</code> × <code>PivotNotchDepth</code> notch where the pivot sits, and cut the rabbet under the finger edge: <code>FingerRootLength</code> wide and <code>TrayRabbetDepth</code> deep (half of <code>TrayThickness</code>).</li>
    <li><b>Free end.</b> Copy the pivot end without the notch, use <code>CornerRadiusFreeEnd</code> on the far corners, and cut the same rabbet on its finger edge.</li>
    <li><b>Fingers.</b> Insert <code>finger_left</code>: the STL from Materials matches your chair, and for solid STEP bodies at your settings, run the CadQuery command under <a href="#step">STEP files with CadQuery</a> below (the STEP files in the repo are for the default chair). Its length is <code>FingerLength</code> plus <code>FingerRootLength</code>. Pattern it <code>FingerCount / 2</code> times across the tray at <code>2 * FingerWidth</code> spacing, then do the same with <code>finger_right</code>, offset one <code>FingerWidth</code>. Join the left set rigidly to the pivot end and the right set to the free end. <code>FingerClearance</code>, the dovetail values and the rod values are already built into the STEP files.</li>
    <li><b>Slide and test.</b> Add a slider joint between the two ends, limited to 0 to <code>TrayExtension</code>. Drive every joint through its range, run Interference, then change <code>ArmTopHeight</code> or <code>TrayExtension</code> and make sure everything follows. If it doesn't, something was typed as a number instead of a parameter.</li>
@@ -340,6 +341,7 @@ legend{padding:0 6px;font-weight:500}
     <h3 id="howto">How to use it</h3>
     <ol>
      <li><b>Measure your chair.</b> On the Your chair tab, pick the template closest to your chair, then enter the arm height, both arm widths, the inside width at the arm tops, the flat length of the arm, the seat drop, the room down the inside of the arm, and your thigh clearance. Left and right are as you sit in the chair. The live model next to the form updates as you type.</li>
+     <li><b>Measure your plywood.</b> Nominal sizes run thin: a "1/2 inch" sheet is often 12 mm. Put calipers on the sheet you'll really use and enter its thickness under Tray, in inches or mm. The fingers, their rabbet joint, the cut list and the CAD files all follow it.</li>
      <li><b>Pick a mount side.</b> On the Model tab, choose the arm the saddle goes on.</li>
      <li><b>Read the verdict.</b> The badge in the header shows whether the tray reaches the far arm or is cantilevered. The Your chair tab shows a count when something needs a look. Open Fit and load checks below the form to see each check and what it measures.</li>
      <li><b>Explore the motion.</b> Use the position buttons, sliders or Play full sequence. Camera views jump to Front, Side, Top or your seated eye point. Turn on dimensions, part labels or the seated figure when you want them.</li>
@@ -417,6 +419,8 @@ const FIELDS=[
 ]],
 ['Tray',[
  ['depth','Tray depth','front to back','in',12,8,20,0.25],
+ ['tPly','Tray plywood thickness','measure your sheet: a "1/2 inch" sheet is often 12 mm. Fingers and rabbets follow it','ply',12.7,9,19.05,0],
+ ['sPly','Saddle plywood thickness','the sleeve over the arm: "3/4 inch" is often 18 mm','ply',19.05,15,25.4,0],
  ['maxStow','Max length when stowed','hangs beside the chair','in',23,10,40,0.25],
  ['autoT','Reach the far arm automatically','sets the deployed length','',true],
  ['target','Target deployed length','used when auto is off','in',30.25,10,60,0.25],
@@ -438,7 +442,7 @@ const FIELDS=[
  ['bedY','Printer bed Y','depth','mm',256,150,500,1],
 ]],
 ];
-const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[4]));DEF.side='L';
+const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[4]));DEF.side='L';DEF.plyU='in';// plywood thicknesses are kept in mm; plyU is only the unit they're typed and shown in
 // Defaults before 1.13.0 (Ed's chair became the default then). Share links with f:1 left these out, so they fill the gaps
 const DEF1={armH:23.5,armL:4.5,armR:4.5,inside:22.75,flat:12,maxStow:22,pivot:4.5,fN:'auto',ovIn:2.75,dvA:45,dvD:2.5,dvR:0.4,rod:'none'};
 // Defaults before 1.20.0: overlap was 4" (and trimmed to the bed). Links with f:2 left it out, so it fills the gap
@@ -462,7 +466,7 @@ let LOOK={...LOOK0},lookHook=null;try{LOOK={...LOOK0,...cleanLook(JSON.parse(loc
 const FDEF={};FIELDS.forEach(g=>g[1].forEach(f=>FDEF[f[0]]=f));
 function cleanV(s){const o={};if(!s||typeof s!=='object')return o;
  for(const k in DEF){if(!(k in s))continue;const x=s[k],f=FDEF[k];
-  if(k==='side'){if(x==='L'||x==='R')o[k]=x;continue}if(!f)continue;
+  if(k==='side'){if(x==='L'||x==='R')o[k]=x;continue}if(k==='plyU'){if(x==='in'||x==='mm')o[k]=x;continue}if(!f)continue;
   if(f[3]==='sel'){if(f[5].some(([,,os])=>os.some(([v])=>v===String(x))))o[k]=String(x);continue}
   if(typeof f[4]==='boolean'){o[k]=!!x;continue}
   const n=+x;if(x!==''&&x!==null&&isFinite(n))o[k]=Math.min(f[6],Math.max(f[5],n))}
@@ -500,22 +504,38 @@ const row=f=>f[3]==='sel'
  ?`<div class="f" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}<small>${f[2]}</small></label><select id="i_${f[0]}" style="grid-column:2/4">${f[5].map(([lab,,os])=>(lab?`<optgroup label="${lab}">`:'')+os.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+(lab?'</optgroup>':'')).join('')}</select></div>`
  :f[3]===''&&typeof f[4]==='boolean'
  ?`<div class="f" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}<small>${f[2]}</small></label><input type="checkbox" id="i_${f[0]}"><span></span></div>`
+ :f[3]==='ply'
+ ?`<div class="f ply" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}<small>${f[2]}</small></label><input type="number" id="i_${f[0]}" inputmode="decimal"><select class="plyu" aria-label="${f[1]} unit"><option value="in">in</option><option value="mm">mm</option></select></div>`
  :`<div class="f" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}${f[2]?`<small>${f[2]}</small>`:''}</label><input type="number" id="i_${f[0]}" min="${f[5]}" max="${f[6]}" step="${f[7]}" inputmode="decimal"><span>${f[3]}</span></div>`;
 form.innerHTML=FIELDS.map(([g,fs])=>`<details class="blk fg" open><summary><span class="kick">${KICK[g]||'Set up'}</span><h3>${g}</h3></summary>${fs.filter(f=>!ADV.has(f[0])).map(row).join('')}${fs.some(f=>ADV.has(f[0]))?`<details class="adv" id="adv"><summary><b>Advanced: fingers and joint</b><small id="advSum"></small></summary>${fs.filter(f=>ADV.has(f[0])).map(row).join('')}</details>`:''}</details>`).join('');
 const $=id=>document.getElementById(id);
 // Chair upholstery sits right after Arm shape. Looks only, so its events stay out of the form's refresh
 $('r_style').insertAdjacentHTML('afterend',`<div class="f up" id="r_uph"><span class="ul" id="upL">Chair upholstery <span id="upv"></span><small>looks only, for the 3D chair</small></span><div class="seg" id="upf" role="group" aria-labelledby="upL"><button type="button" data-f="fabric">Fabric</button><button type="button" data-f="leather">Leather</button><button type="button" data-f="suede">Microsuede</button></div><div class="fcol"><input type="color" id="ucol" value="#bab3aa" aria-label="Chair colour"><div class="sw" id="usw" role="group" aria-label="Common upholstery colours"></div></div></div>`);
 ['input','change'].forEach(t=>$('r_uph').addEventListener(t,e=>e.stopPropagation()));
-function toForm(){for(const k in DEF){if(k==='side'){$('side').value=V.side;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')e.checked=!!V[k];else e.value=V[k]}}
+// Plywood thickness boxes: V keeps mm, the box shows V.plyU. Only a box whose text changed is read back, so switching units never drifts the value
+const PLYK=['tPly','sPly'],plyShow=k=>String(V.plyU==='mm'?Math.round(V[k]*100)/100:Math.round(V[k]/25.4*1000)/1000);
+function plyForm(skip){const mm=V.plyU==='mm';for(const k of PLYK){const e=$('i_'+k),f=FDEF[k];e.min=mm?f[5]:Math.floor(f[5]/25.4*1000)/1000;e.max=mm?f[6]:f[6]/25.4;e.step=mm?0.1:0.001;if(e!==skip)e.value=plyShow(k)}
+ form.querySelectorAll('.plyu').forEach(e=>e.value=V.plyU)}
+function plyRead(){for(const k of PLYK){const e=$('i_'+k),n=parseFloat(e.value);if(!(n>0)||e.value===plyShow(k))continue;
+ if(V.plyU!=='mm'&&n>=3){V.plyU='mm';plyForm(e)}// nobody has 12 inch plywood: that's 12 mm
+ V[k]=Math.round(n*(V.plyU==='mm'?1:25.4)*1000)/1000}}
+form.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('plyu')){plyRead();V.plyU=t.value;plyForm()}
+ else if(PLYK.some(k=>'i_'+k===t.id)){plyRead();if(V.plyU==='mm'&&parseFloat(t.value)<=1){V.plyU='in';plyForm(t);plyRead()}for(const k of PLYK)V[k]=Math.min(FDEF[k][6],Math.max(FDEF[k][5],+V[k]||DEF[k]));plyForm()}});
+function toForm(){for(const k in DEF){if(FDEF[k]&&FDEF[k][3]==='ply')continue;if(k==='side'){$('side').value=V.side;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')e.checked=!!V[k];else e.value=V[k]}plyForm()}
 toForm();
-function fromForm(){for(const k in DEF){if(k==='side'){V.side=$('side').value;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')V[k]=e.checked;else if(e.tagName==='SELECT')V[k]=e.value;else{const n=parseFloat(e.value);if(isFinite(n))V[k]=n}}
+function fromForm(){plyRead();for(const k in DEF){if(PLYK.includes(k))continue;if(k==='side'){V.side=$('side').value;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')V[k]=e.checked;else if(e.tagName==='SELECT')V[k]=e.value;else{const n=parseFloat(e.value);if(isFinite(n))V[k]=n}}
  try{localStorage.setItem(KEY,JSON.stringify(V));$('saved').textContent='Saved in this browser'}catch(e){}}
 
 /* ---------- design math ---------- */
 const r2=v=>Math.round(v*100)/100, f2=v=>String(r2(v));
+// A plywood thickness (inches in) as text in the unit the user typed: 1/2", 0.472" or 12 mm. thk2 adds the other unit when it isn't a plain fraction
+const thk=(x,v)=>{if(v.plyU==='mm')return r2(x*25.4)+' mm';let n=Math.round(x*16),d=16;if(Math.abs(x*16-n)>0.002)return x.toFixed(3)+'"';while(n%2===0&&d>1){n/=2;d/=2}const w=Math.floor(n/d);return(w?w+(n%d?'-':''):'')+(n%d?n%d+'/'+d:'')+'"'};
+const thk2=(x,v)=>{const a=thk(x,v);return v.plyU==='mm'?`${a} (${x.toFixed(3)}")`:/\./.test(a)?`${a} (${r2(x*25.4)} mm)`:a};
+const f3=x=>String(Math.round(x*1000)/1000);
 // Dovetail finger joint (mm). Keep identical to cad/fingers.py: dv_profile, dv_section, fillet.
 // a = flank angle off square, d = tongue depth, r = fillet radius, c = side clearance. Neck auto-sizes to leave DV_SKIN above and below the groove.
-const DV_T=12.7,DV_SKIN=1.6,DV_NECK_MIN=3.0,DV_SKIN_MIN=1.2;
+// DV_T is the finger thickness: calc() sets it to the measured tray plywood, like fingers.py --thickness
+let DV_T=12.7;const DV_SKIN=1.6,DV_NECK_MIN=3.0,DV_SKIN_MIN=1.2;
 function dvProfile(a,d,r,c){a=Math.min(60,Math.max(15,+a||45));d=Math.min(4,Math.max(1,+d||2.5));r=Math.min(1.5,Math.max(0,isFinite(+r)?+r:0.4));
  const rad=a*Math.PI/180,ta=Math.tan(rad),se=1/Math.cos(rad),g=c*(ta+se),dReq=d,rReq=r;let limited=false;
  let neck=Math.max(DV_NECK_MIN,DV_T-2*DV_SKIN-2*d*ta-2*g),skin=(DV_T-neck-2*d*ta-2*g)/2;
@@ -546,10 +566,12 @@ function bedMax(X,Y,w){let best=Math.max(w<=Math.min(X,Y)-8?Math.max(X,Y)-8:0,w<
 function bedAng(X,Y,w,L){let bt=0,bs=-1e9;for(let d=1;d<90;d+=0.5){const t=d*Math.PI/180,sp=Math.min(X-L*Math.cos(t)-w*Math.sin(t),Y-L*Math.sin(t)-w*Math.cos(t))/2;if(sp>bs+1e-9){bs=sp;bt=t}}return{t:bt,spare:bs}}
 function calc(v){
  const W=[],aM=v.side==='L'?v.armL:v.armR,aF=v.side==='L'?v.armR:v.armL;
- const H=v.armH,deck=H+1.3125,hx=-1.4,t=Math.tan(v.angle*Math.PI/180);
+ // measured plywood, inches: tP = tray and fingers, sP = saddle. The tray rests on the swivel disc (1/16" proud), so the deck follows both; the printed pivot keeps its axis 1/2" above the disc
+ const plyIn=k=>Math.min(FDEF[k][6],Math.max(FDEF[k][5],+v[k]||DEF[k]))/25.4,tP=plyIn('tPly'),sP=plyIn('sPly'),tMM=Math.round(tP*25.4*1000)/1000;DV_T=tMM;
+ const H=v.armH,deck=H+sP+0.0625+tP,piv=H+sP+0.0625+0.5,hx=-1.4,t=Math.tan(v.angle*Math.PI/180);
  const farIn=aM+v.inside,farOut=farIn+aF;
- let Lc=Math.min(v.maxStow,deck-1);
- if(v.maxStow>deck-1)W.push(`Stowed length trimmed to ${f2(Lc)}" so the hanging tray stays 1" off the floor (the arm top is ${f2(H)}" high).`);
+ let Lc=Math.min(v.maxStow,piv-1);
+ if(v.maxStow>piv-1)W.push(`Stowed length trimmed to ${f2(Lc)}" so the hanging tray stays 1" off the floor (the arm top is ${f2(H)}" high).`);
  const LtAuto=farIn+Math.min(2,aF/2)-hx;
  let Lt=v.autoT?LtAuto:v.target;
  const Smin=4,nAuto=2*Math.max(4,Math.floor(v.depth/1.5)),nPick=parseInt(v.fN),n=nPick>=4&&nPick%2===0?nPick:nAuto,fw=v.depth/n;
@@ -577,17 +599,17 @@ function calc(v){
  const inner=Math.max(1,Math.min(10,v.gap-0.5));
  if(inner>4)W.push(`The saddle's inner leg is ${f2(inner)}" long. Before you cut it, recline all the way and swing the tray to check the cushion clears it, and that the cushion doesn't push the leg out. A long leg also levers harder on the arm when you swing away.`);
  if(v.thighClr>=v.seatDrop)W.push(`Thigh clearance (${f2(v.thighClr)}") is as big as the seat drop (${f2(v.seatDrop)}"), which would put the top of your thighs below the cushion. Measure both again.`);
- const thigh=v.thighClr+(deck-0.5-H);
- const stowF=deck-Lc,trayWt=0.025*Lt*v.depth*0.5,trayWc=0.025*Lc*v.depth*0.5;
+ const thigh=v.thighClr+(deck-tP-H);
+ const stowF=piv-Lc,trayWt=0.025*Lt*v.depth*tP,trayWc=0.025*Lc*v.depth*tP;
  const swingC=(v.lapWt+trayWc)*Math.max(0,Lc/2-pF),swingE=(v.lapWt+trayWt)*Math.max(0,Lt/2-pF),hold=swingC/SLen;
  const cantM=sup?0:trayWt*Math.max(0,hx+Lt/2-aM)+v.lapWt*(v.inside/2),legF=cantM/6;
  const rodK=RODS[v.rod]?v.rod:'none',rodD=RODS[rodK][1],rodOn=rodD>0,rodLab=RODS[rodK][0],rodH=rodD/2+0.2;
  const rodLen=rodOn?Math.floor((F*25.4-(v.rodM==='bore'?5:8))):0;
- const clr=clrOf(v.fclr),fwm=fw*25.4-clr,rodWallV=6.35-rodH,dv=dvProfile(v.dvA,v.dvD,v.dvR,clr),rodWallS=fwm/2-dv.d-rodH;
+ const clr=clrOf(v.fclr),fwm=fw*25.4-clr,rodWallV=tMM/2-rodH,dv=dvProfile(v.dvA,v.dvD,v.dvR,clr),rodWallS=fwm/2-dv.d-rodH;
  /* finger lock: a pin through the front finger into its neighbour, which has a stowed hole and an extended hole */
  const lkR=1.75,lkX=F-ov/2,lkD=Math.max(4,Math.min(10,fwm/2-(rodOn?rodH:0)-2.5)),lkPin=fwm+clr+lkD,lkMin=fwm+clr+4,rod0=rodOn?Math.floor(lkX*25.4-lkR-8):0,lock={r:lkR,x:lkX,d:lkD,pin:lkPin,pinMin:lkMin,rod0};
- const EIp=290000*(n/2)*fw*Math.pow(0.5,3)/12,EIs=rodOn?29e6*(n/2)*Math.PI*Math.pow(rodD/25.4,4)/64:0,EI=EIp+EIs,rodX=EI/EIp;
- const rodZ=6.35+rodH,rodPause=(Math.floor((rodZ+0.1)/0.2)+1)*0.2,rodWt=rodOn?n*Math.PI*Math.pow(rodD/2,2)*rodLen*8e-3/453.6:0;
+ const EIp=290000*(n/2)*fw*Math.pow(tP,3)/12,EIs=rodOn?29e6*(n/2)*Math.PI*Math.pow(rodD/25.4,4)/64:0,EI=EIp+EIs,rodX=EI/EIp;
+ const rodZ=tMM/2+rodH,rodPause=(Math.floor((rodZ+0.1)/0.2)+1)*0.2,rodWt=rodOn?n*Math.PI*Math.pow(rodD/2,2)*rodLen*8e-3/453.6:0;
  const sag=sup?v.lapWt*Math.pow(Lt,3)/(48*EI):v.lapWt*Math.pow(aM+v.inside/2-hx,3)/(3*EI);
  const lapU=(aM+v.inside/2)-hx-v.lapW/2;
  const sty=STY[v.style]?v.style:'box',wedge=sty==='sloped'?aM*Math.tan(v.slope*Math.PI/180):0;
@@ -595,10 +617,14 @@ function calc(v){
  if(sty==='rolled')W.push('The saddle grips the roll at its widest point, and the arm narrows below it. Line the faces with grippy shelf liner, and add a strap under the roll if the saddle shifts.');
  if(sty==='sloped'&&v.slope>0)W.push(`The arm top drops ${v.slope}° toward the seat. Glue the printed level wedge (0 to ${f2(wedge)}") under the saddle top so the tray sits flat.`);
  if(sty==='open')W.push('An open wood arm gives the saddle only the board edges to grip. Keep the rubber faces, and add a strap or a printed hook under the board if it rocks.');
+ // M4 countersunk screws: through the lip and well into the 5.7 mm insert at the bottom of the root, never out of the underside
+ const scr=[6,8,10,12,14,16].find(L=>L>=tMM-3.1)||16;
+ if(tMM<11.4)W.push(`Your ${thk2(tP,v)} tray plywood leaves finger roots only ${r2(tMM/2)} mm thick, thinner than the usual 5.7 mm heat-set insert. Buy shorter inserts, or use thicker plywood.`);
+ if(sP*25.4<16.7)W.push(`The swivel pocket is 1/2" deep, so ${thk2(sP,v)} saddle plywood leaves only ${r2((sP-0.5)*25.4)} mm under the bearing. Use thicker plywood for the saddle.`);
  if(!sup&&!rodOn)W.push(`Cantilevered trays put a steady load on the PETG fingers, which slowly creep and sag. A stainless rod in each finger (3/16" or 5 mm) stops that: pick one under Finger stiffener rod.`);
  if(v.lapD>v.depth-0.5)W.push(`The laptop is ${f2(v.lapD)}" deep, about the same as or deeper than the ${f2(v.depth)}" tray. Make the tray at least ${f2(v.lapD+1)}" deep.`);
  if(lapU+v.lapW>Lt||lapU<0.5)W.push(`Centered over the seat, the laptop hangs past the end of the tray. Lengthen the tray or slide the laptop over.`);
- const o={bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,ovBed,ovBig,bedNowS,bedNowQ,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,lock,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
+ const o={bX,bY,tP,sP,tMM,scr,piv,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,ovBed,ovBig,bedNowS,bedNowQ,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,lock,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
  o.acc=accCalc(o,ACC);return o;
 }
 
@@ -607,12 +633,12 @@ function calc(v){
 // Lane i is the strip of finger i, counted from the front. Pivot-end fingers fill even lanes, free-end fingers odd lanes.
 // Slid out, each set leaves open slots in the other set's lanes, with a finger of its own on both sides: that is where a key goes.
 // Twist key (mm): a toggle bar drops through the slot lengthwise, turns 90° and grips the underside of the two fingers beside it.
-const ACC_T=12.7,ACC_KM=8/25.4;
+const ACC_KM=8/25.4;
 function accCalc(D,A){const IN=25.4,v=D.v,fwm=D.fw*IN,w=fwm-D.clr,G=fwm+D.clr,gmin=G-D.dv.d;
- const s=Math.min(16,Math.floor((gmin-2)*2)/2),reach=Math.min(14,0.7*w),key={s,Lb:Math.round((G+2*reach)*2)/2,tb:5,grip:ACC_T-0.2,hex:10,boss:4,gap:G,gmin,ok:s>=8};
+ const s=Math.min(16,Math.floor((gmin-2)*2)/2),reach=Math.min(14,0.7*w),key={s,Lb:Math.round((G+2*reach)*2)/2,tb:5,grip:r2(D.tMM-0.2),hex:10,boss:4,gap:G,gmin,ok:s>=8};
  const zf=D.pF,zb=D.pF-v.depth,n=D.n,lane=i=>zf-(i+0.5)*D.fw,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
  // where a key can sit along each set's open slots (fully slid out), clear of the saddle's inner leg and the far arm
- const aLo=Math.max(D.S+0.45,D.aM+0.75+0.45+D.inner*Math.tan(D.angle*Math.PI/180)-D.hx),aHi=D.S+D.E-0.45;
+ const aLo=Math.max(D.S+0.45,D.aM+D.sP+0.45+D.inner*Math.tan(D.angle*Math.PI/180)-D.hx),aHi=D.S+D.E-0.45;
  const bLo=D.S+D.F+0.45,bHi=Math.min(D.S+D.F+D.E-0.45,D.farIn-D.hx-0.6);
  const lapU=D.lapU,lapW=v.lapW,lapD=v.lapD,o={key,lane,zf,zb,aLo,aHi,bLo,bHi};
  /* laptop stand: two risers under the hinge side, two stops behind the edge nearest you */
@@ -665,25 +691,25 @@ const FIGS={
   <g font-size="0.62" font-family="Arial,sans-serif">${svgT(X(w/2-1.5),Y(zc)+0.2,'neck '+f2(dv.neck)+' mm','end','#fff')}${svgT(bx-0.9,Y((zl+zt)/2)+0.2,(ok?'lock ':'gap ')+f2(Math.abs(dv.lock))+' mm','end','#FFD6EA')}${svgT(X(x0+0.3),Y(0.6),'this finger','start','#fff')}${svgT(X(x1-0.3),Y(0.6),'neighbour','end')}</g></svg>
   <p class="cap">Two fingers cut crosswise, ${dv.a}° dovetail. The pink band is the <b>lock</b>: how far the tongue tucks behind the neighbour's lip, so the fingers can't spread apart. The yellow line is the <b>neck</b>, the tongue's thickness where it leaves the finger. The ${f2(c)} mm gap around the tongue is your clearance.</p>`},
  span(D){const pad=2,xa=Math.min(D.hx,0)-pad,xb=Math.max(D.farOut,D.right)+pad,W=xb-xa,X=x=>x-xa,Y=y=>9-y,aT=4,tY=aT+1.3;
-  const tr=svgR(X(D.hx),Y(tY+0.5),D.right-D.hx,0.5,'#E6C992','#231C4C');
+  const tr=svgR(X(D.hx),Y(tY+D.tP),D.right-D.hx,D.tP,'#E6C992','#231C4C');
   const ov=D.sup?svgR(X(D.farIn),Y(tY),D.bearing,tY-aT,'#6BE3A4'):svgR(X(D.right),Y(tY),D.farIn-D.right,tY-aT,'#FFB347');
   return `<svg viewBox="0 0 ${W.toFixed(2)} 10" role="img" aria-label="Front view of the tray spanning the chair arms">
   ${svgR(X(0),Y(aT),D.aM,aT,'#8E86B5')}${svgR(X(D.farIn),Y(aT),D.farOut-D.farIn,aT,'#8E86B5')}${svgR(X(D.aM),Y(aT-2.2),D.farIn-D.aM,aT-2.2,'#B9B3CF')}${tr}${ov}
   <g font-size="1.1" font-family="Arial,sans-serif"><g font-size="0.8">${svgT(X(D.aM/2),Y(1.2),'mount arm','middle','#fff')}${svgT(X((D.farIn+D.farOut)/2),Y(1.2),'far arm','middle','#fff')}</g>${svgT(X((D.aM+D.farIn)/2),Y(0.6),'seat','middle')}
   ${svgT(X(D.sup?D.farIn+D.bearing/2:(D.right+D.farIn)/2),Y(tY+1.2),D.sup?`rests ${f2(D.bearing)}" on the far arm`:`${f2(D.farIn-D.right)}" short`,'middle')}</g></svg>
   <p class="cap">Seen from the front, tray fully out. ${D.sup?'The green strip is where the tray sits on the far arm.':'The amber strip is the gap between the end of the tray and the far arm. Lengthen the tray, or narrow the inside width if you measured high.'}</p>`},
- thigh(D){const v=D.v,H=D.H,sT=H-v.seatDrop,thT=H-v.thighClr,uT=D.deck-0.5,y0=Math.min(sT,thT)-2,y1=D.deck+1.5,X=x=>x+1,Y=y=>y1-y,W=D.farOut+2,cx=(D.aM+D.farIn)/2,ok=D.thigh>=1;
+ thigh(D){const v=D.v,H=D.H,sT=H-v.seatDrop,thT=H-v.thighClr,uT=D.deck-D.tP,y0=Math.min(sT,thT)-2,y1=D.deck+1.5,X=x=>x+1,Y=y=>y1-y,W=D.farOut+2,cx=(D.aM+D.farIn)/2,ok=D.thigh>=1;
   return `<svg viewBox="0 0 ${W.toFixed(2)} ${(y1-y0).toFixed(2)}" role="img" aria-label="Front view of the thigh clearance under the tray">
   ${svgR(X(0),Y(H),D.aM,H-y0,'#8E86B5')}${svgR(X(D.farIn),Y(H),D.farOut-D.farIn,H-y0,'#8E86B5')}${svgR(X(D.aM),Y(sT),D.farIn-D.aM,sT-y0,'#B9B3CF')}
   <ellipse cx="${X(cx-3.6)}" cy="${Y((sT+thT)/2)}" rx="2.9" ry="${Math.max(0.3,(thT-sT)/2)}" fill="#7d93b8"/><ellipse cx="${X(cx+3.6)}" cy="${Y((sT+thT)/2)}" rx="2.9" ry="${Math.max(0.3,(thT-sT)/2)}" fill="#7d93b8"/>
-  ${svgR(X(D.hx<0?0:D.hx),Y(D.deck),Math.min(D.right,D.farOut)-Math.max(D.hx,0),0.5,'#E6C992','#231C4C')}
+  ${svgR(X(D.hx<0?0:D.hx),Y(D.deck),Math.min(D.right,D.farOut)-Math.max(D.hx,0),D.tP,'#E6C992','#231C4C')}
   ${svgL(X(cx+8),Y(thT),X(cx+8),Y(uT),ok?'#16a34a':'#FF4FA8')}${svgL(X(cx-6.5),Y(thT),X(cx+9),Y(thT),'#231C4C',1)}
   <g font-size="1.1" font-family="Arial,sans-serif">${svgT(X(cx+8.6),Y((thT+uT)/2)+0.3,f2(D.thigh)+'"','start')}${svgT(X(cx),Y(sT)+1.1,'seat','middle')}${svgT(X(D.aM/2),Y(H)+1.2,'arm','middle','#fff')}</g></svg>
   <p class="cap">Seen from the front with the tray flat. Your thighs sit between the seat (${f2(v.seatDrop)}" below the arm top) and your thigh line (${f2(v.thighClr)}" below it). The tray's underside is ${f2(uT-H)}" above the arm top, so the gap is ${f2(D.thigh)}".</p>`},
- saddle(D){const v=D.v,H=D.H,aM=D.aM,sT=H-v.seatDrop,yb=Math.min(H-Math.max(6,D.inner,v.gap)-0.5,sT)-0.8,yt=H+1.6,xa=-2.2,xb=aM+5,X=x=>x-xa,Y=y=>yt-y,long=D.inner>4;
+ saddle(D){const v=D.v,H=D.H,q=D.sP,aM=D.aM,sT=H-v.seatDrop,yb=Math.min(H-Math.max(6,D.inner,v.gap)-0.5,sT)-0.8,yt=H+1.6,xa=-2.2,xb=aM+5,X=x=>x-xa,Y=y=>yt-y,long=D.inner>4;
   return `<svg viewBox="0 0 ${(xb-xa).toFixed(2)} ${(yt-yb).toFixed(2)}" role="img" aria-label="Front view of the saddle on the mount arm">
   ${svgR(X(0),Y(H),aM,H-yb,'#8E86B5')}${svgR(X(aM+0.25),Y(sT),xb-aM,sT-yb,'#B9B3CF')}
-  ${svgR(X(-0.75),Y(H+0.75),aM+1.5,0.75,'#E6C992','#231C4C')}${svgR(X(-0.75),Y(H),0.75,6,'#E6C992','#231C4C')}${svgR(X(aM),Y(H),0.75,D.inner,long?'#FFB347':'#E6C992','#231C4C')}
+  ${svgR(X(-q),Y(H+q),aM+2*q,q,'#E6C992','#231C4C')}${svgR(X(-q),Y(H),q,6,'#E6C992','#231C4C')}${svgR(X(aM),Y(H),q,D.inner,long?'#FFB347':'#E6C992','#231C4C')}
   ${svgL(X(aM+1.4),Y(H),X(aM+1.4),Y(H-v.gap),'#231C4C',1)}
   <g font-size="0.55" font-family="Arial,sans-serif">${svgT(X(aM/2),Y(H-1),'arm','middle','#fff')}${svgT(X(aM+1.7),Y(H-v.gap/2),`room ${f2(v.gap)}"`,'start')}${svgT(X(aM+1.7),Y(H-v.gap/2)+0.8,`leg ${f2(D.inner)}"`,'start')}${svgT(X(-0.9),Y(H-3),'6"','end')}${svgT(X(aM+3),Y(sT)+0.8,'cushion','middle')}</g></svg>
   <p class="cap">Seen from the front. The saddle's outer leg hangs 6" down the outside of the arm, and the inner leg drops ${f2(D.inner)}" down the inside, 1/2" short of the ${f2(v.gap)}" of room you measured.${long?' Legs past 4" can rub the cushion when you recline.':''}</p>`}
@@ -719,7 +745,7 @@ Steps
 2. Saddle: on the front plane, sketch an upside-down U. Top plate SaddlePlywoodThickness thick, outer leg SaddleOuterLegLength, inner leg SaddleInnerLegLength, SaddleGapWidth between the legs. Extrude SaddleLength toward +Y.
 3. Swivel: disc SwivelDiscDiameter wide, SwivelDiscThickness thick, top SwivelDiscProud above the saddle top, centered SwivelInboardOffset in from the outer face and PivotBehindFront back from the front. Revolute joint about Z at its center, limits 0 to 90 deg.
 4. Pivot: J1 axle (diameter AxleDiameter) PivotOutboardOffset outboard of the arm (negative X) and PivotRise above the arm top. Revolute joint J1 about X, 0 to 180 deg. Revolute joint J3 about Y, 0 to 90 deg. If I give you clevis and upright STEP files, insert those instead of modeling the brackets.
-5. Pivot End: TrayDepth x SolidEndLength x TrayThickness plate. Fillet CornerRadius. Notch PivotNotchWidth x PivotNotchDepth at the pivot corner. Rabbet under the finger edge, FingerRootLength wide and TrayThickness / 2 deep.
+5. Pivot End: TrayDepth x SolidEndLength x TrayThickness plate. Fillet CornerRadius. Notch PivotNotchWidth x PivotNotchDepth at the pivot corner. Rabbet under the finger edge, FingerRootLength wide and TrayRabbetDepth deep.
 6. Free End: same plate without the notch, far corners CornerRadiusFreeEnd, same rabbet on its finger edge.
 7. Fingers: a FingerWidth - FingerClearance wide, TrayThickness thick bar, FingerLength long plus a FingerRootLength half-thickness root that sits in the rabbet. Pattern FingerCount / 2 at 2 * FingerWidth spacing for each set, the right set offset one FingerWidth. Rigid-join the left set to Pivot End and the right set to Free End. (I'll swap in my finger STEP files with the dovetail profile later, so plain bars are fine.)
 8. Slider joint between Pivot End and Free End along X, limits 0 to TrayExtension.${D.sup?`
@@ -728,7 +754,7 @@ ${D.sup?'10':'9'}. Check: run Interference, then change ArmTopHeight to ArmTopHe
 const GNAME={cp:'Top plate',oj:'Outer leg',ij:'Inner leg',pad:'Rubber',brg:'Bearing',swp:'Swivel disc',up:'Upright',ax:'J1 bolt',j1:'Clevis',tk:'Knuckle leaves',sl:'Pivot-end solid',sr:'Free-end solid',fl:'Fingers',fr:'Fingers',scr:'M4 screws',ft:'Foot',pin:'Lock pin'};
 const gPic=(g,s,i)=>`<img src="${g.src}" width="1200" height="800" alt="Step ${i+1}, ${esc(s.t)}: ${esc(g.lab.map(l=>l.t).join(', ')||'the finished tray')}${s.neu&&s.neu.length?', new parts in yellow':''}">${g.lab.map(l=>`<span class="glab" style="left:${l.x.toFixed(1)}%;top:${l.y.toFixed(1)}%">${esc(l.t)}</span>`).join('')}`;
 function tables(D){
- const v=D.v,n=D.n;
+ const v=D.v,n=D.n,tT=thk(D.tP,v),sT=thk(D.sP,v),hT=thk(D.tP/2,v),hT2=thk2(D.tP/2,v),lipU=thk2(D.sP-0.5,v),tS=`${tT} Baltic birch`,sS=`${sT} Baltic birch`,tN=f3(D.tP);
  HW=[
   ['1','Lazy-susan bearing','4" square, ball-bearing, 300 lb, about 5/16" thick','Swivel, set into a pocket in the saddle top'],
   ['1','Hex bolt + nylock nut','5/16"-18 × 1-1/4", 1 fender washer','Flip pivot axle (J1): the nylock is captured in the clevis'],
@@ -737,8 +763,8 @@ function tables(D){
   ['1','Spring ball plunger','1/4"-20 threaded, about 3/4" long','Swivel detent at swung-out'],
   ['1','Pull-knob indexing plunger','M8 or 5/16"-18, locking','Locks the swivel when deployed'],
   ['1','Dowel pin','1/4" × 1" steel','Swivel stop pin (0 to 90°)'],
-  [String(2*n+4),'Heat-set inserts','M4 × 0.7, 5.7 mm long',`${2*n} for finger roots, 4 for travel stops`],
-  [String(2*n),'Flat-head countersunk screws','M4 × 10 mm','Finger roots through the plywood lip'],
+  [String(2*n+4),'Heat-set inserts',D.tMM<11.4?`M4 × 0.7, ${Math.floor(D.tMM/2*2)/2} mm long or less`:'M4 × 0.7, 5.7 mm long',`${2*n} for finger roots, 4 for travel stops`],
+  [String(2*n),'Flat-head countersunk screws',`M4 × ${D.scr} mm`,'Finger roots through the plywood lip'],
   ['4','Socket head cap screws','M4 × 10 mm','Extension travel stops'],
   ['20','Pan-head wood screws','#8 × 5/8"','Bearing, swivel disc, pivot parts, foot, cord clip'],
   ['8','Wood screws','#8 × 1-1/4"','Saddle legs to top plate (plus glue)'],
@@ -746,7 +772,7 @@ function tables(D){
   ['1','Dry PTFE lubricant','Spray','Finger slides'],
  ];
  if(D.sup)HW.push(['1','Felt or PTFE glide tape','1" wide strip','Foot on the far arm']);
- else HW.push(['1','Support leg (recommended)','Folding leg or 3/4" dowel to the floor, about '+f2(D.deck-0.5)+'" long','Takes the cantilever load at the free end']);
+ else HW.push(['1','Support leg (recommended)','Folding leg or 3/4" dowel to the floor, about '+f2(D.deck-D.tP)+'" long','Takes the cantilever load at the free end']);
  {const L=D.lock,fits=38.1>=L.pinMin&&38.1<=L.pin;HW.push(['1','Quick-release pin',`1/8" (3 mm) steel, ${Math.ceil(L.pinMin)} to ${Math.floor(L.pin)} mm usable length${fits?' (a 1-1/2" pin fits)':''}, with a ring and a short lanyard`,'Finger lock: through the front finger into its neighbour, stowed or fully out'])}
  if(D.rodOn){HW.push([String(n+1),'Stainless steel rod (304)',`${D.rodLab} dia, cut to ${D.rodLen} mm (${f2(D.rodLen/25.4)}")`,`One per finger plus a spare. Cut one of them to ${D.lock.rod0} mm for the front lock finger. Buy 12" or 300 mm lengths. About ${f2(D.rodWt)} lb total`]);
   if(v.rodM==='bore')HW.push(['1','5-minute epoxy','Small tube','Seals each rod at the finger tip'])}
@@ -754,19 +780,19 @@ function tables(D){
  if(D.acc.keys){HW.push([String(D.acc.keys),'Pan-head screws','#6 × 1" (or M3.5 × 25 mm)','Accessories: one up through each twist key into its accessory']);if(D.acc.stand.on&&D.acc.stand.ok)HW.push(['2','Rubber bumpers','Small, self-adhesive','Accessories: tops of the laptop stand risers'])}
  fill('hw',HW);
  fill('ply',PLY=[
-  ['Left tray solid (pivot end)','1','1/2" Baltic birch',`${f2(D.S)} × ${f2(v.depth)}`,'1/2" radius outer corners, 1.8 × 2 notch at the pivot corner, 1/4" × 1-1/4" rabbet under the finger edge'],
-  ['Right tray solid (free end)','1','1/2" Baltic birch',`${f2(D.S)} × ${f2(v.depth)}`,'1" radius outer corners, same rabbet mirrored'+(D.sup?', foot screws underneath':'')],
-  ['Saddle top plate','1','3/4" Baltic birch',`${f2(D.aM+1.5)} × ${f2(D.SLen)}`,'Stepped pocket, centered 2.25" in from the outer edge of the plate (1.5" in from the outside of the arm) and '+f2(D.pF)+'" back from the front: 4-5/8" round × 3/16" deep for the swivel disc (so it stands 1/16" proud), then 4-1/8" square × 5/16" deeper for the bearing. Leaves 1/4" of plywood under it'],
-  ['Saddle outer leg','1','3/4" Baltic birch',`6.75 × ${f2(D.SLen)}`,'Hangs 6" down the outside of the arm. 1" radius on the front bottom corner'],
-  ['Saddle inner leg','1','3/4" Baltic birch',`${f2(D.inner)} × ${f2(D.SLen)}`,`Drops down the inside of the arm (${f2(v.gap)}" of room). Gap between rubber faces ${f2(D.aM-0.125)}" (about 1/8" squeeze).${pb}`],
+  ['Left tray solid (pivot end)','1',tS,`${f2(D.S)} × ${f2(v.depth)}`,`1/2" radius outer corners, 1.8 × 2 notch at the pivot corner, rabbet under the finger edge: 1-1/4" wide × ${hT2} deep (half your sheet's thickness)`],
+  ['Right tray solid (free end)','1',tS,`${f2(D.S)} × ${f2(v.depth)}`,'1" radius outer corners, same rabbet mirrored'+(D.sup?', foot screws underneath':'')],
+  ['Saddle top plate','1',sS,`${f2(D.aM+2*D.sP)} × ${f2(D.SLen)}`,'Stepped pocket, centered '+f2(1.5+D.sP)+'" in from the outer edge of the plate (1.5" in from the outside of the arm) and '+f2(D.pF)+'" back from the front: 4-5/8" round × 3/16" deep for the swivel disc (so it stands 1/16" proud), then 4-1/8" square × 5/16" deeper for the bearing. Leaves '+lipU+' of plywood under it'],
+  ['Saddle outer leg','1',sS,`${f2(6+D.sP)} × ${f2(D.SLen)}`,'Hangs 6" down the outside of the arm. 1" radius on the front bottom corner'],
+  ['Saddle inner leg','1',sS,`${f2(D.inner)} × ${f2(D.SLen)}`,`Drops down the inside of the arm (${f2(v.gap)}" of room). Gap between rubber faces ${f2(D.aM-0.125)}" (about 1/8" squeeze).${pb}`],
  ]);
  const ori=D.orient==='straight'?'Flat, straight on the bed':D.orient==='diagonal'?'Flat, placed diagonally':'Too long for your bed: print on a bigger one, or split or shorten';
  const pr=[
-  ['Fingers',`${n-2} (+1 spare)`,`${f2(D.F)} + 1.25 root × ${f2(D.fw)} × 0.5 (${Math.round(D.fmm)} mm)`,`${ori}. Captive dovetail joint (${D.dv.a}°, ${D.dv.d.toFixed(1)} mm deep, ${D.dv.r.toFixed(2)} mm fillets), ${D.clr} mm clearance. 1/4" half-lap root with 2 inserts. 6 walls`+(D.rodOn?(v.rodM==='pause'?`. Closed ${D.rodLab} rod channel: with 0.2 mm layers, add a pause at the ${D.rodPause.toFixed(1)} mm layer (the first one that roofs over the channel), drop the rod in, resume`:`. ${D.rodLab} rod bore open at the tip`):'')],
+  ['Fingers',`${n-2} (+1 spare)`,`${f2(D.F)} + 1.25 root × ${f2(D.fw)} × ${tN} (${Math.round(D.fmm)} mm)`,`${ori}. Captive dovetail joint (${D.dv.a}°, ${D.dv.d.toFixed(1)} mm deep, ${D.dv.r.toFixed(2)} mm fillets), ${D.clr} mm clearance. ${hT} half-lap root with 2 inserts. 6 walls`+(D.rodOn?(v.rodM==='pause'?`. Closed ${D.rodLab} rod channel: with 0.2 mm layers, add a pause at the ${D.rodPause.toFixed(1)} mm layer (the first one that roofs over the channel), drop the rod in, resume`:`. ${D.rodLab} rod bore open at the tip`):'')],
   ['Lock fingers','2',`Same size as the fingers`,`One front lock finger (a pivot-end finger with a ${f2(2*D.lock.r)} mm pin hole right through it, ${f2(D.ov/2)}" from its tip) and one lock neighbour (a free-end finger with two ${f2(D.lock.d)} mm deep holes: stowed and fully out). Print them like the others, same orientation, no supports`+(D.rodOn?`. The front lock finger always seals a shorter ${D.lock.rod0} mm rod in at the print pause, even with Open bore`:'')],
   ...(D.wedge>0.01?[['Level wedge','1',`${f2(D.aM-0.125)} × ${f2(D.SLen)} × 0 to ${f2(D.wedge)}`,`Glue inside the saddle under the top plate, thick edge toward the seat, so the ${v.slope}° arm top reads level. Split it to fit the bed if needed`]]:[]),
-  ...(D.rodOn?[['Rod test','1',`3 × ${f2(D.fw)} × 0.5 with a ${D.rodLab} channel`,v.rodM==='pause'?`Short finger section that checks your rod fits and your print pause works. With 0.2 mm layers, pause at the ${D.rodPause.toFixed(1)} mm layer, same as the real fingers, and drop in a ${Math.floor(3*25.4-8)} mm rod stub`:`Short finger section that checks your rod fits the open bore. Slide in a ${Math.floor(3*25.4-5)} mm rod stub before printing all the fingers`]]:[]),
-  ['Fit test',FITC(D.clr).length+' pairs',`3 × ${f2(2*D.fw)} × 0.5 each`,'One pair each at 0.10, 0.15, 0.20, 0.30 and 0.40 mm'+(FIT0.includes(D.clr)?'':`, plus one at your ${D.clr.toFixed(2)} mm`)+' (separate STLs below). Print first, then set Finger clearance on Your chair to the snuggest pair that still slides, and fine-tune it in 0.01 mm steps'],
+  ...(D.rodOn?[['Rod test','1',`3 × ${f2(D.fw)} × ${tN} with a ${D.rodLab} channel`,v.rodM==='pause'?`Short finger section that checks your rod fits and your print pause works. With 0.2 mm layers, pause at the ${D.rodPause.toFixed(1)} mm layer, same as the real fingers, and drop in a ${Math.floor(3*25.4-8)} mm rod stub`:`Short finger section that checks your rod fits the open bore. Slide in a ${Math.floor(3*25.4-5)} mm rod stub before printing all the fingers`]]:[]),
+  ['Fit test',FITC(D.clr).length+' pairs',`3 × ${f2(2*D.fw)} × ${tN} each`,'One pair each at 0.10, 0.15, 0.20, 0.30 and 0.40 mm'+(FIT0.includes(D.clr)?'':`, plus one at your ${D.clr.toFixed(2)} mm`)+' (separate STLs below). Print first, then set Finger clearance on Your chair to the snuggest pair that still slides, and fine-tune it in 0.01 mm steps'],
   ['Pivot upright','1','19 × 22 × 41 mm','Screws to the swivel disc 1" in from the pivot, inside the tray notch. Holds the J1 bolt. Print on its back face, 100% infill around the bore'],
   ['Pivot clevis','1','34 × 23 × 47 mm','J3 knuckle plus a side flange for J1. Drop a 5/16" nylock into the slot, then thread the J1 bolt in from the upright side. No stops needed: the swivel disc holds it flat, gravity holds it stowed. Print knuckle-vertical, 100% infill'],
   ['Tray knuckle leaves','2','1.2 × 1.2 × 1.6','Screw to the pivot-end solid either side of the notch. 5/16" bore'],
@@ -774,29 +800,29 @@ function tables(D){
   ['Cord clip','1','1.5 × 0.75 × 0.6','Under the back corner near the pivot'],
   ['Travel stops','4','0.75 × 0.5 × 0.4',`Two under each comb. Catch at ${f2(D.E)}" of travel`],
  ];
- if(D.sup)pr.splice(6,0,['Far-arm foot','1',`${f2(v.depth-2)} × 1.5 × ${f2(D.deck-0.5-D.H)}`,'Felt or glide tape underneath'],['Height shims','3',`${f2(v.depth-2)} × 1.5 × 0.125`,'Snap on top of the foot to level the deck']);
+ if(D.sup)pr.splice(6,0,['Far-arm foot','1',`${f2(v.depth-2)} × 1.5 × ${f2(D.deck-D.tP-D.H)}`,'Felt or glide tape underneath'],['Height shims','3',`${f2(v.depth-2)} × 1.5 × 0.125`,'Snap on top of the foot to level the deck']);
  {const A=D.acc,k=A.key,sd=A.stand,cp=A.cup;
   if(A.keys)pr.push(['Twist keys',String(A.keys),`${k.Lb} × ${k.s} × ${f2(k.tb+k.grip+k.boss)} mm`,`Accessories. Toggle bar flat on the bed, no supports. Sized for ${D.n} fingers at ${D.clr} mm clearance and a ${D.dv.a}° dovetail: reprint if you change those`]);
   if(sd.on&&sd.ok)pr.push(['Laptop stand risers','2',`30 × 28 mm, ${sd.risers.map(r=>Math.round(r.h1)).join(' and ')} mm tall`,`Accessories, ${sd.tilt}° tilt. Pivot-side and far-side risers differ. Print standing up`],['Laptop stand stops','2',`30 × ${sd.stops.map(q=>Math.round(q.lip-q.back)).join(' and ')} × 12 mm`,'Accessories. Pivot-side and far-side stops differ. Print flat']);
   if(cp.on&&cp.ok)pr.push(['Cupholder','1',`${Math.round(cp.OD)} dia × ${cp.base+cp.ht} mm`,`Accessories. Cups up to ${f2(cp.cupD)}" across. Print base down, no supports`])}
  fill('prt',pr);
  const r4=x=>Math.round(x*10000)/10000,P1=(n,u,v,c)=>({n,u,e:u?`${r4(v)} ${u}`:String(r4(v)),v:r4(v),c});
- const PX2=(n,u,e,v,c)=>({n,u,e,v:r4(v),c});
+ const PX2=(n,u,e,v,c)=>({n,u,e,v:r4(v),c}),PT=(n,x,c)=>P1(n,v.plyU,v.plyU==='mm'?x*25.4:x,c);
  PAR=[
   P1('ArmTopHeight','in',D.H,'Arm top above floor'),P1('MountArmWidth','in',D.aM,'Width of the arm the saddle sits on'),P1('FarArmWidth','in',D.aF,'Width of the opposite arm'),
   P1('ArmInsideWidth','in',v.inside,'Between arms at the top'),P1('ArmLeanAngle','deg',D.angle,'Inner face lean'),
   P1('SaddleLength','in',D.SLen,'Saddle length along the arm from the front'),P1('SaddleSqueeze','in',0.125,'Friction squeeze into the upholstery'),
   PX2('SaddleGapWidth','in','MountArmWidth - SaddleSqueeze',D.aM-0.125,'Between rubber faces'),P1('SaddleInnerLegLength','in',D.inner,'Down the inside of the arm, beside the cushion'),P1('SaddleOuterLegLength','in',6,'Down the outside of the arm'),
-  P1('SaddlePlywoodThickness','in',0.75,'Saddle plywood'),P1('TrayThickness','in',0.5,'Tray plywood and fingers'),
-  P1('PivotRise','in',D.deck-D.H,'Pivot above the arm top'),PX2('DeckTopHeight','in','ArmTopHeight + PivotRise',D.deck,'Tray top above floor'),
+  PT('SaddlePlywoodThickness',D.sP,'Saddle plywood, as measured'),PT('TrayThickness',D.tP,'Tray plywood as measured, and the fingers'),PX2('TrayRabbetDepth',v.plyU,'TrayThickness / 2',D.tP/2*(v.plyU==='mm'?25.4:1),'Rabbet under each finger edge, and the finger root thickness'),
+  P1('SwivelDiscProud','in',0.0625,'Disc above the saddle top'),P1('PivotAboveSwivelDisc','in',0.5,'Pivot axis above the disc, set by the printed clevis and upright'),PX2('PivotRise','in','SaddlePlywoodThickness + SwivelDiscProud + PivotAboveSwivelDisc',D.piv-D.H,'Pivot above the arm top'),PX2('DeckTopHeight','in','ArmTopHeight + SaddlePlywoodThickness + SwivelDiscProud + TrayThickness',D.deck,'Tray top above floor'),
   P1('PivotOutboardOffset','in',-1.4,'Both pivot axes, measured from the outer face of the arm (negative = outboard)'),P1('SwivelInboardOffset','in',1.5,'Swivel axis in from the outer face of the arm'),
-  P1('PivotBehindFront','in',D.pF,'Pivot behind the tray front edge'),P1('SwivelDiscDiameter','in',4.5,'Swivel disc diameter'),P1('SwivelDiscThickness','in',0.25,'Swivel disc thickness'),P1('SwivelDiscProud','in',0.0625,'Disc above the saddle top'),
+  P1('PivotBehindFront','in',D.pF,'Pivot behind the tray front edge'),P1('SwivelDiscDiameter','in',4.5,'Swivel disc diameter'),P1('SwivelDiscThickness','in',0.25,'Swivel disc thickness'),
   P1('TrayDepth','in',v.depth,'Front to back'),P1('TrayLengthStowed','in',D.Lc,'Collapsed tray length'),P1('TrayExtension','in',D.E,'Slide travel'),P1('FingerMinimumOverlap','in',D.ov,'Finger overlap at full extension'),
   PX2('FingerLength','in','TrayExtension + FingerMinimumOverlap',D.F,'Exposed finger length'),PX2('SolidEndLength','in','( TrayLengthStowed - FingerLength ) / 2',D.S,'Each solid tray end'),
   PX2('TrayLengthDeployed','in','TrayLengthStowed + TrayExtension',D.Lt,'Extended tray length'),P1('FingerCount','',n,'Fingers across the depth (even)'),
   PX2('FingerWidth','in','TrayDepth / FingerCount',D.fw,'Finger width'),P1('FingerRootLength','in',1.25,'Half-lap root length'),P1('FingerClearance','mm',D.clr,'Dovetail side clearance'),P1('DovetailAngle','deg',D.dv.a,'Flank angle off square (also the print overhang)'),P1('DovetailDepth','mm',D.dv.d,'How far the tongue sticks out of the finger face'),P1('DovetailFilletRadius','mm',D.dv.r,'Tongue corners; the groove gets this plus and minus FingerClearance. 0 = sharp'),P1('DovetailSkinThickness','mm',D.dv.skin,'Plastic above and below the groove'),PX2('DovetailNeckHeight','mm','TrayThickness - 2 * DovetailSkinThickness - 2 * DovetailDepth * tan(DovetailAngle) - 2 * FingerClearance * ( tan(DovetailAngle) + 1 / cos(DovetailAngle) )',D.dv.neck,'Tongue height where it leaves the face'),P1('RodDiameter','mm',D.rodD,'Stiffener rod diameter, 0 = none'),P1('RodLength','mm',D.rodLen,'Stiffener rod length'),P1('RodClearance','mm',0.2,'Rod channel radial clearance'),P1('LockHoleDiameter','mm',2*D.lock.r,'Finger lock pin hole, across the finger at mid thickness'),PX2('LockHoleFromFingerTip','in','FingerMinimumOverlap / 2',D.ov/2,'Front finger hole, from its tip. The neighbour has one hole here and one TrayExtension further toward its tip'),P1('LockHoleDepth','mm',D.lock.d,'Neighbour holes, blind from the face toward the front finger'),
   P1('PivotNotchWidth','in',2,'Pivot notch width (front to back)'),P1('PivotNotchDepth','in',1.8,'Pivot notch depth'),P1('CornerRadius','in',0.5,'Corner radius, pivot end'),P1('CornerRadiusFreeEnd','in',1,'Corner radius, free end'),
-  PX2('FootHeight','in','DeckTopHeight - TrayThickness - ArmTopHeight',D.deck-0.5-D.H,'Far-arm foot height'),P1('AxleDiameter','in',0.3125,'5/16 in pivot bolts'),
+  PX2('FootHeight','in','DeckTopHeight - TrayThickness - ArmTopHeight',D.deck-D.tP-D.H,'Far-arm foot height'),P1('AxleDiameter','in',0.3125,'5/16 in pivot bolts'),
  ];
  fill('par',PAR.map(p=>[(FAV.has(p.n)?'★ ':'')+p.n,p.e,p.u?`${p.v} ${p.u}`:String(p.v),p.c]));
  $('mcpTxt').textContent=mcpPrompt(D,PAR);$('stepTxt').textContent=stepCmd(D);
@@ -812,9 +838,9 @@ function tables(D){
    tip:`The picture is a true cross-section of two neighbouring fingers at your settings (${D.dv.a}° dovetail, ${D.clr} mm clearance). Each finger's tongue rides in the next finger's groove, so the fingers can slide but can't spread apart.`,
    parts:['fl','fr'],pose:2,ext:.5,ex:1},
   {t:'Cut the plywood',show:['sl','sr','cp','oj','ij'],neu:['sl','sr','cp','oj','ij'],gx:1,noArrow:1,view:'iso',
-   need:[`1/2" Baltic birch: two tray solids, ${f2(D.S)}" × ${f2(v.depth)}"`,'3/4" Baltic birch: saddle top plate, outer leg and inner leg','The Plywood cut list on the Materials tab'],
-   how:[`Cut the two tray solids from 1/2" plywood, ${f2(D.S)}" × ${f2(v.depth)}" each.`,'Notch the pivot corner of the pivot-end solid, 1.8" deep and 2" front to back.','Rabbet the finger edge of each solid on the underside, 1/4" deep and 1-1/4" wide, so the finger roots tuck under and sit flush.',
-    `Cut the saddle top plate and both legs from 3/4" plywood to the sizes on the cut list. The inner leg is ${f2(D.inner)}" long.${pb}`,'Radius the tray corners (1/2" at the pivot end, 1" at the free end), round over the edges you\'ll touch, and sand.'],
+   need:['Calipers',`${tS}: two tray solids, ${f2(D.S)}" × ${f2(v.depth)}"`,sS+': saddle top plate, outer leg and inner leg','The Plywood cut list on the Materials tab'],
+   how:[`Measure both sheets with calipers, in a few spots. This guide is set for ${thk2(D.tP,v)} tray plywood and ${thk2(D.sP,v)} saddle plywood. If yours differ, enter them on Your chair before you print or cut.`,`Cut the two tray solids from ${tT} plywood, ${f2(D.S)}" × ${f2(v.depth)}" each.`,'Notch the pivot corner of the pivot-end solid, 1.8" deep and 2" front to back.',`Rabbet the finger edge of each solid on the underside, ${hT2} deep and 1-1/4" wide, so the finger roots tuck under and sit flush. Try a finger in a scrap rabbet first.`,
+    `Cut the saddle top plate and both legs from ${sT} plywood to the sizes on the cut list. The inner leg is ${f2(D.inner)}" long.${pb}`,'Radius the tray corners (1/2" at the pivot end, 1" at the free end), round over the edges you\'ll touch, and sand.'],
    tip:'The cut list PDF has a dimensioned drawing of every part at true scale, and the DXF goes straight to a CNC or into Fusion.',
    parts:['sl','sr','cp','oj','ij'],pose:2,ext:1,ex:1},
   {t:'Build the saddle',show:SAD,neu:SAD,gx:.4,view:'iso',lab:[['cp','Top plate'],['oj','Outer leg'],['ij','Inner leg']],
@@ -849,8 +875,8 @@ function tables(D){
    tip:'Assembling them closed keeps every finger square and lined up with its neighbours while you fix the ends. Fit one comb at a time and they can creep out of line.',
    parts:['fl','fr'],pose:2,ext:0,ex:0},
   {t:'Screw on both tray solids',show:['fl','fr','sl','sr','scr','pin'],neu:['sl','sr','scr','pin'],mv:['sl','sr','scr'],off:3,ext:0,view:'iso',lab:[['sl','Pivot-end solid'],['sr','Free-end solid'],['pin','Lock pin']],
-   need:['Both tray solids',`${2*n} M4 × 10 mm countersunk screws`,'4 printed travel stops, 4 M4 × 10 mm cap screws, 4 inserts','Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
-   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.','Square each solid to the fingers, then drill and countersink two holes per finger through the 1/4" plywood lip, lined up with the inserts.','Drive two M4 countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Screw the travel stops under the combs so the tray opens ${f2(D.E)}" and no further.`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
+   need:['Both tray solids',`${2*n} M4 × ${D.scr} mm countersunk screws`,'4 printed travel stops, 4 M4 × 10 mm cap screws, 4 inserts','Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
+   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.',`Square each solid to the fingers, then drill and countersink two holes per finger through the ${hT} plywood lip, lined up with the inserts.`,'Drive two M4 countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Screw the travel stops under the combs so the tray opens ${f2(D.E)}" and no further.`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
    tip:`At full extension the fingers still overlap ${f2(D.ov)}". The stops keep you from pulling it apart by accident.`,
    parts:['sl','sr','scr','pin'],pose:2,ext:0,ex:1},
   D.sup?{t:'Fit and level the foot',show:TRAY,neu:['ft'],gx:1,view:'iso',lab:[['ft','Foot']],
@@ -859,8 +885,8 @@ function tables(D){
    tip:`With the tray out, the free end rests ${f2(D.bearing)}" onto the far arm, so it's held at both ends.`,
    parts:['ft'],pose:2,ext:1,ex:0}
   :{t:'Plan a support leg',show:TRAY,neu:['sr'],view:'iso',lab:[['sr','Free end']],
-   need:[`A folding leg or a floor post, about ${f2(D.deck-0.5)}" long`],
-   how:['The tray stops short of the far arm, so the free end needs its own support.',`Add a folding leg or a floor post about ${f2(D.deck-0.5)}" long under the free end.`,'Without one, expect it to bounce and load the saddle sideways.'],
+   need:[`A folding leg or a floor post, about ${f2(D.deck-D.tP)}" long`],
+   how:['The tray stops short of the far arm, so the free end needs its own support.',`Add a folding leg or a floor post about ${f2(D.deck-D.tP)}" long under the free end.`,'Without one, expect it to bounce and load the saddle sideways.'],
    tip:'A longer tray or a narrower chair lets the free end rest on the far arm instead. The Far-arm support check on Your chair shows how close you are.',
    parts:['sr'],pose:2,ext:1,ex:0},
   {t:'Hang the tray on the pivot',show:[...PIV,...TRAY,'tk'],neu:['tk'],mv:[...TRAY,'tk'],off:3.5,ext:0,view:'iso',lab:[['tk','Knuckle leaves + J3 bolt'],['j1','Clevis']],
@@ -893,6 +919,7 @@ function tables(D){
   ['Finger overlap at full extension',f2(D.ov)+'"','ok',`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn']],
   ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`How thick the tongue is where it joins the finger. Thicker is stronger. It leaves ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. The depth was cut to ${f2(D.dv.d)} mm so those walls stay thick enough.`:'.'),['dvA','dvD'],'dove'],
   ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'The fingers can pull apart sideways: nothing tucks behind anything. Make the dovetail deeper or the angle steeper, or use a smaller fillet.':`How far each tongue's tip tucks behind its neighbour's lip. That overlap is what stops the fingers spreading apart. 1 mm or more is good`+(D.dv.lock<1?', and this is on the thin side.':'.'))+(D.dv.r<D.dv.rReq-0.005?` The fillet was trimmed to ${f2(D.dv.r)} mm to fit the ${f2(D.dv.d)} mm depth.`:'')+(D.dv.a<40?' Angles under 40° overhang when printed flat, so print a fit test first.':''),['dvA','dvD','dvR','fclr'],'dove'],
+  ['Tray plywood and rabbet',thk2(D.tP,v),D.tMM<11.4?'warn':'ok',`The fingers print ${f2(D.tMM)} mm thick to match your sheet. Rabbet each tray end ${hT2} deep, half the thickness, and the tops and undersides sit flush. Measure the sheet you'll really use: nominal sizes run thin`+(D.tMM<11.4?'. This one is thin enough that the finger roots need shorter heat-set inserts.':'.'),['tPly']],
   ['Finger width',`${f2(D.fw)}" (${Math.round(D.fw*25.4)} mm)`,D.fw*25.4<12?'bad':D.fw*25.4<15?'warn':'ok',`${D.n} fingers, so ${D.n-1} joints share the load`+(D.fw*25.4<15?'. These are narrow: there is little plastic left beside the groove. Pick fewer fingers.':D.n<=8?'. Wide fingers print faster and slide easier, but each joint works harder and your bed fits a shorter finger.':'.'),['fN']],
   ['Finger print length',Math.round(D.fmm)+' mm',D.ovBig?'warn':'ok',D.ovBig?`Too long for your ${D.bX} × ${D.bY} mm bed. A bigger printer needs ${D.bedNowS} mm on one side, or a ${D.bedNowQ} × ${D.bedNowQ} mm bed with the fingers laid diagonally.`:`Fits ${D.orient==='straight'?'straight':'diagonally'} on your ${D.bX} × ${D.bY} mm bed.`,['bed','bedY','ovIn','maxStow']],
   ...(D.rodOn?[['Rod channel walls',f2(Math.min(D.rodWallV,D.rodWallS))+' mm',st(Math.min(D.rodWallV,D.rodWallS),2.4,1.6,1),`Plastic left around the ${D.rodLab} rod. The rods make the fingers about ${D.rodX.toFixed(1)}× stiffer and stop them sagging over time.`,['rod']]]:[]),
@@ -960,7 +987,7 @@ function keyFig(D){const k=D.acc.key,c=D.clr,fwm=D.fw*25.4,w=fwm-c,P=filletPts(.
 function accUI(D){const A=D.acc,k=A.key,sd=A.stand,cp=A.cup,S=D.S,fe=D.S+D.F+D.E,li=a=>a.map(x=>`<li>${x}</li>`).join('');
  $('a_keyFig').innerHTML=keyFig(D);
  $('a_keyOut').innerHTML=li([`Toggle bar ${k.Lb} × ${k.s} mm, ${k.tb} mm thick. It drops through your ${f2(k.gap)} mm slot (${f2(k.gmin)} mm past the dovetail tongue) and reaches ${f2((k.Lb-k.gap)/2)} mm under each finger.`,
-  `Grip ${f2(k.grip)} mm, a hair under the 12.7 mm finger, so it snugs up as it turns. The top edges of the bar step down 0.45 mm to lead it in.`,
+  `Grip ${f2(k.grip)} mm, a hair under the ${f2(D.tMM)} mm finger, so it snugs up as it turns. The top edges of the bar step down 0.45 mm to lead it in.`,
   `The bar hangs ${k.tb} mm (about 3/16") under the fingers, so your thigh room with an accessory on is ${f2(D.thigh-k.tb/25.4)}".`]);
  $('a_standOut').innerHTML=!sd.on?'':!sd.ok?`<li class="warn">Doesn't fit this tray yet: ${sd.why.join('; ')}.</li>`:li([
   `<b>Risers</b> under the hinge side, ${sd.risers.map(r=>Math.round(r.h1)).join(' and ')} mm tall. Pivot side: ${ord(sd.risers[0].i)} strip from the front, ${f2(sd.risers[0].x-S)}" out from the plywood. Far side: ${ord(sd.risers[1].i)} strip, ${f2(fe-sd.risers[1].x)}" in from the far plywood.`,
@@ -987,32 +1014,32 @@ $('copy').onclick=async()=>{const t=HW.map(r=>r[0]+' × '+r[1]+': '+r[2]).join('
 /* ---------- plywood cut list: PDF + DXF, inches, built from the current design ---------- */
 const BU=Math.tan(Math.PI/8);// DXF bulge for a 90° arc
 const fr16=x=>{let w=Math.floor(x+1/32),s=Math.round((x-w)*16),d=16;if(s<0)s=0;while(s&&s%2===0){s/=2;d/=2}return s?(w?w+'-':'')+s+'/'+d:String(w)};
-function plyParts(D){const v=D.v,S=D.S,dp=v.depth,RT=1.25,hr=4.5/25.4/2,SL=D.SLen,Wd=D.aM+1.5,ny0=dp-D.pF-1,ny1=dp-D.pF+1,h=D.n/2;
+function plyParts(D){const v=D.v,S=D.S,dp=v.depth,RT=1.25,hr=4.5/25.4/2,SL=D.SLen,tP=D.tP,sP=D.sP,Wd=D.aM+2*sP,tS=thk(tP,v)+' Baltic birch',sS=thk(sP,v)+' Baltic birch',ny0=dp-D.pF-1,ny1=dp-D.pF+1,h=D.n/2;
  // screw holes: two per finger, centred on each finger's strip (lane 0 is the front strip)
  const holes=(xs,p)=>{const o=[];for(let i=p;i<D.n;i+=2)for(const x of xs)o.push({l:'DRILL',x,y:dp-(i+0.5)*D.fw,r:hr});return o};
  const sq=(cx,cy,a)=>[[cx-a,cy-a,0],[cx+a,cy-a,0],[cx+a,cy+a,0],[cx-a,cy+a,0]];
- const sx=2.25,sy=D.pF,bev=D.angle>0?` Bevel the top edge ${D.angle}° to match the arm's lean.`:'';
+ const sx=1.5+sP,sy=D.pF,bev=D.angle>0?` Bevel the top edge ${D.angle}° to match the arm's lean.`:'';
  const P=[
-  {name:'Left tray solid (pivot end)',qty:1,stock:'1/2" Baltic birch',L:S,W:dp,view:'Top face. Front edge at the top, pivot end on the left, finger edge on the right.',
+  {name:'Left tray solid (pivot end)',qty:1,t:tP,rab:thk2(tP/2,v),stock:tS,L:S,W:dp,view:'Top face. Front edge at the top, pivot end on the left, finger edge on the right.',
    out:[[S,0,0],[S,dp,0],[0.5,dp,BU],[0,dp-0.5,0],[0,ny1,0],[1.8,ny1,0],[1.8,ny0,0],[0,ny0,0],[0,0.5,BU],[0.5,0,0]],
    lines:[{l:'RABBET',a:[S-RT,0],b:[S-RT,dp]}],circ:holes([S-0.875,S-0.3125],0),
    dims:[{a:[0,0],b:[S,0],ax:'x',at:-0.6},{a:[S,0],b:[S,dp],ax:'y',at:S+0.6},{a:[0,ny0],b:[0,ny1],ax:'y',at:-0.6},{a:[0,ny1],b:[0,dp],ax:'y',at:-0.6},{a:[0,dp],b:[1.8,ny1],ax:'x',at:dp+0.6},{a:[S-RT,dp],b:[S,dp],ax:'x',at:dp+0.6}],
-   note:`Outer corners 1/2" radius. Pivot notch 1.8" deep × 2" wide, its far side ${f2(D.pF-1)}" from the front edge. Rabbet underneath along the finger edge (dashed): 1-1/4" wide, 1/4" deep, leaving a 1/4" lip. Screw holes (${h} fingers × 2): 4.5 mm for M4, countersunk from the top, 5/16" and 7/8" in from the finger edge, centred on every other ${f2(D.fw)}" strip starting at the front. You can also mark them from the fingers at assembly.`},
-  {name:'Right tray solid (free end)',qty:1,stock:'1/2" Baltic birch',L:S,W:dp,view:'Top face. Front edge at the top, finger edge on the left, free end on the right.',
+   note:`Outer corners 1/2" radius. Pivot notch 1.8" deep × 2" wide, its far side ${f2(D.pF-1)}" from the front edge. Rabbet underneath along the finger edge (dashed): 1-1/4" wide, ${thk2(tP/2,v)} deep, leaving a lip the same thickness: half of your ${thk2(tP,v)} sheet. Screw holes (${h} fingers × 2): 4.5 mm for M4, countersunk from the top, 5/16" and 7/8" in from the finger edge, centred on every other ${f2(D.fw)}" strip starting at the front. You can also mark them from the fingers at assembly.`},
+  {name:'Right tray solid (free end)',qty:1,t:tP,rab:thk2(tP/2,v),stock:tS,L:S,W:dp,view:'Top face. Front edge at the top, finger edge on the left, free end on the right.',
    out:[[0,0,0],[S-1,0,BU],[S,1,0],[S,dp-1,BU],[S-1,dp,0],[0,dp,0]],
    lines:[{l:'RABBET',a:[RT,0],b:[RT,dp]}],circ:holes([0.3125,0.875],1),
    dims:[{a:[0,0],b:[S,0],ax:'x',at:-0.6},{a:[S,0],b:[S,dp],ax:'y',at:S+0.6},{a:[0,dp],b:[RT,dp],ax:'x',at:dp+0.6}],
    note:`Far corners 1" radius. Same rabbet underneath along the finger edge (dashed), mirrored. Screw holes for the other ${h} fingers, on the strips the left solid skips.`+(D.sup?' The far-arm foot screws on underneath: locate it at assembly.':'')},
-  {name:'Saddle top plate',qty:1,stock:'3/4" Baltic birch',L:SL,W:Wd,view:'Top face. Front of the arm on the left, outside of the arm at the bottom.',
+  {name:'Saddle top plate',qty:1,t:sP,stock:sS,L:SL,W:Wd,view:'Top face. Front of the arm on the left, outside of the arm at the bottom.',
    out:[[0.5,0,0],[SL,0,0],[SL,Wd,0],[0.5,Wd,BU],[0,Wd-0.5,0],[0,0.5,BU]],
    lines:[],circ:[{l:'POCKET',x:sy,y:sx,r:4.625/2}],poly:[{l:'POCKET',pts:sq(sy,sx,4.125/2)}],
    dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,Wd],ax:'y',at:SL+0.6},{a:[0,Wd],b:[sy,sx],ax:'x',at:Wd+0.6},{a:[0,0],b:[sy,sx],ax:'y',at:-0.6}],
-   note:`Front corners 1/2" radius. Stepped pocket from the top, centred ${f2(sy)}" back from the front and 2.25" in from the outer edge (1.5" in from the outside of the arm): 4-5/8" round × 3/16" deep for the swivel disc, then 4-1/8" square × 5/16" deeper for the bearing, leaving 1/4" of plywood under it.`},
-  {name:'Saddle outer leg',qty:1,stock:'3/4" Baltic birch',L:SL,W:6.75,view:'Outside face. Front of the arm on the left, bottom edge at the bottom.',
-   out:[[1,0,0],[SL,0,0],[SL,6.75,0],[0,6.75,0],[0,1,BU]],lines:[],circ:[],
-   dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,6.75],ax:'y',at:SL+0.6}],
+   note:`Front corners 1/2" radius. Stepped pocket from the top, centred ${f2(sy)}" back from the front and ${f2(sx)}" in from the outer edge (1.5" in from the outside of the arm): 4-5/8" round × 3/16" deep for the swivel disc, then 4-1/8" square × 5/16" deeper for the bearing, leaving ${thk2(sP-0.5,v)} of plywood under it.`},
+  {name:'Saddle outer leg',qty:1,t:sP,stock:sS,L:SL,W:6+sP,view:'Outside face. Front of the arm on the left, bottom edge at the bottom.',
+   out:[[1,0,0],[SL,0,0],[SL,6+sP,0],[0,6+sP,0],[0,1,BU]],lines:[],circ:[],
+   dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,6+sP],ax:'y',at:SL+0.6}],
    note:'Hangs down the outside of the arm. Front bottom corner 1" radius. Rubber goes on the inside face.'},
-  {name:'Saddle inner leg',qty:1,stock:'3/4" Baltic birch',L:SL,W:D.inner,view:'Seat-side face. Front of the arm on the left, bottom edge at the bottom.',
+  {name:'Saddle inner leg',qty:1,t:sP,stock:sS,L:SL,W:D.inner,view:'Seat-side face. Front of the arm on the left, bottom edge at the bottom.',
    out:[[0,0,0],[SL,0,0],[SL,D.inner,0],[0,D.inner,0]],lines:[],circ:[],
    dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,D.inner],ax:'y',at:SL+0.6}],
    note:`Drops down the inside of the arm (${f2(v.gap)}" of room). Rubber goes on the arm-side face.${bev}`}];
@@ -1036,7 +1063,7 @@ function plyDXF(D){const P=plyParts(D),o=[],g=(c,x)=>o.push(c,x),n=x=>(+x).toFix
   const y0=oy-p.W;pl('OUTLINE',p.out,ox,y0);for(const q of p.poly||[])pl(q.l,q.pts,ox,y0);
   for(const ln of p.lines){g(0,'LINE');g(8,ln.l);g(10,n(ox+ln.a[0]));g(20,n(y0+ln.a[1]));g(30,'0.0');g(11,n(ox+ln.b[0]));g(21,n(y0+ln.b[1]));g(31,'0.0')}
   for(const c of p.circ){g(0,'CIRCLE');g(8,c.l);g(10,n(ox+c.x));g(20,n(y0+c.y));g(30,'0.0');g(40,n(c.r))}
-  tx(p.name,ox,oy+0.75,0.3);tx(`${p.stock}, qty ${p.qty}, ${f2(p.L)} x ${f2(p.W)} in`,ox,oy+0.3,0.2);
+  tx(p.name,ox,oy+0.75,0.3);tx(`${p.stock}, qty ${p.qty}, ${f2(p.L)} x ${f2(p.W)} in${p.rab?', rabbet '+p.rab+' deep underneath':''}`,ox,oy+0.3,0.2);
   ox+=p.L+GAP;rowH=Math.max(rowH,p.W)});
  g(0,'ENDSEC');g(0,'EOF');return o.join('\n')+'\n'}
 // jsPDF loads only when someone asks for a PDF
@@ -1054,10 +1081,10 @@ async function plyPDF(D){const{jsPDF}=await loadPDF(),doc=new jsPDF({unit:'in',f
  doc.setFillColor(...ink);doc.rect(0,0,PW,0.95,'F');doc.setFillColor(...pink);doc.rect(0,0.95,PW,0.05,'F');
  doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text(T("Arm's Reach plywood cut list"),M,0.6);
  let y=1.35;font('normal',10);col(ink);
- const sum=T(`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}". All sizes in inches, length × width.`);
+ const sum=T(`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}". Plywood as measured: tray ${thk2(D.tP,v)}, saddle ${thk2(D.sP,v)}. All sizes in inches, length × width.`);
  for(const l of doc.splitTextToSize(sum,CW)){doc.text(l,M,y);y+=0.18}
  y+=0.08;doc.setDrawColor(...pink);doc.setLineWidth(0.02);doc.setFillColor(255,240,248);
- const warn=doc.splitTextToSize(T('Design theory, not built yet. Check every size against your own chair before you cut, and print the fit tests before the fingers.'),CW-0.3);
+ const warn=doc.splitTextToSize(T('Design theory, not built yet. Check every size against your own chair, and the thickness of your own plywood, before you cut, and print the fit tests before the fingers.'),CW-0.3);
  doc.rect(M,y,CW,warn.length*0.17+0.2,'FD');font('bold',9.5);col([140,20,80]);warn.forEach((l,i)=>doc.text(l,M+0.15,y+0.25+i*0.17));y+=warn.length*0.17+0.45;
  const cols=[['Part',1.55],['Qty',0.4],['Stock',1.15],['Size (L × W)',1.15],['Notes',CW-4.25]];
  const head=()=>{doc.setFillColor(...pur);doc.rect(M,y,CW,0.28,'F');font('bold',9);doc.setTextColor(255,255,255);let x=M+0.06;for(const[c,w]of cols){doc.text(T(c),x,y+0.19);x+=w}y+=0.36};
@@ -1110,7 +1137,7 @@ $('plydxf').onclick=()=>{try{save(new Blob([plyDXF(D)],{type:'application/dxf'})
 $('plypdf').onclick=async()=>{const b=$('plypdf'),t=b.textContent;b.disabled=true;b.textContent='Building PDF…';try{await save(await plyPDF(D),'arms-reach-cut-list.pdf','plynote')}catch(e){$('plynote').textContent='Could not build the PDF: '+e.message}finally{b.disabled=false;b.textContent=t}};
 /* ---------- more PDFs (hardware list, build sheet, assembly guide) and the build package ZIP ---------- */
 const pdfT=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u2010-\u2012\u2212]/g,'-').replace(/≈/g,'~').replace(/[→›]/g,'>').replace(/★/g,'*').replace(/[^\x20-\xFF\u2013\u2014\u2022]/g,'');
-const sumLine=D=>`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(D.v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}", mounted on the ${D.v.side==='L'?'left':'right'} arm (as seated). ${D.sup?'Supported on the far arm':'Cantilevered (no far-arm support)'}.`;
+const sumLine=D=>`Made ${new Date().toLocaleDateString()} from your design: arm top ${f2(D.H)}", mount arm ${f2(D.aM)}" wide, tray ${f2(D.Lc)}" stowed and ${f2(D.Lt)}" deployed, ${f2(D.v.depth)}" deep, ${D.n} fingers at ${f2(D.fw)}", ${thk2(D.tP,D.v)} tray plywood and ${thk2(D.sP,D.v)} saddle plywood, mounted on the ${D.v.side==='L'?'left':'right'} arm (as seated). ${D.sup?'Supported on the far arm':'Cantilevered (no far-arm support)'}.`;
 const NOTBUILT='Design theory, not built yet. Nobody has built an Arm\'s Reach, so check every size against your own chair and parts, and print the fit tests before the fingers.';
 // one look for every PDF: indigo title band, purple rules, pink warning box, page footer
 async function pdfKit(title,what){const{jsPDF}=await loadPDF(),doc=new jsPDF({unit:'in',format:'letter'}),PW=8.5,PH=11,M=0.5,CW=PW-2*M,T=pdfT;
@@ -1228,14 +1255,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button.pkg
 /* ---------- STEP files: CadQuery commands, make_step.py for the package, and the local helper (cad/serve.py) ---------- */
 const r4=x=>String(Math.round(x*1e4)/1e4);
 // fingers.py options for this design: one list for the commands, make_step.py and the helper
-function stepArgs(D){const v=D.v;return['--length',r4(D.F),'--pitch',r4(D.fw),'--clearance',r4(D.clr),'--overlap',r4(D.ov),'--angle',r4(+v.dvA),'--depth',r4(+v.dvD),'--fillet',r4(+v.dvR),'--rod',r4(D.rodOn?D.rodD:0),'--rod-method',v.rodM,'--side',v.side]}
+function stepArgs(D){const v=D.v;return['--length',r4(D.F),'--pitch',r4(D.fw),'--thickness',r4(D.tMM),'--clearance',r4(D.clr),'--overlap',r4(D.ov),'--angle',r4(+v.dvA),'--depth',r4(+v.dvD),'--fillet',r4(+v.dvR),'--rod',r4(D.rodOn?D.rodD:0),'--rod-method',v.rodM,'--side',v.side]}
 // parts.py input: printed part sizes (mm) and the plywood geometry (inches) for this design
 function stepSpec(D){const A=D.acc,sd=A.stand,cp=A.cup,hex=A.key.hex,P={swivel_disc:{},knuckle_leaf:{},travel_stop:{},cord_clip:{}};
- if(D.sup){const fl=(D.v.depth-2)*25.4;P.far_arm_foot={fl,fh:(D.deck-0.5-D.H)*25.4};P.foot_shim={fl}}
+ if(D.sup){const fl=(D.v.depth-2)*25.4;P.far_arm_foot={fl,fh:(D.deck-D.tP-D.H)*25.4};P.foot_shim={fl}}
  if(A.keys){const k=A.key;P.twist_key={Lb:k.Lb,s:k.s,tb:k.tb,grip:k.grip,hex:k.hex,boss:k.boss}}
  if(sd.on&&sd.ok){['pivot','far'].forEach((n,i)=>{P['stand_riser_'+n+'_side']={h0:sd.risers[i].h0,h1:sd.risers[i].h1,hex};P['stand_stop_'+n+'_side']={back:sd.stops[i].back,lip:sd.stops[i].lip,hex}})}
  if(cp.on&&cp.ok)P.cupholder={OD:cp.OD,ID:cp.ID,base:cp.base,ht:cp.ht,hex};
- return{app:"Arm's Reach",made:new Date().toISOString(),parts:P,ply:plyParts(D).map(p=>({name:p.name,t:/3\/4/.test(p.stock)?0.75:0.5,L:p.L,W:p.W,out:p.out,lines:p.lines,circ:p.circ,poly:p.poly||[]}))}}
+ return{app:"Arm's Reach",made:new Date().toISOString(),parts:P,ply:plyParts(D).map(p=>({name:p.name,t:p.t,L:p.L,W:p.W,out:p.out,lines:p.lines,circ:p.circ,poly:p.poly||[]}))}}
 function stepCmd(D){return `# Arm's Reach STEP files for this design (needs CadQuery: pip install cadquery)
 # Run in the arms-reach folder. The files land in ./step
 mkdir step
@@ -1475,26 +1502,27 @@ function build(D){
  BALL(head,hd,4.1);CY(head,[cx0,sh[1],sh[2]],[cx0,hd[1]-3,hd[2]],1.9);
  const mech=new THREE.Group();root.add(mech);
  const cl=new THREE.Group();mech.add(cl);G.cl=cl;
- RB(cl,mat.ply,-0.75,aM+0.75,H,H+0.75,-D.SLen,0,0.5,[0,0,1,1],'cp',[0,1.5,0]);
- B(cl,mat.ply,-0.75,0,H-6,H+0.75,-D.SLen,0,'oj',[-3,0,0]);
+ const sP=D.sP;RB(cl,mat.ply,-sP,aM+sP,H,H+sP,-D.SLen,0,0.5,[0,0,1,1],'cp',[0,1.5,0]);
+ B(cl,mat.ply,-sP,0,H-6,H+sP,-D.SLen,0,'oj',[-3,0,0]);
  B(cl,mat.felt,0,0.08,H-5.5,H-0.1,-D.SLen+0.2,-0.2,'pad',[-2.2,0,0]);
  const il=new THREE.Group();il.position.set(aM,H,0);il.rotation.z=D.angle*Math.PI/180;cl.add(il);
- B(il,mat.ply,0,0.75,-D.inner,0,-D.SLen,0,'ij',[3,0,0]);
+ B(il,mat.ply,0,sP,-D.inner,0,-D.SLen,0,'ij',[3,0,0]);
  B(il,mat.felt,-0.08,0,-D.inner+0.2,-0.1,-D.SLen+0.2,-0.2,'pad',[2.2,0,0]);
- const swX=1.5,swY=H+0.75,pF=D.pF;
- B(cl,mat.stl,swX-2,swX+2,H+0.25,H+0.5625,-pF-2,-pF+2,'brg',[0,3,0]);
+ const swX=1.5,swY=H+sP,pF=D.pF;
+ B(cl,mat.stl,swX-2,swX+2,swY-0.5,swY-0.1875,-pF-2,-pF+2,'brg',[0,3,0]);
  const sw=new THREE.Group();sw.position.set(swX,swY,-pF);mech.add(sw);G.sw=sw;
- const ph=D.deck-swY,px=D.hx-swX;
+ const ph=D.piv-swY,px=D.hx-swX;
  C(sw,mat.pet,2.25,0.25,'y',0,-0.0625,0,'swp',[0,4.5,0]);
  B(sw,mat.pet,px+0.98,px+1.73,0.0625,ph+0.35,-0.8,0.8,'up',[-1,6,0]);
  C(sw,mat.stl,0.16,1.3,'x',px+1.1,ph,0,'ax',[-1,6,0]);
  const j1=new THREE.Group();j1.position.set(px,ph,0);sw.add(j1);G.j1=j1;
  C(j1,mat.pet,0.45,0.5,'x',0.67,0,0,'j1',[-2.5,7,0]);B(j1,mat.pet,0.16,0.43,-0.33,0.33,-0.41,0.41,'j1',[-2.5,7,0]);
  C(j1,mat.pet,0.4,1.9,'z',0,0,0,'j1',[-2.5,7,0]);
- const hg=new THREE.Group();j1.add(hg);G.hg=hg;
- const zf=pF,zb=pF-v.depth,tT=0.5,SL=D.S,F=D.F,L0=D.Lc;
- for(const z of[1.6,-1.6])C(hg,mat.pet,0.4,1.2,'z',0,0,z,'tk',[-2,8,0]);
- C(hg,mat.stl,0.16,4.4,'z',0,0,0,'tk',[-2,8,0]);
+ // hgA turns about the J3 axis; the tray (hg) sits so its underside rests on the swivel disc whatever the plywood
+ const hgA=new THREE.Group();j1.add(hgA);G.hg=hgA;const hg=new THREE.Group();hg.position.y=D.deck-D.piv;hgA.add(hg);
+ const zf=pF,zb=pF-v.depth,tT=D.tP,SL=D.S,F=D.F,L0=D.Lc;
+ for(const z of[1.6,-1.6])C(hgA,mat.pet,0.4,1.2,'z',0,0,z,'tk',[-2,8,0]);
+ C(hgA,mat.stl,0.16,4.4,'z',0,0,0,'tk',[-2,8,0]);
  B(hg,mat.ply,1.8,SL-1.25,-tT,0,zb,zf,'sl',[0,6,0]);B(hg,mat.ply,SL-1.25,SL,-tT/2,0,zb,zf,'sl',[0,6,0]);
  RB(hg,mat.ply,0.05,1.8,-tT,0,1.0,zf,0.5,[0,0,0,1],'sl',[0,6,0]);
  RB(hg,mat.ply,0.05,1.8,-tT,0,zb,-1.0,0.5,[1,0,0,0],'sl',[0,6,0]);
@@ -1537,10 +1565,10 @@ function build(D){
   const d=document.createElement('div');d.className='lbl dim';d.textContent=txt;stage.appendChild(d);dimL.push({d,o:root,v:new THREE.Vector3((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),ln,cond})};
  const cx=aM+v.inside/2,dep=()=>st.pos>1.9&&st.pos<2.25;
  DL([cx-3,0,2.5],[cx-3,D.deck,2.5],`Deck ${f2(D.deck)}"`,dep);
- DL([cx+3,H-v.thighClr,2.5],[cx+3,D.deck-0.5,2.5],`Thigh ${f2(D.thigh)}"`,dep);
+ DL([cx+3,H-v.thighClr,2.5],[cx+3,D.deck-D.tP,2.5],`Thigh ${f2(D.thigh)}"`,dep);
  if(D.sup)DL([farIn,H+0.3,2.5],[farIn+D.bearing,H+0.3,2.5],`On arm ${f2(D.bearing)}"`,()=>dep()&&st.ext>0.95);
- DL([D.hx-1.5,0,1],[D.hx-1.5,D.deck-D.Lc,1],`Floor ${f2(D.stowF)}"`,()=>st.pos<0.05);
- DL([D.hx-2.5,H,1],[D.hx-2.5,D.deck,1],`Pivot +${f2(D.deck-H)}"`,()=>st.pos<1.05);
+ DL([D.hx-1.5,0,1],[D.hx-1.5,D.piv-D.Lc,1],`Floor ${f2(D.stowF)}"`,()=>st.pos<0.05);
+ DL([D.hx-2.5,H,1],[D.hx-2.5,D.piv,1],`Pivot +${f2(D.piv-H)}"`,()=>st.pos<1.05);
  root.scale.x=v.side==='L'?-1:1;root.position.x=v.side==='L'?farOut:0;
  ctl.target.set(farOut/2,H-2,-6);
  labels=[['Saddle',cl,new THREE.Vector3(-0.4,H-5,-D.SLen+1)],['Swivel disc',sw,new THREE.Vector3(2.2,0.1,-2.5)],['Flip pivot',sw,new THREE.Vector3(px+0.9,ph+0.9,0)],['Sliding fingers',hg,new THREE.Vector3(SL+Math.min(4,F/2),0,zb)],[D.sup?'Foot':'Free end',rc,new THREE.Vector3(L0-0.75,D.sup?-1.6:0,zb+1)]].map(([s,o,p])=>{const d=document.createElement('div');d.className='lbl';d.textContent=s;stage.appendChild(d);return{d,o,v:p}});
@@ -1733,7 +1761,7 @@ const hole=(x,y,r)=>{const h=new THREE.Path();h.absarc(x,y,r,0,Math.PI*2,false);
 function rodHole(rh,zc,tear){const h=new THREE.Path();h.moveTo(rh,zc);h.absarc(0,zc,rh,0,-Math.PI,true);if(tear){h.lineTo(-rh*0.7071,zc+rh*0.7071);h.lineTo(0,zc+rh*1.4142);h.lineTo(rh*0.7071,zc+rh*0.7071)}else{h.lineTo(-rh,zc+rh);h.lineTo(rh,zc+rh)}h.lineTo(rh,zc);return h}
 // lock: {holes:[{x, aMin}]} pin holes across the finger (x mm from the body start, aMin = where a blind hole stops, -Infinity = through).
 // A lock finger always seals its rod in at a print pause (the pin hole would block an open bore), and a through hole stops the rod short of it.
-function fingerGeo(clr,Lin,Rin,holes,lock){const fw=D.fw*IN,t=0.5*IN,w=fw-clr,zc=t/2,L=Lin*IN,R=Rin*IN,out=[];
+function fingerGeo(clr,Lin,Rin,holes,lock){const fw=D.fw*IN,t=D.tMM,w=fw-clr,zc=t/2,L=Lin*IN,R=Rin*IN,out=[];
  const dv=dvProfile(D.v.dvA,D.v.dvD,D.v.dvR,clr),pts=filletPts(...dvSection(w,dv,clr),6);
  const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));
  const rod=holes&&D.rodOn,bore=D.v.rodM==='bore'&&!lock,HS=lock?lock.holes:[],r=D.lock.r,N=6;
@@ -1784,7 +1812,7 @@ function cupGeo(c){const ro=c.OD/2,ri=c.ID/2,disc=()=>{const s=new THREE.Shape()
  out.push(lay(cs,c.base+15,c.base+c.ht));return out}
 // plywood parts as printable solids (mm, top face up): layers split where the rabbet and the pockets start, screw holes through
 const plyName=p=>'plywood_'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-function plyGeo(p){const t=(/3\/4/.test(p.stock)?0.75:0.5)*IN,L=p.L*IN,B=1e3,V=(x,y)=>new THREE.Vector2(x,y);
+function plyGeo(p){const t=p.t*IN,L=p.L*IN,B=1e3,V=(x,y)=>new THREE.Vector2(x,y);
  const outline=()=>new THREE.Shape(bulgePts(p.out,16).map(([x,y])=>V(x*IN,y*IN)));
  // half-step start: no vertex level with the circle's centre, where it could line up with an outline edge and trip the triangulator
  const circ=(x,y,r,n)=>{const o=[];for(let i=0;i<n;i++){const a=(i+0.5)/n*2*Math.PI;o.push(V(x+r*Math.cos(a),y+r*Math.sin(a)))}return o};
@@ -1792,7 +1820,7 @@ function plyGeo(p){const t=(/3\/4/.test(p.stock)?0.75:0.5)*IN,L=p.L*IN,B=1e3,V=(
  const drill=p.circ.filter(c=>c.l==='DRILL').map(c=>circ(c.x*IN,c.y*IN,c.r*IN,24));
  const pockC=p.circ.filter(c=>c.l==='POCKET').map(c=>circ(c.x*IN,c.y*IN,c.r*IN,96)),pockP=(p.poly||[]).filter(q=>q.l==='POCKET').map(q=>q.pts.map(([x,y])=>V(x*IN,y*IN)));
  const rab=p.lines.filter(l=>l.l==='RABBET').map(l=>{const x=l.a[0]*IN;return x>L/2?rect(x,-B,L+B,B):rect(-B,-B,x,B)});
- const zr=0.25*IN,zc=t-0.1875*IN,zp=t-0.5*IN,zs=[0,t];if(rab.length)zs.push(zr);if(pockC.length)zs.push(zc);if(pockP.length)zs.push(zp);
+ const zr=t/2,zc=t-0.1875*IN,zp=t-0.5*IN,zs=[0,t];if(rab.length)zs.push(zr);if(pockC.length)zs.push(zc);if(pockP.length)zs.push(zp);
  const Z=[...new Set(zs)].sort((a,b)=>a-b),out=[];
  for(let i=0;i<Z.length-1;i++){const m=(Z[i]+Z[i+1])/2,clips=[...drill,...(m<zr?rab:[]),...(m>zc?pockC:[]),...(m>zp?pockP:[])];
   for(const sh of clips.length?shapeMinus(outline(),clips):[outline()])out.push(lay(sh,Z[i],Z[i+1]))}
@@ -1809,10 +1837,10 @@ function stlParts(){const v=D.v,P={};
  P.swivel_disc=()=>{const R=2.25*IN,s=new THREE.Shape();s.absarc(0,0,R,0,Math.PI*2,false);s.holes.push(hole(R-12,0,4.1));
   const sl=new THREE.Path(),rr=R-20,hw=3.4;sl.absarc(0,0,rr+hw,Math.PI*0.6,Math.PI*1.1,false);sl.absarc(rr*Math.cos(Math.PI*1.1),rr*Math.sin(Math.PI*1.1),hw,Math.PI*1.1,Math.PI*0.1,true);sl.absarc(0,0,rr-hw,Math.PI*1.1,Math.PI*0.6,true);sl.absarc(rr*Math.cos(Math.PI*0.6),rr*Math.sin(Math.PI*0.6),hw,Math.PI*1.6,Math.PI*0.6,true);s.holes.push(sl);
   return[ext(s,0.25*IN)]};
- const fl=(v.depth-2)*IN,fwid=1.5*IN,fh=(D.deck-0.5-D.H)*IN,fhol=[[fl*0.2,fwid/2,2.2],[fl*0.8,fwid/2,2.2]];
+ const fl=(v.depth-2)*IN,fwid=1.5*IN,fh=(D.deck-D.tP-D.H)*IN,fhol=[[fl*0.2,fwid/2,2.2],[fl*0.8,fwid/2,2.2]];
  if(D.sup){P.far_arm_foot=()=>[ext(rrect(fl,fwid,4,fhol),fh)];P.foot_shim=()=>[ext(rrect(fl,fwid,4,fhol),3.175)]}
  P.knuckle_leaf=()=>[ext(dShape(0.45*IN,1.2*IN,AX),30)];
- P.pivot_upright_old=()=>{const h=(D.deck-D.H-0.8125)*IN,r=0.8*IN,s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h);s.absarc(0,h,r,0,Math.PI,false);s.lineTo(-r,0);s.holes.push(hole(0,h,AX));s.holes.push(hole(-r*0.55,h*0.15+3,2.2));s.holes.push(hole(r*0.55,h*0.15+3,2.2));return[ext(s,0.75*IN)]};
+ P.pivot_upright_old=()=>{const h=(D.piv-D.H-D.sP-0.0625)*IN,r=0.8*IN,s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h);s.absarc(0,h,r,0,Math.PI,false);s.lineTo(-r,0);s.holes.push(hole(0,h,AX));s.holes.push(hole(-r*0.55,h*0.15+3,2.2));s.holes.push(hole(r*0.55,h*0.15+3,2.2));return[ext(s,0.75*IN)]};
  P.travel_stop=()=>[ext(rrect(19,12.7,2,[[9.5,6.35,2.25]]),10)];
  P.cord_clip=()=>{const s=new THREE.Shape(),R1=9.5,R0=4,a0=Math.PI*0.35,a1=Math.PI*1.65;s.absarc(0,R1,R1,a0-Math.PI/2+Math.PI/2,a1,false);s.absarc(0,R1,R0,a1,a0,true);
   const tab=new THREE.Shape();tab.moveTo(-19,-4);tab.lineTo(19,-4);tab.lineTo(19,0.5);tab.lineTo(-19,0.5);tab.lineTo(-19,-4);tab.holes.push(hole(-13,-1.75,2.2));tab.holes.push(hole(13,-1.75,2.2));
@@ -1833,7 +1861,7 @@ function dlButtons(){if(!EXP){$('dl').innerHTML='<span class="sub">The STL expor
  const names=stlNames();
  $('dl').innerHTML='<button class="pvall" data-v="'+names[0]+'">👁 Preview parts in 3D</button>'+(window.JSZip?'<button class="all" data-all="1">Download all STLs (ZIP)</button>':'')+names.map(n=>`<span class="pp"><button data-v="${n}" class="pvb" aria-label="Preview ${n.replace(/_/g,' ')} in 3D" title="Preview in 3D">👁</button><button data-n="${n}" title="Download STL">${n.replace(/_/g,' ')} <span aria-hidden="true">⬇</span></button></span>`).join('')}
 $('dl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
- try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('arms-reach-chair.json',designFile());z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers use ${D.clr} mm clearance and a ${D.dv.a}° dovetail, ${r2(D.dv.d)} mm deep with ${r2(D.dv.r)} mm fillets; print the fit tests first. arms-reach-chair.json is your design: open it on the Your chair tab to get these settings back.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
+ try{if(b.dataset.all){const z=new JSZip();for(const n of stlNames())z.file(n+'.stl',stlOf(n));z.file('arms-reach-chair.json',designFile());z.file('README.txt',`Arm's Reach printed parts (mm). Generated from: arm ${D.H}", mount arm ${D.aM}", inside ${D.v.inside}", stowed ${r2(D.Lc)}", deployed ${r2(D.Lt)}", ${D.n} fingers at ${r2(D.fw)}". Fingers are ${r2(D.tMM)} mm thick to match your tray plywood and use ${D.clr} mm clearance and a ${D.dv.a}° dovetail, ${r2(D.dv.d)} mm deep with ${r2(D.dv.r)} mm fillets; print the fit tests first. arms-reach-chair.json is your design: open it on the Your chair tab to get these settings back.`);save(await z.generateAsync({type:'blob'}),'arms-reach-parts.zip')}
   else save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('dlnote').textContent='Could not build that part: '+err.message}};
 dlButtons();window.__dlKey=stlNames().join();
 stlAll=()=>stlNames().map(n=>[n,stlOf(n)]);

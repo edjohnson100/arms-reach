@@ -28,13 +28,13 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 | **Saddle** | A plywood U with rubber faces that friction-fits over the arm. No clamps, no screws in the furniture. |
 | **Swivel** | A 4" lazy-susan bearing under a printed disc, so the tray swings away when you stand up. |
 | **Two-axis pivot** | A printed clevis and upright: J1 flips the tray up, J3 lowers it across your lap. |
-| **Sliding fingers** | Interleaved PETG fingers locked by a captive dovetail on their side faces (angle, depth and fillet are adjustable), half-lapped into ½" Baltic birch ends. Optional stainless rods for cantilevered setups. |
+| **Sliding fingers** | Interleaved PETG fingers locked by a captive dovetail on their side faces (angle, depth and fillet are adjustable), half-lapped into ½" Baltic birch ends (or whatever your sheet really measures). Optional stainless rods for cantilevered setups. |
 
 ![Exploded view](docs/images/exploded.jpg)
 
 ## Using the configurator
 
-1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
+1. **Your chair** — pick the template closest to your chair (box arm, track arm, overstuffed, rolled, sloped top, open wood arm), then enter your measurements, including the real thickness of your plywood in inches or mm: the fingers and their rabbet joint are sized to it. The checks below the form tell you whether the tray reaches the far arm or needs a support leg.
 2. **Model** — play the full motion, explode it, switch camera views, show dimensions. Below the model, **Accessories** adds twist-lock add-ons (a laptop stand and a cupholder so far) that lock into the open slots between the fingers, with STLs sized to your tray.
 3. **Materials** — hardware (download it as a printable PDF checklist), STLs of the plywood parts for anyone who would rather print the whole tray, plywood cut list (download it as a PDF with a dimensioned drawing of every part, or as a DXF for a CNC or a Fusion sketch), and print list with STL downloads generated for your chair. A built-in 3D previewer lets you orbit each part on your printer's bed, check its size and weight, and slice through it to see the dovetail joint and rod channel.
 4. **Build** — an illustrated, IKEA-style assembly guide: twelve steps, each with a picture drawn from your design (new parts in yellow), a parts list and numbered instructions. Download the guide as a PDF with one step per page, and the build sheet as a PDF or Markdown.
@@ -67,10 +67,10 @@ Every build package also has a `cad` folder with the scripts, a `make_step.py` a
 The STEP files in the repo are sized for the default chair (Ed's recliner: 10 fingers, 40° dovetail 3 mm deep, 0.5 mm fillets, 3/16" rods). To run the scripts by hand:
 
 ```bash
-python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --rod 4.7625 --rod-method pause --overlap 3 --side L
+python cad/fingers.py out --angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --thickness 12.7 --rod 4.7625 --rod-method pause --overlap 3 --side L
 ```
 
-`--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--clearance` is the side clearance from your fit test, in mm (the site takes any value from 0 to 0.5 in 0.01 mm steps). `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
+`--angle`, `--depth` and `--fillet` set the dovetail (degrees, mm, mm; a fillet of 0 gives sharp corners). `--thickness` is the measured thickness of your tray plywood in mm (9 to 19.05), which the fingers match. `--clearance` is the side clearance from your fit test, in mm (the site takes any value from 0 to 0.5 in 0.01 mm steps). `--rod` is the stiffener rod diameter in mm (0 = none; 3/16" = 4.7625). The STL downloads on the site's Materials tab are always sized to your measurements.
 
 ## Build it carefully
 

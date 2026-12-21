@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.22.0 — 2026-12-21
+
+- **Real plywood thicknesses (Ed's ask):** Your chair › Tray has two new inputs, **Tray plywood thickness** and **Saddle plywood thickness**. Type what your calipers say, in inches or millimetres. Typing 12 in inch mode is read as 12 mm. The unit you pick is remembered and carried by share links and design files
+- **The rabbet joint follows your sheet:** the fingers print as thick as the tray plywood, the finger root and the rabbet are each half of it, so the tray ends and fingers sit flush top and bottom. The fit tests, rod channel and print pause layer, lock fingers, twist key grip, M4 screw length, sag estimate, foot and deck height all follow too. The dovetail keeps its flank shape and clearance; only the neck gets thicker or thinner
+- **The saddle follows its own sheet:** top plate width, outer leg height, swivel pocket position and the plywood left under the bearing
+- The cut list, its PDF and DXF, the assembly guide, build sheet, plywood STLs, STEP files, Fusion parameters and MCP prompt all use the measured thicknesses. New Fusion parameters `TrayRabbetDepth` and `PivotAboveSwivelDisc`; `PivotRise` and `DeckTopHeight` are now expressions of the plywood thicknesses
+- New check, Tray plywood and rabbet, with the rabbet depth to cut. Warnings for tray plywood too thin for a 5.7 mm heat-set insert, and saddle plywood too thin under the swivel pocket
+- `cad/fingers.py` has `--thickness` (mm), and `cad/parts.py` cuts the rabbet at half the sheet
+- The defaults are still a true 1/2" and 3/4", so every STL for the default chair is byte-for-byte the same, and older links, design files and saved settings open as before
 ## 1.21.2 — 2026-12-21
 
 - **Steadier scrolling (Ed's ask):** the yellow Design theory disclaimer is now a slim strip pinned to the very top of the page, above the header, on every tab. It stays the same size and in the same place whether the header is full or collapsed. The header still collapses as you scroll, but the page keeps room for its full height, so the content no longer jumps when it shrinks or grows. New wording: "Design theory — not built yet. Nothing here is built or tested. All numbers are estimates."

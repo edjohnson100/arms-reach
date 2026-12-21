@@ -174,11 +174,11 @@ def plywood(p):
     L = num(p["L"], 0, 200) * IN
     part = outline(p["out"], t)
     big = 1000.0
-    for ln in p.get("lines", []):  # rabbet underneath, from the line to the nearer end, 1/4" deep
+    for ln in p.get("lines", []):  # rabbet underneath, from the line to the nearer end, half the sheet deep
         if ln.get("l") != "RABBET":
             continue
         x = num(ln["a"][0]) * IN
-        part = part.cut(box(x, -big, L + big, big, -1, 0.25 * IN) if x > L / 2 else box(-big, -big, x, big, -1, 0.25 * IN))
+        part = part.cut(box(x, -big, L + big, big, -1, t / 2) if x > L / 2 else box(-big, -big, x, big, -1, t / 2))
     for c in p.get("circ", []):
         x, y, r = num(c["x"]) * IN, num(c["y"]) * IN, num(c["r"], 0, 20) * IN
         if c.get("l") == "POCKET":  # swivel disc pocket, 3/16" deep from the top
