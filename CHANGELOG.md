@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.1 — 2026-12-21
+
+- **Upholstery moved to Your chair (Ed's ask):** Chair upholstery now sits on the Your chair tab, right after Arm shape, so you set up the chair's look where you set up the chair. It's no longer on the Model tab. It still only changes the 3D chair, and it hides when the 3D model can't show
 ## 1.21.0 — 2026-12-21
 
 - **Chair upholstery (Ed's ask):** Model tab › Chair upholstery picks the chair's finish (Fabric, Leather or Microsuede) and colour (nine swatches plus a colour picker). Fabric is the woven look from before, leather is smooth with a soft sheen and a fine pebble grain, microsuede is matte and fine. Looks only: nothing about the tray changes. It's remembered in your browser (`recliner-tray-chair`), and share links (`k`) and design files (`upholstery`) carry it; older links and files open in the default stone fabric

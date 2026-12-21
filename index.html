@@ -112,7 +112,6 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
       </div>
       <div class="ctl"><span class="clab" id="dispL">Tray parts</span><div class="seg" id="disp" role="group" aria-labelledby="dispL"><button type="button" data-m="shaded" aria-pressed="true" class="on">Shaded</button><button type="button" data-m="edges" aria-pressed="false">Edges</button><button type="button" data-m="wire" aria-pressed="false">Wireframe</button></div></div>
       <div class="ctl"><label for="fcol">Finger filament <span id="fcolv"></span></label><div class="fcol"><input type="color" id="fcol" value="#2e3035"><div class="sw" id="sw" role="group" aria-label="Common filament colours"></div></div></div>
-      <div class="ctl"><span class="clab" id="upL">Chair upholstery <span id="upv"></span></span><div class="seg" id="upf" role="group" aria-labelledby="upL"><button type="button" data-f="fabric">Fabric</button><button type="button" data-f="leather">Leather</button><button type="button" data-f="suede">Microsuede</button></div><div class="fcol"><input type="color" id="ucol" value="#bab3aa" aria-label="Chair colour"><div class="sw" id="usw" role="group" aria-label="Common upholstery colours"></div></div></div>
       <p id="dimhint" class="sub" hidden style="margin:0;font-size:14px">Dimensions appear in the Stowed, Flip up and Deployed positions.</p>
       <div class="read" id="read"></div>
     </div>
@@ -179,6 +178,7 @@ legend{padding:0 6px;font-weight:500}
 .f input[type=number]{font:inherit;font-size:16px;width:100%;min-height:40px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
 .f input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);justify-self:end}
 .f span{color:var(--sub);font-size:14px}
+.f.up{grid-template-columns:minmax(0,1fr)}.f.up .ul{color:var(--ink);font-size:15px}.f.up #upv{color:var(--sub)}.no3d .f.up{display:none}
 .f.dis{opacity:.45}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acts .keep{background:var(--acc);border-color:var(--acc);color:#15231F}
@@ -505,6 +505,9 @@ const row=f=>f[3]==='sel'
  :`<div class="f" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}${f[2]?`<small>${f[2]}</small>`:''}</label><input type="number" id="i_${f[0]}" min="${f[5]}" max="${f[6]}" step="${f[7]}" inputmode="decimal"><span>${f[3]}</span></div>`;
 form.innerHTML=FIELDS.map(([g,fs])=>`<details class="blk fg" open><summary><span class="kick">${KICK[g]||'Set up'}</span><h3>${g}</h3></summary>${fs.filter(f=>!ADV.has(f[0])).map(row).join('')}${fs.some(f=>ADV.has(f[0]))?`<details class="adv" id="adv"><summary><b>Advanced: fingers and joint</b><small id="advSum"></small></summary>${fs.filter(f=>ADV.has(f[0])).map(row).join('')}</details>`:''}</details>`).join('');
 const $=id=>document.getElementById(id);
+// Chair upholstery sits right after Arm shape. Looks only, so its events stay out of the form's refresh
+$('r_style').insertAdjacentHTML('afterend',`<div class="f up" id="r_uph"><span class="ul" id="upL">Chair upholstery <span id="upv"></span><small>looks only, for the 3D chair</small></span><div class="seg" id="upf" role="group" aria-labelledby="upL"><button type="button" data-f="fabric">Fabric</button><button type="button" data-f="leather">Leather</button><button type="button" data-f="suede">Microsuede</button></div><div class="fcol"><input type="color" id="ucol" value="#bab3aa" aria-label="Chair colour"><div class="sw" id="usw" role="group" aria-label="Common upholstery colours"></div></div></div>`);
+['input','change'].forEach(t=>$('r_uph').addEventListener(t,e=>e.stopPropagation()));
 function toForm(){for(const k in DEF){if(k==='side'){$('side').value=V.side;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')e.checked=!!V[k];else e.value=V[k]}}
 toForm();
 function fromForm(){for(const k in DEF){if(k==='side'){V.side=$('side').value;continue}const e=$('i_'+k);if(!e)continue;if(e.type==='checkbox')V[k]=e.checked;else if(e.tagName==='SELECT')V[k]=e.value;else{const n=parseFloat(e.value);if(isFinite(n))V[k]=n}}
