@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.2 — 2026-12-21
+
+- **Steadier scrolling (Ed's ask):** the yellow Design theory disclaimer is now a slim strip pinned to the very top of the page, above the header, on every tab. It stays the same size and in the same place whether the header is full or collapsed. The header still collapses as you scroll, but the page keeps room for its full height, so the content no longer jumps when it shrinks or grows. New wording: "Design theory — not built yet. Nothing here is built or tested. All numbers are estimates."
+- The pink "Prototype · not yet built" chip in the header is gone, since the strip says it on every screen
+- The "print the fit test, then prototype with something cheaper than your laptop" advice now lives in the Build tab's Assembly note, next to the fit test step
 ## 1.21.1 — 2026-12-21
 
 - **Upholstery moved to Your chair (Ed's ask):** Chair upholstery now sits on the Your chair tab, right after Arm shape, so you set up the chair's look where you set up the chair. It's no longer on the Model tab. It still only changes the 3D chair, and it hides when the 3D model can't show

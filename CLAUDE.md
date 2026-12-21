@@ -27,7 +27,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 
 ## Ground rules
 
-1. **Never claim the design is tested or proven.** The "Design theory — not built yet" banner, header chip and README warning stay until Ed says his prototype works.
+1. **Never claim the design is tested or proven.** The "Design theory — not built yet" strip and README warning stay until Ed says his prototype works.
 2. **Fusion parameter names are full words in UpperCamelCase** (`ArmTopHeight`, never `ArmTopHt`). Ed searches Fusion's parameter list by partial word.
 3. **"Fit test", never "coupon."**
 4. **Keep it one self-contained `index.html`.** Libraries load from CDNs only: three.js r128 + OrbitControls + STLExporter (jsDelivr), JSZip 3.10.1 (cdnjs), jsPDF 2.5.1 (jsDelivr, loaded on demand by `loadPDF()` only when someone downloads a PDF), and clipper-lib 6.4.2 (jsDelivr, `async`; only the lock finger STLs need it, via `shapeMinus()`). No bundler, no frameworks.
@@ -43,7 +43,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 - STL parts: `stlParts()` → `stlOf(name)` (binary STL, mm, oriented for printing); `fingerGeo(clr, lengthIn, rootIn, holes)` builds fingers and fit tests. The pivot clevis/upright are embedded base64 STLs from `cad/clevis.py`.
 - Part previewer: `pvOpen(name)` in a `<dialog id="pv">`, with stencil-capped section cuts.
 - 3D is optional: `scene` and `dlRefresh` stay null when WebGL or three.js is missing (`body.no3d`). The form wiring (`refresh`, templates, listeners) sits after the 3D and STL blocks and must not depend on them. STL code runs under `if(window.THREE)`, the scene under `if(R)`.
-- Header: gains `.mini` past 90px of scroll (back under 12px); its height is in the CSS var `--hh`, which drives `.dock` top and `scroll-margin-top`. The disclaimer `.proto` is one slim line and must not be dismissible.
+- Header: `position:fixed`, with the disclaimer strip `.proto` as its first child (same size in both states, on every tab, never dismissible). It gains `.mini` past 90px of scroll (back under 12px). `--hh` is its current height (drives `.dock` top and `scroll-margin-top`); `--hpad` is its full height, set only while not mini and not mid-transition, and is the body's top padding, so collapsing never moves the content.
 - Model toggles (`#bx #bg #bl #bd #bk #bf`) have fixed labels; `.on` + `aria-pressed=true` mean shown/active.
 - Tray display: `disp` mode applies to `parts` (tagged tray meshes) only. `edgesOn()` adds an `EdgesGeometry` (25°) LineSegments child per part on demand; wire hides the mesh material. Fingers and finger roots use `mat.fing`, coloured by `#fcol`.
 - Chair upholstery (1.21.0; on Your chair since 1.21.1): row `#r_uph`, inserted after `#r_style` in the form; it stops its own input/change events so they don't run `refresh()`, and hides under `.no3d`. `LOOK`/`LOOK0`, `UPH` textures (neutral grey, tinted by `mat.chair.color`), `setLook()` swaps a fresh clone into every `cm` mesh and keeps ghost opacity. Overstuffed (`style==='pillow'`) builds the seat, front rail, back and cushions with `PB()` (finely divided rounded box, puffed per face) and adds a front pad to each arm; the crowned seat tops out at `seatTop`, never above it.
