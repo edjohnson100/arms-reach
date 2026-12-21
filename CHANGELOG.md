@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.1 — 2026-12-21
+
+- **One plain bed warning (Ed's ask):** the Trim overlap to fit my bed checkbox is gone. Fingers are always sized as you set them, and when they're too long for your bed there's one warning that says how long they are and what a bigger printer needs: a bed with that much on one side, or a square bed that takes them laid diagonally. It also says how far to lower the overlap to print them on your own bed. The extra notes under Finger overlap and in the Advanced summary are gone, and the Finger overlap check no longer repeats it
+- Older links, design files and saved settings now get the warning too instead of a quietly trimmed overlap
 ## 1.20.0 — 2026-12-21
 
 - **Finger clearance spinner (Ed's ask):** Finger clearance is now a number box from 0 to 0.50 mm in 0.01 mm steps instead of five presets, for fine-tuning between fit test pairs. The five fit test pairs stay, and a value between them adds a sixth pair at your clearance (`fit_test_0.17mm`, say). `cad/fingers.py` also runs its interference checks at your `--clearance`

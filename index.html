@@ -424,7 +424,6 @@ const FIELDS=[
  ['pivot','Pivot behind tray front','tray front sits at the arm front','in',4,2,10,0.25],
  ['fN','Finger count','auto is about 3/4" wide; fewer means wider','sel','10',[['','',[['auto','Auto'],['6','6'],['8','8'],['10','10'],['12','12'],['14','14'],['16','16'],['18','18'],['20','20'],['22','22'],['24','24']]]]],
  ['ovIn','Finger overlap','at full extension; more eases the load on the joints','in',3,2.75,4,0.25],
- ['ovFit','Trim overlap to fit my bed','off: keep the overlap you set and warn when the fingers outgrow your bed','',false],
  ['dvA','Dovetail angle','flank angle off square; 45 prints without support','°',40,15,60,1],
  ['dvD','Dovetail depth','how far the tongue sticks out','mm',3,1,4,0.1],
  ['dvR','Dovetail fillet radius','rounds every corner; 0 = sharp','mm',0.5,0,1.5,0.1],
@@ -446,7 +445,7 @@ const DEF1={armH:23.5,armL:4.5,armR:4.5,inside:22.75,flat:12,maxStow:22,pivot:4.
 // Defaults before 1.20.0: overlap was 4" (and trimmed to the bed). Links with f:2 left it out, so it fills the gap
 const DEF2={ovIn:4};
 const KEY='recliner-tray-v4';
-let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...DEF,ovFit:true,...s}}catch(e){} // saved before 1.20.0: keep trimming to the bed, as it did then
+let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...DEF,...s}}catch(e){}
 // clearance was a pick list (strings) before 1.20.0
 const FIT0=[0.1,0.15,0.2,0.3,0.4],FITC=c=>FIT0.includes(c)?FIT0:[...FIT0,c].sort((a,b)=>a-b);
 const clrOf=x=>{const n=+x;return x!==''&&x!==null&&isFinite(n)?Math.round(Math.min(0.5,Math.max(0,n))*100)/100:0.15};V.fclr=clrOf(V.fclr);
@@ -483,8 +482,6 @@ function readDesign(d){if(!d||typeof d!=='object')return null;
  const raw=d.chair||d.v,v=cleanV(raw);if(!raw||(!Object.keys(v).length&&Object.keys(raw).length))return null;
  if(!d.chair&&!(d.f>=2))for(const k in DEF1)if(!(k in v))v[k]=DEF1[k];
  if(!d.chair&&!(d.f>=3))for(const k in DEF2)if(!(k in v))v[k]=DEF2[k];
- // older links and files always trimmed the overlap to the bed, so keep that unless they say otherwise
- if(!('ovFit' in raw)&&(d.chair||!(d.f>=3)))v.ovFit=true;
  return{v,a:cleanAcc(d.accessories||d.a),c:cleanCol(d.filament||d.c)}}
 // Opening a share link: the shared chair replaces this browser's, and the old one is kept aside so "Back to mine" can restore it
 let SHARED=null;{const q=new URLSearchParams(location.search).get('chair');
@@ -495,7 +492,7 @@ let SHARED=null;{const q=new URLSearchParams(location.search).get('chair');
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 const form=document.getElementById('form');
 const KICK={Chair:'Measure',Tray:'Design','Laptop and printer':'Your gear'};
-const ADV=new Set(['fN','ovIn','ovFit','dvA','dvD','dvR','fclr','rod','rodM']);
+const ADV=new Set(['fN','ovIn','dvA','dvD','dvR','fclr','rod','rodM']);
 const row=f=>f[3]==='sel'
  ?`<div class="f" id="r_${f[0]}"><label for="i_${f[0]}">${f[1]}<small>${f[2]}</small></label><select id="i_${f[0]}" style="grid-column:2/4">${f[5].map(([lab,,os])=>(lab?`<optgroup label="${lab}">`:'')+os.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+(lab?'</optgroup>':'')).join('')}</select></div>`
  :f[3]===''&&typeof f[4]==='boolean'
@@ -556,11 +553,7 @@ function calc(v){
  let ov=Math.min(4,Math.max(2.75,isFinite(+v.ovIn)?+v.ovIn:2.75));
  let E=Math.max(0,Lt-Lc);
  const ovBed=Math.floor((fLim-1.25-E)*8)/8;
- const ovAsk=ov;
- let ovWi=-1;
- if(v.ovFit&&ov>ovBed&&ovBed>=2.75){ovWi=W.length;W.push(`Finger overlap trimmed from ${f2(ovAsk)}" to ${f2(ovBed)}" so each finger still fits your ${bX} × ${bY} mm bed. The Finger overlap box (Advanced: fingers and joint) still says ${f2(ovAsk)}", but the tray is drawn and sized with ${f2(ovBed)}".`);ov=ovBed}
- else if(v.ovFit&&ov>2.75&&ovBed<2.75)ov=2.75;
- const ovTrim=ov<ovAsk-0.001;
+ // the overlap is never trimmed to the bed (1.20.1): fingers too long for it only warn
  let F=E+ov,S=(Lc-F)/2;
  if(S<Smin){const Em=Math.max(0,Lc-2*Smin-ov);W.push(`A ${f2(Lc)}" stowed tray can only slide ${f2(Em)}" and keep 4" solid ends, so the deployed length is capped at ${f2(Lc+Em)}". Allow a longer stowed length to reach further.`);E=Em;F=E+ov;S=(Lc-F)/2;Lt=Lc+E}
  if(Lt<Lc){Lc=Lt;E=0;F=ov;S=(Lc-F)/2}
@@ -568,17 +561,11 @@ function calc(v){
  if(!sup)W.push(`The deployed tray stops ${f2(Math.max(0,-bearing))}" short of the far arm, so it will be cantilevered from the saddle alone. See the checks for the extra load.`);
  if(over>0.25)W.push(`The tray runs ${f2(over)}" past the outside of the far arm.`);
  const fmm=(F+1.25)*25.4;
- // bed that would print the overlap as typed: straight along one axis, or the smallest square that takes it corner to corner
- const fmmAsk=(E+ovAsk+1.25)*25.4,bedStraight=Math.ceil(fmmAsk+8);
- let bedSquare=bedStraight;for(let q=Math.ceil(fmmAsk/Math.SQRT2);q<bedStraight;q++)if(bedMax(q,q,fw*25.4)>=fmmAsk){bedSquare=q;break}
- const ovNeed=ovTrim||(!v.ovFit&&fmmAsk>fLim*25.4+0.01)?`${f2(ovAsk)}" needs ${Math.round(fmmAsk)} mm fingers: a bed with ${bedStraight} mm on one side, or ${bedSquare} × ${bedSquare} mm corner to corner`:'';
- if(ovWi>=0)W[ovWi]+=` To print it as set, each finger is ${Math.round(fmmAsk)} mm long and needs a bed with ${bedStraight} mm on one side, or ${bedSquare} × ${bedSquare} mm corner to corner.`;
- // bed for the fingers as they are now (differs from the above only when trimmed)
+ // bed that would print these fingers: straight along one axis, or the smallest square that takes them diagonally
  const bedNowS=Math.ceil(fmm+8);let bedNowQ=bedNowS;for(let q=Math.ceil(fmm/Math.SQRT2);q<bedNowS;q++)if(bedMax(q,q,fw*25.4)>=fmm){bedNowQ=q;break}
  const orient=fmm<=Math.max(bX,bY)-8?'straight':fmm<=fLim*25.4+0.01?'diagonal':'too long';
- const ovBig=orient==='too long'&&!v.ovFit&&ovBed>=2.75;
- if(ovBig)W.push(`Heads up: with ${f2(ov)}" of finger overlap each finger is ${Math.round(fmm)} mm long, too long for your ${bX} × ${bY} mm bed even diagonally. The fingers are sized as you set them, for a bigger printer: one with ${bedStraight} mm on one side, or ${bedSquare} × ${bedSquare} mm corner to corner. To print them yourself, tick Trim overlap to fit my bed (Advanced: fingers and joint), which uses ${f2(Math.min(ov,ovBed))}".`);
- else if(orient==='too long')W.push(`Each finger is ${Math.round(fmm)} mm long, too long for a ${bX} × ${bY} mm bed even diagonally. A bigger printer can do it (${bedNowS} mm on one side, or ${bedNowQ} × ${bedNowQ} mm corner to corner). To fit your bed, shorten the deployed length, use more (narrower) fingers, or split the fingers.`);
+ const ovBig=orient==='too long';
+ if(ovBig)W.push(`With ${f2(ov)}" of finger overlap each finger is ${Math.round(fmm)} mm long, too long for your ${bX} × ${bY} mm bed. A bigger printer can make them: it needs ${bedNowS} mm on one side, or a ${bedNowQ} × ${bedNowQ} mm bed with the fingers laid diagonally. To print them on your bed, `+(ovBed>=2.75&&ovBed<ov?`lower Finger overlap to ${f2(ovBed)}" or less.`:'shorten the stowed length or use more, narrower fingers.'));
  const SLen=Math.min(10,v.flat),pF=Math.max(2,Math.min(v.pivot,SLen-2.5,v.depth-2));
  if(v.flat<8)W.push(`Only ${f2(v.flat)}" of flat arm: the saddle gets short and will rock more easily when you swing the tray away.`);
  const inner=Math.max(1,Math.min(10,v.gap-0.5));
@@ -605,7 +592,7 @@ function calc(v){
  if(!sup&&!rodOn)W.push(`Cantilevered trays put a steady load on the PETG fingers, which slowly creep and sag. A stainless rod in each finger (3/16" or 5 mm) stops that: pick one under Finger stiffener rod.`);
  if(v.lapD>v.depth-0.5)W.push(`The laptop is ${f2(v.lapD)}" deep, about the same as or deeper than the ${f2(v.depth)}" tray. Make the tray at least ${f2(v.lapD+1)}" deep.`);
  if(lapU+v.lapW>Lt||lapU<0.5)W.push(`Centered over the seat, the laptop hangs past the end of the tray. Lengthen the tray or slide the laptop over.`);
- const o={bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,ovAsk,ovTrim,ovNeed,ovBed,ovBig,bedNowS,bedNowQ,fmmAsk,bedStraight,bedSquare,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,lock,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
+ const o={bX,bY,aM,aF,H,deck,hx,t,farIn,farOut,Lc,Lt,LtAuto,E,F,S,ov,ovBed,ovBig,bedNowS,bedNowQ,right,bearing,sup,over,n,fw,fmm,orient,SLen,pF,inner,thigh,stowF,trayWt,swingC,swingE,hold,cantM,legF,sag,lapU,sty,wedge,clr,rodOn,rodD,rodLab,rodH,rodLen,rodWallV,rodWallS,dv,lock,rodX,rodZ,rodPause,rodWt,W,angle:v.angle,v};
  o.acc=accCalc(o,ACC);return o;
 }
 
@@ -897,11 +884,11 @@ function tables(D){
   ['Stowed bottom above floor',f2(D.stowF)+'"',st(D.stowF,1,0.5,1),'Gap between the floor and the bottom of the tray when it hangs beside the chair.',['maxStow','armH']],
   ['Room beside the mount arm','1.9"','ok','How much space the hanging tray needs beside the chair, clear of a wall or table.',[]],
   ['Saddle inner leg',f2(D.inner)+'"',D.inner>4?'warn':'ok',D.inner>4?'A long leg. Recline all the way to check the cushion clears it, and expect it to lever harder on the arm when you swing the tray away.':`The leg that drops down the inside of the arm. Your room there is ${f2(D.v.gap)}", and the leg leaves 1/2" to spare.`,['gap'],'saddle'],
-  ['Finger overlap at full extension',f2(D.ov)+'"'+(D.ovTrim?` (set ${f2(D.ovAsk)}")`:''),D.ovTrim||D.ovBig?'warn':'ok',(D.ovTrim?`Trimmed from the ${f2(D.ovAsk)}" you set to ${f2(D.ov)}", the most that still lets each finger fit your ${D.bX} × ${D.bY} mm bed. To print ${f2(D.ovAsk)}" (fingers ${Math.round(D.fmmAsk)} mm long) you need a bed with ${D.bedStraight} mm on one side, or ${D.bedSquare} × ${D.bedSquare} mm corner to corner: a friend's bigger printer or a print service can do it. More (narrower) fingers or a shorter slide would also let you keep more. `:'')+`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ovBig?`. At ${f2(D.ov)}" the fingers are too long for your bed: see Finger print length`:'')+(D.ov<4&&!D.ovTrim?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn','ovFit']],
+  ['Finger overlap at full extension',f2(D.ov)+'"','ok',`How much the two sets of fingers still overlap when the tray is fully out. More overlap means each joint carries less and the tray wobbles less`+(D.ov>2.75?` (about ${pct}% of the load at 2.75")`:'')+``+(D.ov<4?'. Raise Finger overlap (up to 4") if the middle feels loose. The plywood ends get shorter.':'.'),['ovIn']],
   ['Dovetail neck',f2(D.dv.neck)+' mm',D.dv.skin>=1.55?'ok':'warn',`How thick the tongue is where it joins the finger. Thicker is stronger. It leaves ${f2(D.dv.skin)} mm of plastic above and below the groove`+(D.dv.limited?`. The depth was cut to ${f2(D.dv.d)} mm so those walls stay thick enough.`:'.'),['dvA','dvD'],'dove'],
   ['Dovetail lock',f2(D.dv.lock)+' mm',D.dv.lock>=1?(D.dv.a<40?'warn':'ok'):D.dv.lock>=0.4?'warn':'bad',(D.dv.lock<0.05?'The fingers can pull apart sideways: nothing tucks behind anything. Make the dovetail deeper or the angle steeper, or use a smaller fillet.':`How far each tongue's tip tucks behind its neighbour's lip. That overlap is what stops the fingers spreading apart. 1 mm or more is good`+(D.dv.lock<1?', and this is on the thin side.':'.'))+(D.dv.r<D.dv.rReq-0.005?` The fillet was trimmed to ${f2(D.dv.r)} mm to fit the ${f2(D.dv.d)} mm depth.`:'')+(D.dv.a<40?' Angles under 40° overhang when printed flat, so print a fit test first.':''),['dvA','dvD','dvR','fclr'],'dove'],
   ['Finger width',`${f2(D.fw)}" (${Math.round(D.fw*25.4)} mm)`,D.fw*25.4<12?'bad':D.fw*25.4<15?'warn':'ok',`${D.n} fingers, so ${D.n-1} joints share the load`+(D.fw*25.4<15?'. These are narrow: there is little plastic left beside the groove. Pick fewer fingers.':D.n<=8?'. Wide fingers print faster and slide easier, but each joint works harder and your bed fits a shorter finger.':'.'),['fN']],
-  ['Finger print length',Math.round(D.fmm)+' mm',D.orient==='too long'?'warn':'ok',D.orient==='too long'?`Too long for your ${D.bX} × ${D.bY} mm bed, even corner to corner. Fine if a friend's bigger printer or a print service makes them (${D.bedNowS} mm on one side, or ${D.bedNowQ} × ${D.bedNowQ} mm corner to corner). `+(D.ovBig?`To print them yourself, tick Trim overlap to fit my bed: it drops the overlap to ${f2(Math.min(D.ov,D.ovBed))}".`:'To print them yourself, shorten the stowed length or the overlap, or use more fingers.'):`Fits ${D.orient==='straight'?'straight':'corner to corner'} on your ${D.bX} × ${D.bY} mm bed.`,['bed','bedY','ovIn','ovFit','maxStow']],
+  ['Finger print length',Math.round(D.fmm)+' mm',D.ovBig?'warn':'ok',D.ovBig?`Too long for your ${D.bX} × ${D.bY} mm bed. A bigger printer needs ${D.bedNowS} mm on one side, or a ${D.bedNowQ} × ${D.bedNowQ} mm bed with the fingers laid diagonally.`:`Fits ${D.orient==='straight'?'straight':'diagonally'} on your ${D.bX} × ${D.bY} mm bed.`,['bed','bedY','ovIn','maxStow']],
   ...(D.rodOn?[['Rod channel walls',f2(Math.min(D.rodWallV,D.rodWallS))+' mm',st(Math.min(D.rodWallV,D.rodWallS),2.4,1.6,1),`Plastic left around the ${D.rodLab} rod. The rods make the fingers about ${D.rodX.toFixed(1)}× stiffer and stop them sagging over time.`,['rod']]]:[]),
   ['Sag under the laptop',f2(D.sag)+'"',st(D.sag,0.2,0.5,0),`How far the middle of the tray dips with your laptop on it. Under 0.2" is good. `+(D.sup?'Held at both arms.':'Held at the saddle end only.'),['lapWt','rod','inside']],
   ['Swing-away tipping, collapsed',Math.round(D.swingC)+' in-lb','ok',`The twisting load on the saddle when you swing the folded tray aside (${Math.round(D.swingE)} in-lb if you swing it out extended).`,[]],
@@ -915,9 +902,6 @@ function tables(D){
  for(const[k,ix]of Object.entries(byIn)){const r=$('r_'+k);if(!r||(k==='target'&&D.v.autoT)||(k==='rodM'&&!D.rodOn))continue;const bad=ix.some(i=>cks[i][2]==='bad'),cl=bad?'fl-bad':'fl-warn';r.classList.add(cl);
   r.querySelector('label').insertAdjacentHTML('beforeend',`<span class="flag">${ix.map(i=>`<button type="button" class="${cks[i][2]}" data-ck="${i}">⚠ ${esc(cks[i][0])}</button>`).join('')}</span>`);
   for(let d=r.closest('details');d;d=d.parentElement.closest('details'))if(!d.classList.contains('fl-bad'))d.classList.remove('fl-warn'),d.classList.add(cl)}
- // say plainly when the overlap in use isn't the one typed in the box
- if(D.ovTrim)$('r_ovIn').querySelector('label').insertAdjacentHTML('beforeend',`<small class="trim">Using ${f2(D.ov)}", not ${f2(D.ovAsk)}": trimmed so each finger fits your ${D.bX} × ${D.bY} mm bed. ${esc(D.ovNeed)}.</small>`);
- else if(D.ovBig)$('r_ovIn').querySelector('label').insertAdjacentHTML('beforeend',`<small class="trim">Bigger than your ${D.bX} × ${D.bY} mm bed: ${esc(D.ovNeed)}. Tick Trim overlap to fit my bed to print them yourself.</small>`);
  const nb=cks.filter(c=>c[2]!=='ok').length;
  $('ckh').textContent=nb?`Fit and load checks: ${nb} to look at`:'Fit and load checks: all pass';
  $('verdict').innerHTML=`<span class="chip ${D.sup?'ok':'warn'}">${D.sup?'Supported on the far arm':'Cantilevered'}</span><span>Stows at <b>${f2(D.Lc)}"</b></span><span>Deploys to <b>${f2(D.Lt)}"</b></span><span>Slides <b>${f2(D.E)}"</b></span><span>Deck <b>${f2(D.deck)}"</b> off the floor</span>`;
@@ -950,7 +934,7 @@ ${D.W.length?'\n## Warnings\n'+D.W.map(w=>'- '+w).join('\n'):''}
 `;
  $('r_target').classList.toggle('dis',!!v.autoT);$('r_rodM').classList.toggle('dis',!D.rodOn);$('i_rodM').disabled=!D.rodOn;$('i_target').disabled=!!v.autoT;$('r_slope').classList.toggle('dis',v.style!=='sloped');$('i_slope').disabled=v.style!=='sloped';
  for(const[k,on,why]of[['slope',v.style==='sloped','only for the Sloped top arm shape'],['rodM',D.rodOn,'pick a stiffener rod first'],['target',!v.autoT,'turn off auto to set this']]){const sm=$('r_'+k).querySelector('small');sm.dataset.t??=sm.textContent;sm.textContent=on?sm.dataset.t:why}
- $('advSum').textContent=`${v.fN==='auto'?'Auto':v.fN} fingers · ${D.clr.toFixed(2)} mm clearance · ${v.dvA}° dovetail${D.rodOn?' · rods':''}${D.ovTrim?` · overlap trimmed to ${f2(D.ov)}"`:D.ovBig?' · fingers too long for your bed':''}`;
+ $('advSum').textContent=`${v.fN==='auto'?'Auto':v.fN} fingers · ${D.clr.toFixed(2)} mm clearance · ${v.dvA}° dovetail${D.rodOn?' · rods':''}`;
  document.querySelectorAll('#tpl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(v.style||'box')));
  if(v.autoT)$('i_target').value=r2(D.Lt);
  accUI(D);
