@@ -112,6 +112,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
       </div>
       <div class="ctl"><span class="clab" id="dispL">Tray parts</span><div class="seg" id="disp" role="group" aria-labelledby="dispL"><button type="button" data-m="shaded" aria-pressed="true" class="on">Shaded</button><button type="button" data-m="edges" aria-pressed="false">Edges</button><button type="button" data-m="wire" aria-pressed="false">Wireframe</button></div></div>
       <div class="ctl"><label for="fcol">Finger filament <span id="fcolv"></span></label><div class="fcol"><input type="color" id="fcol" value="#2e3035"><div class="sw" id="sw" role="group" aria-label="Common filament colours"></div></div></div>
+      <div class="ctl"><span class="clab" id="upL">Chair upholstery <span id="upv"></span></span><div class="seg" id="upf" role="group" aria-labelledby="upL"><button type="button" data-f="fabric">Fabric</button><button type="button" data-f="leather">Leather</button><button type="button" data-f="suede">Microsuede</button></div><div class="fcol"><input type="color" id="ucol" value="#bab3aa" aria-label="Chair colour"><div class="sw" id="usw" role="group" aria-label="Common upholstery colours"></div></div></div>
       <p id="dimhint" class="sub" hidden style="margin:0;font-size:14px">Dimensions appear in the Stowed, Flip up and Deployed positions.</p>
       <div class="read" id="read"></div>
     </div>
@@ -454,6 +455,10 @@ const ACC0={stand:false,tilt:10,cup:false,cupD:3.25},ACCKEY='recliner-tray-acc';
 let ACC={...ACC0};try{const s=JSON.parse(localStorage.getItem(ACCKEY)||'null');if(s)ACC={...ACC0,...s}}catch(e){}
 // Finger colour lives with the 3D view, but share links and design files carry it too
 const COLKEY='recliner-tray-filament',FCOL0='#2e3035';let COL=null,colHook=null,guideHook=null,guideNow=null,stlAll=null;const GIMG=[];try{COL=localStorage.getItem(COLKEY)}catch(e){}
+// Chair upholstery (looks only): colour and finish, kept with the 3D view and carried by share links (k) and design files (upholstery)
+const LOOKKEY='recliner-tray-chair',LOOK0={c:'#bab3aa',f:'fabric'},FINS={fabric:'Fabric',leather:'Leather',suede:'Microsuede'};
+const cleanLook=s=>{const o={};if(!s||typeof s!=='object')return o;if(typeof s.c==='string'&&/^#[0-9a-f]{6}$/i.test(s.c))o.c=s.c.toLowerCase();if(s.f in FINS)o.f=s.f;return o};
+let LOOK={...LOOK0},lookHook=null;try{LOOK={...LOOK0,...cleanLook(JSON.parse(localStorage.getItem(LOOKKEY)||'null'))}}catch(e){}
 /* ---------- share links and design files ---------- */
 // A link or file holds only what differs from the defaults; everything read back is checked against each field's options and range
 const FDEF={};FIELDS.forEach(g=>g[1].forEach(f=>FDEF[f[0]]=f));
@@ -469,26 +474,26 @@ function cleanAcc(s){const o={};if(!s||typeof s!=='object')return o;
  if(isFinite(+s.tilt)&&s.tilt!==null)o.tilt=Math.min(15,Math.max(8,+s.tilt));if(isFinite(+s.cupD)&&s.cupD!==null)o.cupD=Math.min(4.5,Math.max(2,+s.cupD));return o}
 const cleanCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():null;
 const diff=(cur,def)=>{const o={};for(const k in def)if(cur[k]!==def[k])o[k]=cur[k];return o};
-function packDesign(){const d={f:3,v:diff(V,DEF)},a=diff(ACC,ACC0);if(Object.keys(a).length)d.a=a;if(COL&&COL!==FCOL0)d.c=COL;return d}
+function packDesign(){const d={f:3,v:diff(V,DEF)},a=diff(ACC,ACC0);if(Object.keys(a).length)d.a=a;if(COL&&COL!==FCOL0)d.c=COL;const k=diff(LOOK,LOOK0);if(Object.keys(k).length)d.k=k;return d}
 const b64u={enc:t=>{let b='';new TextEncoder().encode(t).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  dec:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
 const LIVE='https://armsreach.makingwithanedj.com/';
 // Links point at wherever this page is hosted, except inside a Claude artifact, where they point at the live site
 const shareBase=()=>/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)?location.origin+location.pathname:LIVE;
 const shareURL=()=>shareBase()+'?chair='+b64u.enc(JSON.stringify(packDesign()));
-function designFile(){return JSON.stringify({app:"Arm's Reach",format:1,saved:new Date().toISOString(),site:LIVE,chair:{...V},accessories:{...ACC},filament:COL||FCOL0},null,2)}
+function designFile(){return JSON.stringify({app:"Arm's Reach",format:1,saved:new Date().toISOString(),site:LIVE,chair:{...V},accessories:{...ACC},filament:COL||FCOL0,upholstery:{...LOOK}},null,2)}
 // Reads a design file, or the inside of a share link; returns null if it isn't one of ours
 function readDesign(d){if(!d||typeof d!=='object')return null;
  const raw=d.chair||d.v,v=cleanV(raw);if(!raw||(!Object.keys(v).length&&Object.keys(raw).length))return null;
  if(!d.chair&&!(d.f>=2))for(const k in DEF1)if(!(k in v))v[k]=DEF1[k];
  if(!d.chair&&!(d.f>=3))for(const k in DEF2)if(!(k in v))v[k]=DEF2[k];
- return{v,a:cleanAcc(d.accessories||d.a),c:cleanCol(d.filament||d.c)}}
+ return{v,a:cleanAcc(d.accessories||d.a),c:cleanCol(d.filament||d.c),k:cleanLook(d.upholstery||d.k)}}
 // Opening a share link: the shared chair replaces this browser's, and the old one is kept aside so "Back to mine" can restore it
 let SHARED=null;{const q=new URLSearchParams(location.search).get('chair');
  if(q!==null){try{SHARED=readDesign(JSON.parse(b64u.dec(q)))}catch(e){SHARED=null}if(!SHARED)SHARED={bad:true};
-  else{let kept=false;try{const had=localStorage.getItem(KEY);if(had){localStorage.setItem('recliner-tray-mine',JSON.stringify({v:had,a:localStorage.getItem(ACCKEY),c:localStorage.getItem(COLKEY)}));kept=true}}catch(e){}
-   SHARED.kept=kept;V={...DEF,...SHARED.v};ACC={...ACC0,...SHARED.a};COL=SHARED.c;
-   try{localStorage.setItem(ACCKEY,JSON.stringify(ACC));if(COL)localStorage.setItem(COLKEY,COL);else localStorage.removeItem(COLKEY)}catch(e){}}
+  else{let kept=false;try{const had=localStorage.getItem(KEY);if(had){localStorage.setItem('recliner-tray-mine',JSON.stringify({v:had,a:localStorage.getItem(ACCKEY),c:localStorage.getItem(COLKEY),k:localStorage.getItem(LOOKKEY)}));kept=true}}catch(e){}
+   SHARED.kept=kept;V={...DEF,...SHARED.v};ACC={...ACC0,...SHARED.a};COL=SHARED.c;LOOK={...LOOK0,...SHARED.k};
+   try{localStorage.setItem(ACCKEY,JSON.stringify(ACC));localStorage.setItem(LOOKKEY,JSON.stringify(LOOK));if(COL)localStorage.setItem(COLKEY,COL);else localStorage.removeItem(COLKEY)}catch(e){}}
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 const form=document.getElementById('form');
 const KICK={Chair:'Measure',Tray:'Design','Laptop and printer':'Your gear'};
@@ -1352,10 +1357,19 @@ const wood=(()=>{const c=document.createElement('canvas');c.width=c.height=512;c
  for(let i=0;i<140;i++){const y=Math.random()*512,a=0.04+Math.random()*0.10;g.strokeStyle=`rgba(${120+Math.random()*40|0},${80+Math.random()*30|0},40,${a})`;g.lineWidth=0.6+Math.random()*2.2;g.beginPath();
   for(let x=0;x<=512;x+=16){const yy=y+Math.sin(x/70+i)*4+Math.sin(x/23+i*3)*1.2;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;return tx})();
-const tweed=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8f8a83';g.fillRect(0,0,256,256);
- const cols=['#b9b3aa','#6a655f','#a29c93','#55514c','#c8c2b8'];for(let i=0;i<14000;i++){g.fillStyle=cols[i%5];g.globalAlpha=0.25+Math.random()*0.45;const w=1+Math.random()*2.5;g.fillRect(Math.random()*256,Math.random()*256,w,1+Math.random()*1.2)}
- g.globalAlpha=1;const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1/7,1/7);tx.anisotropy=4;return tx})();
-const mat={chair:M(0xffffff,1,{map:tweed,bumpMap:tweed,bumpScale:0.04,roughness:1}),fig:new THREE.MeshStandardMaterial({color:0x7d93b8,roughness:.6}),ply:M(0xffffff,1,{map:wood,roughness:.7}),pet:M(0x2e3035,1,{roughness:.9}),stl:new THREE.MeshStandardMaterial({color:0xc4c8cd,metalness:.75,roughness:.28}),lap:M(0x5b7cff,.12),lt:M(0xc9cbcf),scr:M(0x1b1d22),felt:M(0x444444)};
+// Upholstery textures are neutral grey, tinted by the chosen chair colour: woven fabric, pebbled leather, fine microsuede
+const cloth=draw=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');draw(g);g.globalAlpha=1;
+ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1/7,1/7);tx.anisotropy=4;return tx};
+const UPH={
+ fabric:{map:cloth(g=>{g.fillStyle='#c4c4c4';g.fillRect(0,0,256,256);const cols=['#fcfcfc','#919191','#dddddd','#747474','#ffffff'];
+  for(let i=0;i<14000;i++){g.fillStyle=cols[i%5];g.globalAlpha=0.25+Math.random()*0.45;const w=1+Math.random()*2.5;g.fillRect(Math.random()*256,Math.random()*256,w,1+Math.random()*1.2)}}),bump:0.04,r:1},
+ leather:{map:cloth(g=>{g.fillStyle='#e4e4e4';g.fillRect(0,0,256,256);
+  for(let i=0;i<60;i++){const x=Math.random()*256,y=Math.random()*256,r=10+Math.random()*30,q=g.createRadialGradient(x,y,0,x,y,r),d=Math.random()<0.5;q.addColorStop(0,d?'rgba(150,150,150,0.10)':'rgba(255,255,255,0.10)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}
+  for(let i=0;i<9000;i++){g.fillStyle=i%2?'#cfcfcf':'#f2f2f2';g.globalAlpha=0.35;g.beginPath();g.arc(Math.random()*256,Math.random()*256,0.6+Math.random()*1.1,0,7);g.fill()}}),bump:0.012,r:0.42},
+ suede:{map:cloth(g=>{g.fillStyle='#d6d6d6';g.fillRect(0,0,256,256);
+  for(let i=0;i<40;i++){g.fillStyle=i%2?'#ffffff':'#a8a8a8';g.globalAlpha=0.05;g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,20+Math.random()*40,8+Math.random()*16,Math.random()*3,0,7);g.fill()}
+  for(let i=0;i<20000;i++){g.fillStyle=i%2?'#bcbcbc':'#ececec';g.globalAlpha=0.5;g.fillRect(Math.random()*256,Math.random()*256,1,1)}}),bump:0.008,r:1}};
+const mat={chair:M(0xffffff,1,{map:UPH.fabric.map,bumpMap:UPH.fabric.map,bumpScale:0.04,roughness:1}),fig:new THREE.MeshStandardMaterial({color:0x7d93b8,roughness:.6}),ply:M(0xffffff,1,{map:wood,roughness:.7}),pet:M(0x2e3035,1,{roughness:.9}),stl:new THREE.MeshStandardMaterial({color:0xc4c8cd,metalness:.75,roughness:.28}),lap:M(0x5b7cff,.12),lt:M(0xc9cbcf),scr:M(0x1b1d22),felt:M(0x444444)};
 let fcol=COL||FCOL0;
 mat.fing=M(0x2e3035,1,{roughness:.55});mat.fing.color.set(fcol);
 let disp='shaded';try{disp=localStorage.getItem('recliner-tray-display')||'shaded'}catch(e){}
@@ -1382,6 +1396,16 @@ function SB(par,m,x0,x1,y0,y1,z0,z1,r){
  s.moveTo(c,0);s.lineTo(w-c,0);s.absarc(w-c,c,c,-Math.PI/2,0);s.lineTo(w,h-c);s.absarc(w-c,h-c,c,0,Math.PI/2);s.lineTo(c,h);s.absarc(c,h-c,c,Math.PI/2,Math.PI);s.lineTo(0,c);s.absarc(c,c,c,Math.PI,1.5*Math.PI);
  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.01,z1-z0-2*r),bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:4,curveSegments:8});
  g.translate(x0+r,y0+r,z0+r);const me=new THREE.Mesh(g,m.clone());par.add(me);return ud(me,m)}
+// Pillow box for overstuffed upholstery: a finely divided box, rounded to radius r, then puffed out by pf=[x,y,z] at the middle of each face
+function PB(par,m,x0,x1,y0,y1,z0,z1,r,pf){
+ const w=x1-x0,h=y1-y0,d=z1-z0,n=q=>Math.max(4,Math.min(36,Math.ceil(q/0.6)));r=Math.max(0.05,Math.min(r,w/2-0.01,h/2-0.01,d/2-0.01));
+ const g=new THREE.BoxGeometry(w,h,d,n(w),n(h),n(d)),p=g.attributes.position,nm=g.attributes.normal,uv=g.attributes.uv,hx=w/2-r,hy=h/2-r,hz=d/2-r,cl=(a,b)=>Math.max(-b,Math.min(b,a));
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ax=Math.abs(nm.getX(i)),ay=Math.abs(nm.getY(i));
+  uv.setXY(i,ax>0.5?z+z0:x+x0,ay>0.5?z+z0:y+y0);
+  const cx=cl(x,hx),cy=cl(y,hy),cz=cl(z,hz),dx=x-cx,dy=y-cy,dz=z-cz,L=Math.hypot(dx,dy,dz);if(L>1e-6){x=cx+dx/L*r;y=cy+dy/L*r;z=cz+dz/L*r}
+  const u=x/(w/2),v=y/(h/2),s=z/(d/2),U=1-u*u,Vv=1-v*v,S=1-s*s;
+  p.setXYZ(i,x+pf[0]*u*Vv*S+(x0+x1)/2,y+pf[1]*v*U*S+(y0+y1)/2,z+pf[2]*s*U*Vv+(z0+z1)/2)}
+ g.computeVertexNormals();const me=new THREE.Mesh(g,m.clone());par.add(me);return ud(me,m)}
 function ARM(par,x0,x1,H,flat,t,dir,sty,slope){const len=30,f=Math.min(flat,len-4),w=x1-x0,y0=1.5;
  const X=q=>dir===1?x0+q:x1-q,s=new THREE.Shape(),P=[];
  const rr=(q0,q1,ya,yb,rt,rb)=>{rt=Math.min(rt,(q1-q0)/2-0.01,(yb-ya)/2);rb=Math.min(rb,(q1-q0)/2-0.01);const a=[];const arc=(cx,cy,r,a0,a1)=>{for(let k=0;k<=8;k++){const u=a0+(a1-a0)*k/8;a.push([cx+r*Math.cos(u),cy+r*Math.sin(u)])}};
@@ -1396,6 +1420,8 @@ function ARM(par,x0,x1,H,flat,t,dir,sty,slope){const len=30,f=Math.min(flat,len-
  if(sty==='open'){const bt=1;mk(rr(0,w,H-bt,H,0.3,0.3),0,len,true);
   for(const[z0,z1]of[[0.75,2.75],[len-4,len-2]])mk(rr(w/2-1,w/2+1,y0,H-bt+0.05,0.15,0.15),z0,z1,false);
   mk(rr(w-0.9,w,y0,H-bt-6,0.2,0.2),3,len-3,false);return parts}
+ // Overstuffed: a padded panel bulges out of the arm front, below the crown and clear of the saddle
+ if(sty==='pillow'){const a=Math.min(X(0.3),X(w-0.3)),b=Math.max(X(0.3),X(w-0.3));parts.push(PB(par,mat.chair,a,b,y0+0.4,H-1.8,-0.5,0.35,Math.min(1.2,w/3),[0.12,0.2,0.6]))}
  let pts;
  if(sty==='track')pts=rr(0,w,y0,H,0.35,0.6);
  else if(sty==='pillow')pts=rr(0,w,y0,H,Math.min(w/2-0.05,3.2),0.9);
@@ -1418,12 +1444,20 @@ function build(D){
  cm.push(...ARM(chair,0,aM,H,v.flat,t,1,v.style,v.slope));
  cm.push(...ARM(chair,farIn,farOut,H,v.flat,t,-1,v.style,v.slope));
  cm.push(B(chair,mat.chair,aM,farIn,1.5,seatTop-5,-24,-3));
- cm.push(SB(chair,mat.chair,SW0+(H-seatTop)*t,SW1-(H-seatTop)*t,seatTop-5.5,seatTop,-23,-0.6,1.6));
- cm.push(SB(chair,mat.chair,aM+0.4,farIn-0.4,2,seatTop-5,-2.8,-0.9,1.2));
  const bk=new THREE.Group();bk.position.set(0,seatTop-4,-25);bk.rotation.x=lean10;chair.add(bk);
- cm.push(SB(bk,mat.chair,aM-1.8,farIn+1.8,-4,H+20-seatTop,-6,0,1.5));
- cm.push(SB(bk,mat.chair,aM+0.6,farIn-0.6,2.5,H+9.5-seatTop,0,6,2.6));
- cm.push(SB(bk,mat.chair,aM+1.2,farIn-1.2,H+9-seatTop,H+18.5-seatTop,-0.5,4.2,2));
+ if(v.style==='pillow'){
+  // Overstuffed: plump seat crowned up to the measured seat height, a puffy front rail, a rounder back and deep pillow cushions
+  cm.push(PB(chair,mat.chair,SW0+(H-seatTop)*t,SW1-(H-seatTop)*t,seatTop-6,seatTop-0.7,-23.5,-0.3,2.2,[0.15,0.7,0.6]));
+  cm.push(PB(chair,mat.chair,aM+0.4,farIn-0.4,2,seatTop-6,-2.8,-0.8,1.2,[0,0.1,0.45]));
+  cm.push(PB(bk,mat.chair,aM-2.2,farIn+2.2,-4,H+20-seatTop,-6.5,0,3,[0.5,0.8,0.5]));
+  cm.push(PB(bk,mat.chair,aM+0.5,farIn-0.5,2.5,H+9.5-seatTop,0,6,2.6,[0.3,0.4,1.1]));
+  cm.push(PB(bk,mat.chair,aM+1,farIn-1,H+8.8-seatTop,H+18.8-seatTop,-0.5,4.5,2.4,[0.3,0.5,1]))}
+ else{
+  cm.push(SB(chair,mat.chair,SW0+(H-seatTop)*t,SW1-(H-seatTop)*t,seatTop-5.5,seatTop,-23,-0.6,1.6));
+  cm.push(SB(chair,mat.chair,aM+0.4,farIn-0.4,2,seatTop-5,-2.8,-0.9,1.2));
+  cm.push(SB(bk,mat.chair,aM-1.8,farIn+1.8,-4,H+20-seatTop,-6,0,1.5));
+  cm.push(SB(bk,mat.chair,aM+0.6,farIn-0.6,2.5,H+9.5-seatTop,0,6,2.6));
+  cm.push(SB(bk,mat.chair,aM+1.2,farIn-1.2,H+9-seatTop,H+18.5-seatTop,-0.5,4.2,2))}
  const btn=B(chair,mat.stl,farOut-0.05,farOut+0.12,H-9.5,H-8.2,-17,-13.5);btn.castShadow=false;
  G.lap=B(chair,mat.lap,aM+1.75,farIn-1.75,seatTop,H-v.thighClr,-16,1.5);
  /* seated figure */
@@ -1558,7 +1592,19 @@ const SW=[['Black','#1d1d1f'],['Charcoal','#2e3035'],['Grey','#8e9089'],['White'
 $('sw').innerHTML=SW.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
 const setCol=c=>{if(!/^#[0-9a-f]{6}$/i.test(c))c=FCOL0;fcol=c.toLowerCase();COL=fcol;mat.fing.color.set(fcol);$('fcol').value=fcol;const hit=SW.find(x=>x[1]===fcol);$('fcolv').textContent=hit?hit[0]:fcol;
  $('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===fcol));try{localStorage.setItem(COLKEY,fcol)}catch(e){}};colHook=setCol;setCol(fcol);
-$('fcol').oninput=e=>setCol(e.target.value);$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)};
+$('fcol').oninput=e=>setCol(e.target.value);
+// Chair upholstery: changes the shared chair material and swaps it into the chair meshes, keeping any ghosting
+const USW=[['Stone','#bab3aa'],['Oatmeal','#e0d4bd'],['Charcoal','#55555b'],['Black','#2a2a2c'],['Navy','#2f3d62'],['Cognac','#a8622f'],['Chocolate','#5a3a2a'],['Oxblood','#7a2a2e'],['Sage','#93a383']];
+$('usw').innerHTML=USW.map(([n,c])=>`<button type="button" data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
+const setLook=()=>{const u=UPH[LOOK.f]||UPH.fabric,m=mat.chair;Object.assign(m,{map:u.map,bumpMap:u.map,bumpScale:u.bump,roughness:u.r});m.color.set(LOOK.c);m.needsUpdate=true;
+ for(const me of cm){const o=me.material,n=m.clone();n.opacity=o.opacity;n.transparent=o.transparent;n.depthWrite=o.depthWrite;o.dispose();me.material=n}
+ $('ucol').value=LOOK.c;const hit=USW.find(x=>x[1]===LOOK.c);$('upv').textContent=FINS[LOOK.f]+', '+(hit?hit[0]:LOOK.c);
+ $('usw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===LOOK.c));
+ $('upf').querySelectorAll('button').forEach(b=>{const on=b.dataset.f===LOOK.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ try{localStorage.setItem(LOOKKEY,JSON.stringify(LOOK))}catch(e){}};lookHook=setLook;setLook();
+$('ucol').oninput=e=>{LOOK={...LOOK,c:e.target.value.toLowerCase()};setLook()};
+$('usw').onclick=e=>{const b=e.target.closest('button');if(b){LOOK={...LOOK,c:b.dataset.c};setLook()}};
+$('upf').onclick=e=>{const b=e.target.closest('button');if(b){LOOK={...LOOK,f:b.dataset.f};setLook()}};$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)};
 $('stp').onclick=e=>{const b=e.target.closest('.gshow');if(!b)return;const s=STEPS[+b.dataset.i];
  st.hl=s.parts;setT(s.pose,s.ext);tgt.ex=s.ex;bx.classList.toggle('on',!!s.ex);bx.setAttribute('aria-pressed',!!s.ex);
  location.hash='model'};
@@ -1896,6 +1942,7 @@ $('preset').onclick=()=>{V={...DEF};toForm();refresh()};
 function useDesign(d){V={...DEF,...d.v};ACC={...ACC0,...d.a};toForm();accToForm();
  try{localStorage.setItem(ACCKEY,JSON.stringify(ACC))}catch(e){}
  if(colHook)colHook(d.c||FCOL0);else{COL=d.c;try{if(COL)localStorage.setItem(COLKEY,COL);else localStorage.removeItem(COLKEY)}catch(e){}}
+ LOOK={...LOOK0,...(d.k||{})};if(lookHook)lookHook();else try{localStorage.setItem(LOOKKEY,JSON.stringify(LOOK))}catch(e){}
  refresh()}
 const smsg=t=>{$('sharebox').hidden=false;$('sharemsg').textContent=t};
 $('share').onclick=async()=>{const u=shareURL();$('shareurl').value=u;
@@ -1913,8 +1960,8 @@ if(SHARED){const n=$('sharednote');n.hidden=false;
  if(SHARED.bad)n.innerHTML='<span>That share link looks damaged or cut short, so you are seeing your own chair. Ask for the link again.</span>';
  else{n.innerHTML='<span><b>You opened a shared chair.</b> Its measurements, tray and accessories are in the form below and saved in this browser.'+(SHARED.kept?' Your own chair is kept aside.':'')+'</span>'+(SHARED.kept?'<button type="button" id="mine">Back to my chair</button>':'')+'<button type="button" id="keepit">OK</button>';
   if(SHARED.kept)$('mine').onclick=()=>{try{const m=JSON.parse(localStorage.getItem('recliner-tray-mine'));const put=(k,x)=>x==null?localStorage.removeItem(k):localStorage.setItem(k,x);
-   put(KEY,m.v);put(ACCKEY,m.a);put(COLKEY,m.c);localStorage.removeItem('recliner-tray-mine');
-   const p=JSON.parse(m.v||'null');useDesign({v:cleanV(p||{}),a:cleanAcc(JSON.parse(m.a||'null')),c:cleanCol(m.c)})}catch(e){}n.hidden=true};
+   put(KEY,m.v);put(ACCKEY,m.a);put(COLKEY,m.c);put(LOOKKEY,m.k);localStorage.removeItem('recliner-tray-mine');
+   const p=JSON.parse(m.v||'null');useDesign({v:cleanV(p||{}),a:cleanAcc(JSON.parse(m.a||'null')),c:cleanCol(m.c),k:cleanLook(JSON.parse(m.k||'null'))})}catch(e){}n.hidden=true};
   $('keepit').onclick=()=>{n.hidden=true}}}
 $('tpl').innerHTML=Object.entries(STY).map(([k,s])=>`<button type="button" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 64 48" aria-hidden="true"><line x1="2" y1="45" x2="62" y2="45"/>${s.svg}</svg><b>${s.n}</b><span>${s.d}</span></button>`).join('');
 $('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;V={...V,...STY[b.dataset.k].v,style:b.dataset.k};toForm();refresh()};

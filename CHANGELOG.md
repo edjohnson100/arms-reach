@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21.0 — 2026-12-21
+
+- **Chair upholstery (Ed's ask):** Model tab › Chair upholstery picks the chair's finish (Fabric, Leather or Microsuede) and colour (nine swatches plus a colour picker). Fabric is the woven look from before, leather is smooth with a soft sheen and a fine pebble grain, microsuede is matte and fine. Looks only: nothing about the tray changes. It's remembered in your browser (`recliner-tray-chair`), and share links (`k`) and design files (`upholstery`) carry it; older links and files open in the default stone fabric
+- **Overstuffed looks overstuffed (Ed's ask):** with the Overstuffed arm shape, the 3D chair gets a crowned seat cushion that rises to your measured seat height in the middle, a puffy front rail, a rounder back with deep pillow cushions, and padded panels bulging from the arm fronts below the crown, clear of the saddle. The other arm shapes are unchanged
 ## 1.20.1 — 2026-12-21
 
 - **One plain bed warning (Ed's ask):** the Trim overlap to fit my bed checkbox is gone. Fingers are always sized as you set them, and when they're too long for your bed there's one warning that says how long they are and what a bigger printer needs: a bed with that much on one side, or a square bed that takes them laid diagonally. It also says how far to lower the overlap to print them on your own bed. The extra notes under Finger overlap and in the Advanced summary are gone, and the Finger overlap check no longer repeats it
