@@ -48,6 +48,8 @@ Your measurements are saved in your own browser. To move a chair to another devi
 index.html            The whole site: configurator, 3D model and build guide in one file
 cad/
   fingers.py          CadQuery source for the sliding fingers and fit test
+  fit_array.py        CadQuery source for the dovetail fit test array
+  fit-tests/          Fit test starter set (36 engraved pairs, STL + STEP)
   clevis.py           CadQuery source for the pivot clevis and upright
   parts.py            CadQuery source for every other printed part, the accessories and the plywood parts (from a spec the page writes)
   serve.py            Runs the page on your computer, with a Download STEP files button

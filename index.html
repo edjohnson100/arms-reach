@@ -216,7 +216,7 @@ legend{padding:0 6px;font-weight:500}
 
 <style>.checks{display:grid;gap:8px}.ck{display:grid;grid-template-columns:minmax(0,16em) 7em minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.ck b{font-weight:500;font-size:18px}.ck .n{color:var(--sub);font-size:15px}@media(max-width:640px){.ck{grid-template-columns:minmax(0,1fr) auto}.ck .n{grid-column:1/-1}}</style>
 
-<style>.tot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px}</style>
+<style>.pkgfit{display:inline-flex;gap:8px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.pkgfit input{width:18px;height:18px;margin:0}.tot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px}</style>
 <section id="materials" class="w" role="tabpanel" aria-labelledby="t_materials" hidden>
   <h2>Materials</h2>
   <p class="sub" style="margin:-8px 0 16px">Everything to buy, cut and print, sized for your chair. Tap a heading to fold it away.</p>
@@ -252,6 +252,7 @@ legend{padding:0 6px;font-weight:500}
    </div>
   </dialog>
   <p class="sub" id="dlnote" style="font-size:14px;margin-top:0">STL files are generated in your browser from your measurements, in millimetres, oriented flat for printing. Small screw and insert holes are included; drill the bearing and tab screw holes to match your hardware. The pivot clevis and upright are exact CadQuery parts built into the page; they don't change with chair size. The plywood parts are here too (the <b>plywood</b> files) for anyone who would rather print the whole tray. Most are bigger than a print bed, so split them in your slicer, which can usually add alignment pins or dowels at the cut. Their screw holes are plain; countersink them, or use the STEP files, which have the countersinks. You can also host this page on GitHub Pages or your own site and the downloads work the same way.</p>
+  <div class="tot" id="fitarr"><button type="button" id="fitset">Download fit test starter set (ZIP)</button><a href="https://github.com/edjohnson100/arms-reach/releases/download/fit-test-array-1/arms-reach-dovetail-fit-test-array.zip" target="_blank" rel="noopener">Full fit test array (103 MB)</a><span class="sub" id="fitnote">Still choosing a dovetail? The starter set has 36 ready-made pairs, engraved with their settings, as STL and STEP. You print about 12 of them: four clearances, then eight shapes at the clearance you pick. The full array has all 1,308 pairs that fit a 1/2" finger, from 35° to 45°. All are for 12.7 mm (1/2") fingers 1.2" wide, whatever your own settings are.</span></div>
   <table class="stack" id="prt"><thead><tr><th>Part</th><th>Qty</th><th>Size</th><th>Orientation and notes</th></tr></thead><tbody></tbody></table>
   </details>
 </section>
@@ -375,7 +376,7 @@ legend{padding:0 6px;font-weight:500}
   </div>
 </section>
 </main>
-<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.22.1</span></b> (22 December 2026) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
+<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.23.0</span></b> (22 December 2026) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -1243,6 +1244,7 @@ async function buildPackage(say){if(!window.JSZip)throw new Error('the ZIP libra
  if(fpy)R.file('cad/fingers.py',fpy);if(cpy)R.file('cad/clevis.py',cpy);if(ppy)R.file('cad/parts.py',ppy);R.file('cad/arms-reach-step-spec.json',JSON.stringify(stepSpec(D),null,1));
  add('cad/make_step.py',makeStepPy(D),fpy&&cpy&&ppy?'CadQuery scripts set to your design: every printed part, accessory and plywood part as STEP. With CadQuery installed (pip install cadquery), run: python cad/make_step.py. STEP files land in step/.':'make_step.py set to your design. fingers.py, clevis.py and parts.py could not be fetched, so put them from github.com/edjohnson100/arms-reach/tree/main/cad next to it, then run: python cad/make_step.py');
  if(STEPSRV&&STEPSRV.cadquery){say('Running CadQuery for the STEP files…');try{const sz=await JSZip.loadAsync(await stepZip(D));for(const[n,f]of Object.entries(sz.files))if(!f.dir)R.file('step/'+n,await f.async('uint8array'));idx.push(['step/','STEP solids made on this computer with CadQuery: every printed part (accessories too, when ticked) and the plywood parts. step-log.txt has the checks.'])}catch(e){idx.push(['step/ (missing)','CadQuery could not make the STEP files: '+e.message])}}
+ if(document.querySelector('.pkgfit input:checked')){say('Adding the fit test starter set…');try{R.file('fit-tests/'+FITSET,await fitSet());idx.push(['fit-tests/'+FITSET,'Ready-made dovetail fit tests for 1/2" fingers 1.2" wide: 36 engraved pairs, STL and STEP. Its README says which to print first.'])}catch(e){idx.push(['fit-tests/ (missing)','The fit test starter set could not be fetched. Get it from the Materials tab, under Print.'])}}
  add('build-sheet.md',$('sheetTxt').textContent,'The build sheet as Markdown text, for notes or a project folder.');
  R.file('README.txt',[`Arm's Reach build package`,'',pdfT(sumLine(D)),'',NOTBUILT.toUpperCase(),'',
   'What is in here:','',...idx.map(([p,w])=>`  ${p}\r\n      ${pdfT(w)}`),'',
@@ -1250,6 +1252,12 @@ async function buildPackage(say){if(!window.JSZip)throw new Error('the ZIP libra
   `Made with Arm's Reach, ${LIVE}`,`Designs and documents: CC BY-NC-SA 4.0. Code: MIT. See the site for details.`].join('\r\n')+'\r\n');
  say('Zipping…');await tick();
  return{blob:await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}),n:Object.values(z.files).filter(f=>!f.dir).length}}
+// ready-made dovetail fit tests (cad/fit_array.py): the starter set can ride along in the package; the full array is a GitHub release download
+const FITSET='arms-reach-dovetail-fit-test-starter-set.zip';
+async function fitSet(){for(const u of [new URL('cad/fit-tests/'+FITSET,location.href).href,'https://raw.githubusercontent.com/edjohnson100/arms-reach/main/cad/fit-tests/'+FITSET]){try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b[0]===80&&b[1]===75)return b}}catch(e){}}throw new Error('the fit test starter set could not be fetched')}
+document.querySelectorAll('button.pkg').forEach(b=>{const l=document.createElement('label');l.className='pkgfit';l.innerHTML='<input type="checkbox"> Add the fit test starter set (2.8 MB)';b.after(l)});
+document.addEventListener('change',e=>{if(e.target.closest('.pkgfit'))document.querySelectorAll('.pkgfit input').forEach(x=>x.checked=e.target.checked)});
+$('fitset').onclick=async()=>{const b=$('fitset');b.disabled=true;try{await save(new Blob([await fitSet()],{type:'application/zip'}),FITSET,'fitnote')}catch(e){$('fitnote').textContent='Could not download: '+e.message}finally{b.disabled=false}};
 document.addEventListener('click',async e=>{const b=e.target.closest('button.pkg');if(!b)return;const note=b.dataset.note,t=b.textContent,say=m=>{$(note).textContent=m};
  document.querySelectorAll('button.pkg').forEach(x=>x.disabled=true);b.textContent='Building package…';
  try{const{blob,n}=await buildPackage(say);await save(blob,'arms-reach-build-package.zip',note);if(!dlCap)say(`Saved arms-reach-build-package.zip: ${n} files, ${(blob.size/1048576).toFixed(1)} MB.`)}
