@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.22.1 — 2026-12-22
+
+- **Version string (Ed's ask):** the footer on every tab, and Help & About, now show the version, with a link to this changelog
+- **Plywood in mm no longer counts as invalid:** switching to mm showed the default 3/4" saddle as 19.05 mm, but the box only accepted steps of 0.1 mm, so browsers marked a correct value invalid. The mm boxes now accept steps of 0.01 mm, like calipers read. No dimension was ever wrong
+- The in/mm menu still sets the unit for both plywood sheets, and now says so in its tooltip and its screen reader label. The greyed-out Target deployed length no longer counts as invalid while auto-reach fills it in
+
 ## 1.22.0 — 2026-12-21
 
 - **Real plywood thicknesses (Ed's ask):** Your chair › Tray has two new inputs, **Tray plywood thickness** and **Saddle plywood thickness**. Type what your calipers say, in inches or millimetres. Typing 12 in inch mode is read as 12 mm. The unit you pick is remembered and carried by share links and design files

@@ -70,7 +70,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 2. Load the page headlessly and check for page errors on every tab you touched.
 3. Any STL change: download it and confirm every body is watertight (trimesh).
 4. Any finger or dovetail change: run `cad/fingers.py` and confirm zero interference and a min gap equal to the clearance at every fit-test clearance, and that the dovetail collides when pulled apart sideways and when lifted.
-5. Update `CHANGELOG.md` and, if user-facing, the README.
+5. Update `CHANGELOG.md` and, if user-facing, the README. Bump the version and date in the footer (`#ver`; Help & About copies it) to match the changelog.
 6. Commit with a clear message and push to `main`. Pages redeploys in about a minute.
 
 If you're working from a Claude chat that also has the Arm's Reach artifact, update the artifact with the same `index.html` after pushing, so the two stay identical.
