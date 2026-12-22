@@ -21,3 +21,4 @@ out/
 
 # STEP files from cad/make_step.py
 step/
+!cad/fit-tests/*.zip
