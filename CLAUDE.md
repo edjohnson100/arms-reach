@@ -16,7 +16,7 @@ Arm's Reach is a flip-up laptop tray that friction-fits on a recliner or sofa ar
 |---|---|
 | `index.html` | The entire site: configurator, three.js model, tables, STL export, part previewer. One file, no build step. |
 | `cad/fingers.py` | CadQuery: fingers, fit tests, rod test. CLI: `--angle 40 --depth 3 --fillet 0.5 --clearance 0.15 --length 11.4 --pitch 1.2 --thickness 12.7 --rod 4.7625 --rod-method pause|bore` (defaults = the default chair) |
-| `cad/fit_array.py` | Dovetail fit test array: every buildable angle/depth/fillet/clearance pair as engraved STL + STEP (joint from `fingers.py`), checked, plus two zips. `python cad/fit_array.py OUTDIR` takes about 8 minutes. The full zip (103 MB) is a GitHub release asset, never committed; the starter set zip is committed. If the dovetail geometry changes, rebuild both. |
+| `cad/fit_array.py` | Dovetail fit test array: every buildable angle/depth/fillet/clearance pair as engraved STL + STEP (joint from `fingers.py`), checked, plus two zips. `python cad/fit_array.py OUTDIR` takes about 8 minutes. The full zip (103 MB) goes on GitHub as a release asset (tag `fit-test-array-1`), never committed; the starter set zip is committed. If the dovetail geometry changes, rebuild both. |
 | `cad/fit-tests/` | Starter set zip, fetched by the page (`fitSet()`) for the `#fitset` button and the package's `.pkgfit` tick box |
 | `cad/clevis.py` | CadQuery: pivot clevis and upright |
 | `cad/parts.py` | CadQuery: every other printed part, the accessories and the plywood parts, from the JSON spec the page writes (`stepSpec(D)`). Ports `stlParts`/`keyGeo`/`socket`/`riserGeo`/`stopGeo`/`cupGeo`/`plyParts`: change both together. Plywood adds countersinks the STLs don't have. |
