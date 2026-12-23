@@ -1,10 +1,14 @@
 # Changelog
 
+## 1.23.1 — 2026-12-23
+
+- **Full fit test array download:** Materials › Print now links the [full array](https://github.com/edjohnson100/arms-reach/releases/tag/fit-test-array-1) (1,308 pairs, 103 MB, a GitHub release download). The build package's README gives the address too when you add the starter set
+
 ## 1.23.0 — 2026-12-23
 
 - **Dovetail fit test array (Ed's ask):** `cad/fit_array.py` makes one fit test pair, STL and STEP, for every buildable mix of angle (35 to 45°, 1° steps), depth (3 to 4 mm, 0.1 mm steps), fillet (0.5 to 0.8 mm, 0.1 mm steps) and clearance (0.15 to 0.30 mm, 0.05 mm steps). 1,308 of the 1,936 combinations are included. The other 628 would leave less than 1.2 mm of plastic above and below the groove in a 1/2" finger; `index.csv` lists each one. Both pieces of every pair are engraved with their settings
 - **Starter set:** 36 of those pairs (2.8 MB, `cad/fit-tests/`) to find a clearance first, then a shape. Download it under Materials › Print, or tick "Add the fit test starter set" next to Download build package
-- The full array is 103 MB, over GitHub's 100 MB limit for a file in a repo, so it will be a release download. The link goes on the page once the release is up; until then, run `cad/fit_array.py` to make it
+- The full array is 103 MB, over GitHub's 100 MB limit for a file in a repo, so it's a separate release download (linked in 1.23.1)
 
 ## 1.22.1 — 2026-12-22
 
