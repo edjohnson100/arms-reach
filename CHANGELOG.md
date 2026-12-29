@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.2 — 2026-12-28
+
+- **Relaxed Dovetail lock check (Ed's ask):** it now passes at 0.75 mm of lock (was 1 mm) and at 35° or steeper (was 40°). Below 0.75 mm or below 35° still warns, and below 0.4 mm is still flagged as a problem. The reason: Ed built a lap tray, a separate design that borrows this dovetail, with 10 fingers, 35°, 3 mm depth, 0.6 mm fillet and 0.21 mm clearance, and it went together strong. Those settings give 0.79 mm of lock here
+- Angles from 35 to 39° still get a note to print a fit test first, just not a warning
+- No geometry or defaults changed. Arm's Reach itself still isn't built, so the disclaimer stays
+
 ## 1.23.1 — 2026-12-23
 
 - **Full fit test array download:** Materials › Print now links the [full array](https://github.com/edjohnson100/arms-reach/releases/tag/fit-test-array-1) (1,308 pairs, 103 MB, a GitHub release download). The build package's README gives the address too when you add the starter set
