@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.24.0 — 2026-12-28
+
+- **Square groove lips (Ed's ask):** the edges of the groove's mouth, and the corners where the tongue meets the finger, are now square instead of rounded. That matches the fingers in Ed's lap tray, a separate design he printed and built. The tongue tips and groove floor keep the fillet. The gap between fingers still equals your clearance all the way round
+- **More lock for the same settings:** the default joint goes from 1.22 to 1.62 mm, and 35°, 3 mm deep, 0.6 mm fillet, 0.21 mm clearance goes from 0.79 to 1.14 mm
+- **Dovetail lock check back to 1 mm:** the 0.75 mm limit in 1.23.2 leaned on a prototype that turned out to have square lips and about 1.24 mm of lock. The angle limit stays at 35°
+- **Reprint note:** don't mix new fingers or fit tests with ones printed from earlier versions. The settings and defaults are unchanged, so old links and design files still open
+- Rebuilt the default finger STEP and STL files and the fit test starter set. The full 1,308-pair download is still the first version, with rounded lips, and is labelled that way
+- Arm's Reach itself still isn't built, so the disclaimer stays
+
 ## 1.23.2 — 2026-12-28
 
 - **Relaxed Dovetail lock check (Ed's ask):** it now passes at 0.75 mm of lock (was 1 mm) and at 35° or steeper (was 40°). Below 0.75 mm or below 35° still warns, and below 0.4 mm is still flagged as a problem. The reason: Ed built a lap tray, a separate design that borrows this dovetail, with 10 fingers, 35°, 3 mm depth, 0.6 mm fillet and 0.21 mm clearance, and it went together strong. Those settings give 0.79 mm of lock here

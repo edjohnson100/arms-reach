@@ -35,7 +35,7 @@ LOCK_WALL = 2.5        # mm, plastic kept between a blind lock hole and the rod 
 # ---- dovetail joint (mm). Keep identical to index.html: dvProfile, dvSection, filletPts
 DOVETAIL_ANGLE = 40.0  # degrees, flank angle off square; also the print overhang from horizontal
 DOVETAIL_DEPTH = 3.0   # how far the tongue sticks out of the finger face
-DOVETAIL_FILLET = 0.5  # tongue corner radius (groove gets r + clearance and r - clearance); 0 = sharp
+DOVETAIL_FILLET = 0.5  # tongue corner radius (groove floor gets r + clearance; neck and groove lip stay square); 0 = sharp
 DV_SKIN = 1.6          # plastic left above and below the groove; the neck takes the rest
 DV_NECK_MIN = 3.0
 DV_SKIN_MIN = 1.2
@@ -66,7 +66,7 @@ def dv_profile(a, d, r, c):
 
 def dv_lock(a, d, r, c, neck, cap, g):
     """How far the tongue's widest point overlaps the groove lip (mm). Above 0 the fingers
-    can't pull apart sideways; the fillets on the tongue tip and the lip eat into it."""
+    can't pull apart sideways; the fillet on the tongue tip eats into it. The lip is square."""
     rad = math.radians(a)
     k = 1 / math.sin(math.radians(90 - a) / 2)   # corner to arc centre, per mm of radius
     def bis_z(u, v):
@@ -76,23 +76,21 @@ def dv_lock(a, d, r, c, neck, cap, g):
     if r > 0:
         low += bis_z((-math.cos(rad), math.sin(rad)), (0, 1)) * r * k - r
     top = -neck / 2 - g                            # groove lip of the neighbour
-    rm = max(r - c, 0.0)
-    if rm > 0:
-        top += bis_z((0, -1), (math.cos(rad), -math.sin(rad))) * rm * k + rm
     return top - low
 
 
 def dv_section(w, dv, c):
     """Finger cross-section corners (y across, z up) and the fillet radius at each.
-    Tongue on +Y, groove on -Y. The groove is the neighbour's tongue grown by c."""
+    Tongue on +Y, groove on -Y. The groove is the neighbour's tongue grown by c.
+    Tongue tips and groove floor are filleted; the tongue's neck and the groove lip are square."""
     t = FINGER_T * IN
     zc, n = t / 2, dv["neck"] / 2
     d, cap, g, r = dv["d"], dv["cap"], dv["g"], dv["r"]
-    rm, rg = max(r - c, 0.0), r + c
+    rg = r + c
     pts = [(-w / 2, 0), (w / 2, 0), (w / 2, zc - n), (w / 2 + d, zc - n - cap), (w / 2 + d, zc + n + cap),
            (w / 2, zc + n), (w / 2, t), (-w / 2, t), (-w / 2, zc + n + g), (-w / 2 + d, zc + n + cap + g),
            (-w / 2 + d, zc - n - cap - g), (-w / 2, zc - n - g)]
-    return pts, [0, 0, r, r, r, r, 0, 0, rm, rg, rg, rm]
+    return pts, [0, 0, 0, r, r, 0, 0, 0, 0, rg, rg, 0]
 
 
 def fillet(P, radii):
