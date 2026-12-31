@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.1 — 2026-12-30
+
+- **Full fit test array is the square-lip version now:** Materials › Print and the build package's README link the [rebuilt array](https://github.com/edjohnson100/arms-reach/releases/tag/fit-test-array-2) (1,308 pairs, 84 MB), so it matches the starter set and the fingers. Pairs from the first array have rounded lips but the same engraving, so don't mix old and new pieces
+
 ## 1.25.0 — 2026-12-30
 
 - **Swivel pocket and disc fixed (Ed's ask):** Ed measured a real "4 inch" lazy Susan at 3-3/4" square, 5/16" thick, with its holes on a 3-1/4" square. Checking it against the design showed two mistakes, now fixed. The old 4-1/8" square pocket would have stopped any square bearing from turning, and the bearing's screw holes missed the 4-1/2" disc
