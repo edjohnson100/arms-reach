@@ -99,9 +99,22 @@ def foot(p, height=None):
     return f
 
 
+LEAF = dict(r=0.45 * IN, w=30.0, L=46.0, t=6.0, g=20.0, screws=((27, 7.5), (27, 22.5), (39, 15)))
+
+
 def knuckle_leaf(p):
-    r, ln = 0.45 * IN, 1.2 * IN
-    return box(0, -r, ln, r, 0, 30).union(disc(r, 0, 30)).cut(disc(AX, 0, 30))
+    """Hinge leaf that sits on top of the tray. Printed on its side: bore along Z, +X onto the
+    tray, +Y up. p["o"] is the tray's top face above the hinge axis (sheet thickness - 12.7),
+    because the tray's underside always rests 12.7 below the axis. Same part front and back."""
+    r, w, L, t, g = (LEAF[k] for k in ("r", "w", "L", "t", "g"))
+    o = num(p.get("o", 0), -6, 9)
+    q = math.hypot(g, o + t)
+    a = math.atan2(o + t, g) + math.acos(r / q)  # tangent from the plate up to the barrel
+    s = disc(r, 0, w).union(box(0, o, L, o + t, 0, w).edges("|Y and >X").fillet(4))
+    s = s.union(prism(cq.Workplane("XY").polyline([(0, o), (g, o), (g, o + t), (r * math.cos(a), r * math.sin(a)), (0, 0)]).close(), 0, w))
+    for x, z in LEAF["screws"]:
+        s = s.cut(cq.Workplane("XZ", origin=(0, 60, 0)).center(x, z).circle(2.2).extrude(120))
+    return s.cut(disc(AX, 0, w)).clean()
 
 
 def travel_stop(p):

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.26.0 — 2026-12-31
+
+- **Clevis to tray connection fixed (Ed's ask):** Ed asked for clearer pictures while assembling the pivot in Fusion, and a CAD check showed the exported parts couldn't go together. The knuckle leaves and the 5" hinge bolt ran through the tray plywood, the flip bolt's head hit the end of the notch, and the clevis nut slot was about 0.9 mm too shallow for a 5/16" nylock
+- **Hinge leaves:** they now sit on top of the pivot-end solid, three #8 screws each, and follow your tray thickness. Both are the same part. Reprint them if you have the old ones
+- **Pivot-end solid:** the notch is 2-1/8" deep (was 1.8"), with a new 1/2" × 5-3/4" relief for the hinge. An already cut tray can be recut to match
+- **Clevis, with Ed's changes:** a flat underside with 2 mm of plastic below the nut, so it prints without supports, and a 30° V in the bottom of the nut slot that seats the nylock so it can't turn. The flange's bottom edges have a 1 mm chamfer to clear the swivel disc during the flip. The STL now comes flat side down
+- **Assembly guide:** the bearing, pivot and hinge steps have new pictures drawn from the real printed parts, with leader lines on the callouts. Fitting the leaves is its own step, so there are 13
+- The 3D model shows the real clevis, upright, leaves, bolts and swivel pocket
+- Hardware: flat washers 7/8" across or less instead of fender washers, which would hit the disc and tray, and one disc spring on the flip pivot instead of two, because the gap is 1.5 mm
+- New Fusion parameters `HingeReliefWidth` and `HingeReliefDepth`. Cut list, PDF, DXF, STL, STEP and MCP prompt all follow
+- New warnings when the pivot is too close to the back edge for the hinge, and when saddle plywood over about 7/8" would block the flip
+- Checked in CAD by sampling angles through lower, flip and swing. Arm's Reach still isn't built, so the disclaimer stays
+
 ## 1.25.1 — 2026-12-30
 
 - **Full fit test array is the square-lip version now:** Materials › Print and the build package's README link the [rebuilt array](https://github.com/edjohnson100/arms-reach/releases/tag/fit-test-array-2) (1,308 pairs, 84 MB), so it matches the starter set and the fingers. Pairs from the first array have rounded lips but the same engraving, so don't mix old and new pieces
