@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.28.0 — 2026-12-31
+
+- **Positioned assemblies for Fusion (Ed's ask):** when the page runs on your own computer with CadQuery, the Fusion tab has two new downloads, each one STEP file sized to your design with every part named and in place:
+  - **Full assembly:** the whole build, stowed beside the chair, grouped by what moves together (saddle, swivel, clevis, tray pivot end, tray free end)
+  - **Pivot joint assembly:** the lazy Susan and two-axis pivot, tray lowered flat
+- **Include hardware** tick box: leave it off for just the 3D printed and plywood parts. **Include a simple chair body** adds a low-poly chair from your measurements to the full assembly, as one body that's easy to hide or delete
+- The build package gets both in `step/assembly/`, and its `make_step.py` makes them too. New script: `cad/assembly.py`
+- In the full assembly, travel stops, foot shim and accessories are laid out on the floor in front of the chair: the stops have no worked-out position yet, and accessories come off before the tray stows. Hardware has no threads
+- **Lock fingers fixed (reprint them if you printed the old ones):** `finger_lock_front` and `finger_lock_neighbour` were swapped left for right, so a left-arm tray got the right-arm pair and the pin holes couldn't line up. Now each side gets the right pair, in the STLs and the CadQuery files. Regular fingers are unchanged
+
 ## 1.27.1 — 2026-12-31
 
 - **Visible `venv` folder (Ed's ask):** `cad/setup.sh` and `cad/setup.bat` now install CadQuery into `venv` instead of the hidden `.venv`, so it shows in Finder as a reminder to activate it. Setup also prints the activate command

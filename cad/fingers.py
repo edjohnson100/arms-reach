@@ -203,11 +203,12 @@ def finger(clr=CLR, length_in=FINGER_LEN, root_in=ROOT_LEN, holes=True, marks=0,
 
 
 def lock_fingers(clr=CLR):
-    """Front lock finger (pivot end) and its neighbour (free end), oriented like finger_left/right for SIDE."""
+    """Front lock finger (pivot end) and its neighbour (free end), oriented like finger_left/right for SIDE.
+    Seen from above with the tray's front edge (+Y) away from you, a left-arm mount has the pivot on the left (-X)."""
     w, L, ov = FINGER_W * IN - clr, FINGER_LEN * IN, OVERLAP * IN
     front = finger(clr, FINGER_LEN, ROOT_LEN, lock=[(L - ov / 2, None)])
     nb = finger(clr, FINGER_LEN, ROOT_LEN, lock=[(ov / 2, w / 2 - lock_depth(clr)), (L - ov / 2, w / 2 - lock_depth(clr))])
-    return (front.mirror("YZ"), nb) if SIDE == "L" else (front, nb.mirror("YZ"))
+    return (front, nb.mirror("YZ")) if SIDE == "L" else (front.mirror("YZ"), nb)
 
 
 def check_lock(clr=CLR):
@@ -215,14 +216,14 @@ def check_lock(clr=CLR):
     w, L, ov, R = FINGER_W * IN - clr, FINGER_LEN * IN, OVERLAP * IN, ROOT_LEN * IN
     E = L - ov
     front, nb = lock_fingers(clr)
-    s = -1 if SIDE == "L" else 1                 # the free comb slides toward +X for a right mount
-    xp = R + L - ov / 2 if SIDE == "R" else -(R + L - ov / 2)
+    s = 1 if SIDE == "L" else -1                 # the free comb slides toward +X for a left mount
+    xp = R + L - ov / 2 if SIDE == "L" else -(R + L - ov / 2)
     pin_len = w + clr + lock_depth(clr) - 0.3
     pin = cq.Workplane(obj=cq.Solid.makeCylinder(1.5875, pin_len + 3, cq.Vector(xp, w / 2 + 3, FINGER_T * IN / 2), cq.Vector(0, -1, 0)))
     out = []
     for e in (0.0, E, E / 2):
         # neighbour body over the front finger's body, one pitch behind (-Y), then slid out by e
-        shift = (2 * R + L + s * e) if SIDE == "R" else (-(2 * R + L) + s * e)
+        shift = (2 * R + L + s * e) if SIDE == "L" else (-(2 * R + L) + s * e)
         n = nb.translate((shift, -FINGER_W * IN, 0))
         vol = 0.0
         for part in (front, n):

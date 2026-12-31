@@ -3,8 +3,8 @@
 """Arm's Reach on your own computer, with STEP export.
 
 Serves index.html at http://127.0.0.1:8017 and answers the page's
-"Download STEP files" button by running fingers.py, clevis.py and parts.py with
-CadQuery, using the settings of the design open in the page.
+"Download STEP files" and assembly buttons by running fingers.py, clevis.py, parts.py
+and assembly.py with CadQuery, using the settings of the design open in the page.
 
     python cad/serve.py              (cad/setup.sh or cad\\setup.bat installs CadQuery first)
     python cad/serve.py --port 8020 --no-browser
@@ -61,6 +61,26 @@ def clean(args):
         else:
             raise ValueError(f"unknown option {k}")
     return out
+
+
+def make_assembly(args, spec, which, hardware, chair):
+    """Run assembly.py; return the one positioned STEP file."""
+    if which not in ("full", "pivot"):
+        raise ValueError("assembly must be full or pivot")
+    if not spec:
+        raise ValueError("an assembly needs the design's spec")
+    with tempfile.TemporaryDirectory() as tmp:
+        sp = os.path.join(tmp, "spec.json")
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(spec, f)
+        cmd = [sys.executable, os.path.join(CAD, "assembly.py"), tmp, sp, "--which", which, *args]
+        cmd += ([] if hardware else ["--no-hardware"]) + ([] if chair else ["--no-chair"])
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        if r.returncode:
+            raise RuntimeError((r.stderr or r.stdout or "CadQuery failed").strip().splitlines()[-1])
+        name = next(f for f in os.listdir(tmp) if f.endswith(".step"))
+        with open(os.path.join(tmp, name), "rb") as f:
+            return f.read(), name
 
 
 def make_step(args, spec):
@@ -133,10 +153,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             spec = body.get("spec")
             if spec is not None and not isinstance(spec, dict):
                 raise ValueError("spec must be an object")
+            which = body.get("assembly")
+            if which is not None and (which not in ("full", "pivot") or not spec):
+                raise ValueError("assembly must be full or pivot, with a spec")
         except (ValueError, TypeError, AttributeError) as e:
             return self.reply(400, json.dumps({"error": str(e)}).encode())
-        print("Making STEP files:", " ".join(args), flush=True)
+        print(f"Making the {which} assembly:" if which else "Making STEP files:", " ".join(args), flush=True)
         try:
+            if which:
+                data, name = make_assembly(args, spec, which, body.get("hardware") is not False, body.get("chair") is not False)
+                return self.reply(200, data, "application/step", name)
             data = make_step(args, spec)
         except Exception as e:  # report CadQuery trouble to the page in plain words
             return self.reply(500, json.dumps({"error": str(e)}).encode())
