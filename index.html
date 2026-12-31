@@ -261,7 +261,7 @@ legend{padding:0 6px;font-weight:500}
   <h2>Build</h2>
   <div class="tot"><button type="button" class="pkg" data-note="pkgnote2">Download build package (ZIP)</button><span class="sub" id="pkgnote2">Everything in one zip: the assembly guide and build sheet as PDFs, plus STLs, cut list PDF and DXF, hardware list, Fusion guide and parameters, CadQuery scripts, your design file and share link.</span></div>
   <details class="blk" id="steps"><summary><span class="kick">Step by step</span><h3>Assembly</h3></summary>
-  <p class="sub gint">Twelve steps from fit test to first sit-down. The pictures are drawn from your design, so they change when you change your chair, and the parts added in each step are yellow. <span class="no3d-only">The pictures need the 3D model, which can't show in this browser, so you get the words only.</span></p>
+  <p class="sub gint">Thirteen steps from fit test to first sit-down. The pictures are drawn from your design, using the same part shapes as your STL files and cut list, so they change when you change your chair. New parts are in full colour, and parts already in place are faded. <span class="no3d-only">The pictures need the 3D model, which can't show in this browser, so you get the words only.</span></p>
   <p class="gnote"><b>Design theory:</b> nobody has built an Arm's Reach yet. Treat this as the plan, not a proven recipe, and check each fit as you go. Print the fit test first, then prototype and test with something cheaper than your laptop.</p>
   <div class="tot"><button id="gpdf">Download assembly guide (PDF)</button><span class="sub" id="gnote">One step per page with its picture, ready to print for the workbench.</span></div>
   <div class="guide" id="stp"></div>
@@ -379,7 +379,7 @@ legend{padding:0 6px;font-weight:500}
   </div>
 </section>
 </main>
-<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.28.0</span></b> (31 December 2026) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
+<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.29.0</span></b> (31 December 2026) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -762,8 +762,7 @@ Steps
 8. Slider joint between Pivot End and Free End along X, limits 0 to TrayExtension.${D.sup?`
 9. Foot: FootHeight tall under the Free End, resting on the far arm.`:''}
 ${D.sup?'10':'9'}. Check: run Interference, then change ArmTopHeight to ArmTopHeight + 1 in and confirm everything moves with it. Change it back and report anything that didn't follow.`}
-const GNAME={cp:'Top plate',oj:'Outer leg',ij:'Inner leg',pad:'Rubber',brg:'Bearing',swp:'Swivel disc',up:'Upright',us:'M4 screws',ax:'J1 bolt',sp:'Disc spring',j1:'Clevis',nt:'Nylock nut',tk:'Hinge leaves',b3:'J3 bolt',n3:'J3 nylock',s3:'Disc springs',sl:'Pivot-end solid',sr:'Free-end solid',fl:'Fingers',fr:'Fingers',scr:'M4 screws',ft:'Foot',pin:'Lock pin'};
-const gPic=(g,s,i)=>`<img src="${g.src}" width="1200" height="800" alt="Step ${i+1}, ${esc(s.t)}: ${esc(g.lab.map(l=>l.t).join(', ')||'the finished tray')}${s.neu&&s.neu.length?', new parts in yellow':''}">${g.lab.some(l=>l.ax!=null)?`<svg class="glead" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${g.lab.filter(l=>l.ax!=null).map(l=>`<line x1="${l.x.toFixed(1)}" y1="${l.y.toFixed(1)}" x2="${l.ax.toFixed(1)}" y2="${l.ay.toFixed(1)}"/>`).join('')}</svg>`:''}${g.lab.map(l=>`<span class="glab" style="left:${l.x.toFixed(1)}%;top:${l.y.toFixed(1)}%">${esc(l.t)}</span>`).join('')}`;
+let gPic=()=>'';
 function tables(D){
  const v=D.v,n=D.n,tT=thk(D.tP,v),sT=thk(D.sP,v),hT=thk(D.tP/2,v),hT2=thk2(D.tP/2,v),lipU=thk2(D.sP-0.5,v),tS=`${tT} Baltic birch`,sS=`${sT} Baltic birch`,tN=f3(D.tP);
  HW=[
@@ -840,90 +839,89 @@ function tables(D){
  ];
  fill('par',PAR.map(p=>[(FAV.has(p.n)?'★ ':'')+p.n,p.e,p.u?`${p.v} ${p.u}`:String(p.v),p.c]));
  $('mcpTxt').textContent=mcpPrompt(D,PAR);$('stepTxt').textContent=stepCmd(D);
- /* illustrated assembly guide: each step has words (need, how, tip) and a picture drawn from the live model (show = parts drawn, neu = parts added in this step, yellow) */
+ /* illustrated assembly guide: each step has words (need, how, tip) and a picture (pic = its drawing in PICS, built from the same shapes as the downloads) */
  const half=n/2,rodTxt=D.rodOn?(v.rodM==='pause'?`Each finger already carries its ${D.rodLab} rod, sealed in at the print pause.`:`First slide a ${D.rodLen} mm ${D.rodLab} rod into each finger's open bore and seal the tip with a dab of epoxy.`):'';
  const SAD=['cp','oj','ij','pad'],SWV=[...SAD,'brg','swp'],PIV=[...SWV,'up','us','ax','sp','j1','nt'],TRAY=['sl','sr','fl','fr','scr','pin',...(D.sup?['ft']:[])];
  STEPS=[
-  {t:'Print the fit test, then the fingers',fig:'dove',
+  {t:'Print the fit test, then the fingers',pic:'fit',
    need:['Fit test STLs: 5 pairs, 0.10 to 0.40 mm',...(D.rodOn?[`Rod test STL and a short ${D.rodLab} rod stub`]:[]),'PETG filament',`${2*n} M4 heat-set inserts`],
    how:['Print the fit test pairs first, starting with 0.10, 0.15 and 0.20 mm.','Slide each pair together. Pick the snuggest pair that slides with a light push and doesn\'t rock.','Set Finger clearance on Your chair to that pair. The finger STLs update to match. Between two pairs? Fine-tune it in 0.01 mm steps.',
     ...(D.rodOn?[v.rodM==='pause'?`Print the rod test with a pause at the ${D.rodPause.toFixed(1)} mm layer, drop in the rod stub and resume, to prove the rod fits and your printer's pause works.`:'Print the rod test and slide the rod stub into the open bore to check the fit.']:[]),
     `Print ${n+1} fingers, ${Math.round(D.fmm)} mm long (${D.orient==='diagonal'?'placed diagonally on the bed':D.orient==='straight'?'flat and straight on the bed':'too long for your bed: print them on a bigger printer, or shorten or split them first'}). One is a spare.`,'Heat-set two M4 inserts into the underside of each finger root.'],
    tip:`The picture is a true cross-section of two neighbouring fingers at your settings (${D.dv.a}° dovetail, ${D.clr} mm clearance). Each finger's tongue rides in the next finger's groove, so the fingers can slide but can't spread apart.`,
    parts:['fl','fr'],pose:2,ext:.5,ex:1},
-  {t:'Cut the plywood',show:['sl','sr','cp','oj','ij'],neu:['sl','sr','cp','oj','ij'],gx:1,noArrow:1,view:'iso',
+  {t:'Cut the plywood',pic:'cut',
    need:['Calipers',`${tS}: two tray solids, ${f2(D.S)}" × ${f2(v.depth)}"`,sS+': saddle top plate, outer leg and inner leg','The Plywood cut list on the Materials tab'],
    how:[`Measure both sheets with calipers, in a few spots. This guide is set for ${thk2(D.tP,v)} tray plywood and ${thk2(D.sP,v)} saddle plywood. If yours differ, enter them on Your chair before you print or cut.`,`Cut the two tray solids from ${tT} plywood, ${f2(D.S)}" × ${f2(v.depth)}" each.`,'Notch the pivot end of the pivot-end solid, 2-1/8" deep and 2" front to back. Then cut the hinge relief there, 1/2" deep and 5-3/4" front to back, centred on the notch.',`Rabbet the finger edge of each solid on the underside, ${hT2} deep and 1-1/4" wide, so the finger roots tuck under and sit flush. Try a finger in a scrap rabbet first.`,
     `Cut the saddle top plate and both legs from ${sT} plywood to the sizes on the cut list. The inner leg is ${f2(D.inner)}" long.${pb}`,'Radius the tray corners (1/2" at the pivot end, 1" at the free end), round over the edges you\'ll touch, and sand.'],
    tip:'The cut list PDF has a dimensioned drawing of every part at true scale, and the DXF goes straight to a CNC or into Fusion.',
    parts:['sl','sr','cp','oj','ij'],pose:2,ext:1,ex:1},
-  {t:'Build the saddle',show:SAD,neu:SAD,gx:.4,view:'iso',lab:[['cp','Top plate'],['oj','Outer leg'],['ij','Inner leg']],
+  {t:'Build the saddle',pic:'saddle',
    need:['Saddle top plate and both legs','Wood glue',`8 #8 × 1-1/4" wood screws`,'Adhesive-backed rubber sheet, 1/16"',...(D.wedge>0.01?['Printed level wedge']:[])],
    how:['Dry-fit both legs to the top plate first, following the cut list.','Glue and screw each leg to the plate with four #8 × 1-1/4" screws. Pre-drill so the plywood doesn\'t split. Keep the outer leg\'s screws at least 2-1/4" to either side of the pivot line, clear of the swivel pocket.',`Measure between the legs' inside faces: it should be ${f2(D.aM)}", the width of your arm.`,
     `Stick rubber to both inside faces. That closes the gap to ${f2(D.aM-0.125)}", about 1/8" of squeeze into the upholstery.`,...(D.wedge>0.01?[`Glue the level wedge inside, under the top plate, thick edge toward the seat, so your ${v.slope}° arm top reads level.`]:[])],
-   tip:'In the picture the parts are pulled apart so you can see the rubber on the inside faces of both legs.',
+   tip:'The pictures show both legs tucked under the top plate, the way the cut list is sized. That joint isn\'t confirmed yet, so dry-fit it before you glue.',
    parts:['cp','oj','ij','pad'],pose:0,ext:0,ex:1},
-  {t:'Test the saddle on your chair',show:SAD,neu:SAD,chair:1,fit:['cp','oj','ij'],pad:2.6,view:'iso',lab:[['cp','Saddle']],
+  {t:'Test the saddle on your chair',pic:'seat',
    need:['The saddle','Your chair'],
    how:['Push the saddle down over the arm. It should take a firm push to seat.','Lift the back edge. It shouldn\'t rock or peel off.',`Recline all the way. The seat cushion must clear the ${f2(D.inner)}" inner leg.`,'Too loose? Use thicker rubber. Too tight? Thinner rubber, or plane a little off the inside of a leg.'],
    tip:'Do this now, before any hardware goes on. It\'s much easier to fix the grip on a bare saddle.',
    parts:['cp','oj','ij','pad'],pose:0,ext:0,ex:0},
-  {t:'Join the disc to the bearing',show:['brg','swp'],neu:['brg','swp'],gx:.7,view:'iso',fit:['brg','swp'],lab:[['swp','Swivel disc'],['brg','Bearing']],
+  {t:'Join the disc to the bearing',pic:'disc',
    need:['3-3/4" square lazy-susan bearing','Printed swivel disc','4 M4 heat-set inserts','2 M4 hex nuts','4 M4 × 6 mm button-head screws','UHMW or PTFE tape'],
    how:['Check your bearing first: its screw holes should sit on a 3-1/4" square, and M4 screws should pass through them.','Press an insert into the underside of each corner ear.','Press an M4 nut into each of the two hex pockets underneath, flush or just below the surface. They hold the pivot upright later, and you can\'t add them once the bearing is on.','Turn the bearing\'s two plates 45° to each other, so you can reach the top plate\'s holes from below.','Screw the top plate to the disc from underneath.','Put tape on top of the disc where the tray rests.'],
    tip:'Do this on the bench. Once the bearing is in its pocket, you can\'t reach these screws.',
    parts:['brg','swp'],pose:2,ext:1,ex:1},
-  {t:'Set the swivel in the saddle',show:[...SAD,'brg','swp'],neu:['brg','swp'],gx:.7,view:'iso',by:{brg:[0,2.4,0],swp:[0,5.4,0]},fit:['cp','swp'],lab:[['swp','Swivel disc',-26,-6],['brg','Bearing',-28,0]],
+  {t:'Set the swivel in the saddle',pic:'swivel',
    need:['Router',`4 M4 × ${brgScr(D)} mm flat-head screws and thin nuts`,'4.5 mm drill and countersink'],
    how:['Rout one round pocket in the top plate where the cut list drawing shows it, 5-1/2" across and 1/2" deep. It runs out through the outer edge. If your outer leg comes up beside the plate, carry the pocket across it.','Sit the bearing in the pocket, square to the saddle, and turn the disc 45° so its edge notches uncover the bottom plate\'s holes. Mark them.','Drill the four holes through, and countersink them from underneath so nothing touches the arm.','Bolt the bottom plate down: screws up from below, thin nuts on top, reached through the notches.','Swing the disc by hand. It should turn freely, with no screw tip or nut catching, and stand 1/16" proud of the plywood. If the pocket came out deep, add a 1.6 mm shim under the bearing.'],
    tip:'Rout a test pocket in scrap first. Nothing stops or locks the swing yet: that part of the design is still open.',
    parts:['brg','swp'],pose:2,ext:1,ex:1},
-  {t:'Build the two-axis pivot',show:PIV,neu:['up','us','ax','sp','j1','nt'],gx:1,by:{up:[0,1.1,0],us:[0,2.1,0],ax:[1.9,1.1,0],sp:[-0.75,1.1,0],j1:[-1.7,1.1,0],nt:[-1.7,2.1,0]},noArrow:1,view:'iso',fit:['up','us','ax','j1','nt'],pad:1.15,lab:[['us','2 M4 screws',3,-13,0],['up','Upright',-14,8],['ax','J1 bolt + washer',-8,-17],['sp','Disc spring',2,31],['j1','Clevis',6,25],['nt','Nylock nut',8,-14]],
+  {t:'Build the two-axis pivot',pic:'pivot',
    need:['Printed pivot upright and pivot clevis','5/16"-18 × 1-1/4" hex bolt, nylock nut and flat washer','1 Belleville disc spring','2 M4 × 18 mm flat-head countersunk screws'],
    how:['Stand the upright on the swivel disc, over the two holes on the side away from the seat. Run the two M4 screws down through it into the nuts under the disc. Stop when they\'re snug and the heads sit flush or just below the surface: a countersunk head can split plastic if you force it.','Drop a 5/16" nylock nut into the slot in the clevis, one point down so it seats in the V.','Put the washer on the J1 bolt and push it through the upright from the seat side. Slip the disc spring on, then thread the bolt into the nut.','Snug it up until the clevis flips forward with a firm, even drag and holds where you leave it.'],
    tip:'J1 is the flip-forward axis. The nut turns with the clevis, so the bolt does too, inside the upright. The clevis hangs on this bolt, partly past the edge of the disc.',
    parts:['up','us','ax','sp','j1','nt'],pose:2,ext:0,ex:1},
-  {t:'Lay out the fingers, stowed',show:['fl','fr'],neu:['fl','fr'],ext:0,view:'iso',lab:[['fl','Fingers']],
+  {t:'Lay out the fingers, stowed',pic:'fingers',
    need:[`All ${n} fingers, including the two lock fingers`,'A flat bench, a square and a straightedge','Two clamps'],
    how:[`Slide all ${n} fingers together on the bench, tongue in groove, with the roots alternating: every other root points to the pivot end, the rest to the free end.`,'Put the front lock finger (the one with the hole right through it) at the front edge with its root at the pivot end, and the lock neighbour right behind it.','Push them into the stowed position, closed all the way, so each finger tip sits against the next finger\'s root shoulder.','Clamp a straightedge along both outside fingers and check the root ends with a square. Everything should sit flat, straight and tight together.',...(rodTxt?[rodTxt]:[])],
    tip:'Assembling them closed keeps every finger square and lined up with its neighbours while you fix the ends. Fit one comb at a time and they can creep out of line.',
    parts:['fl','fr'],pose:2,ext:0,ex:0},
-  {t:'Screw on both tray solids',show:['fl','fr','sl','sr','scr','pin'],neu:['sl','sr','scr','pin'],mv:['sl','sr','scr'],off:3,ext:0,view:'iso',lab:[['sl','Pivot-end solid'],['sr','Free-end solid'],['pin','Lock pin']],
-   need:['Both tray solids',`${2*n} M4 × ${D.scr} mm countersunk screws`,'4 printed travel stops, 4 M4 × 10 mm cap screws, 4 inserts','Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
-   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.',`Square each solid to the fingers, then drill and countersink two holes per finger through the ${hT} plywood lip, lined up with the inserts.`,'Drive two M4 countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Screw the travel stops under the combs so the tray opens ${f2(D.E)}" and no further.`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
-   tip:`At full extension the fingers still overlap ${f2(D.ov)}". The stops keep you from pulling it apart by accident.`,
+  {t:'Screw on both tray solids',pic:'solids',
+   need:['Both tray solids',`${2*n} M4 × ${D.scr} mm countersunk screws`,'4 printed travel stops, 4 M4 × 10 mm cap screws, 4 inserts (their position isn\'t worked out yet)','Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
+   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.',`Square each solid to the fingers, then drill and countersink two holes per finger through the ${hT} plywood lip, lined up with the inserts.`,'Drive two M4 countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Travel stops go under the combs, so the tray opens ${f2(D.E)}" and no further. Where exactly is still being worked out, so they aren't in the picture. Until they're on, don't pull the tray out past that.`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
+   tip:`At full extension the fingers still overlap ${f2(D.ov)}". Once the travel stops are on, they keep you from pulling it apart by accident.`,
    parts:['sl','sr','scr','pin'],pose:2,ext:0,ex:1},
-  D.sup?{t:'Fit and level the foot',show:TRAY,neu:['ft'],gx:1,view:'iso',lab:[['ft','Foot']],
-   need:['Printed far-arm foot and height shims','Felt or PTFE glide tape','#8 × 5/8" pan-head wood screws'],
-   how:['Screw the foot under the free end of the tray.','Stick felt or glide tape on its underside.','Snap on shims later, on the chair, until the deck sits level.'],
+  D.sup?{t:'Fit and level the foot',pic:'foot',
+   need:['Printed far-arm foot and height shims','Felt or PTFE glide tape','2 #8 pan-head wood screws (length still being worked out)'],
+   how:[`Hold the foot under the free end of the tray, 1" in from the front and back edges, and mark its two holes. Don't fix it with the 5/8" screws: the foot is about ${f2(D.deck-D.tP-D.H)}" thick, so pick a length that goes through it and stops inside the ${thk2(D.tP,v)} plywood.`,'Stick felt or glide tape on its underside.','Snap on shims later, on the chair, until the deck sits level.'],
    tip:`With the tray out, the free end rests ${f2(D.bearing)}" onto the far arm, so it's held at both ends.`,
    parts:['ft'],pose:2,ext:1,ex:0}
-  :{t:'Plan a support leg',show:TRAY,neu:['sr'],view:'iso',lab:[['sr','Free end']],
+  :{t:'Plan a support leg',pic:'leg',
    need:[`A folding leg or a floor post, about ${f2(D.deck-D.tP)}" long`],
    how:['The tray stops short of the far arm, so the free end needs its own support.',`Add a folding leg or a floor post about ${f2(D.deck-D.tP)}" long under the free end.`,'Without one, expect it to bounce and load the saddle sideways.'],
    tip:'A longer tray or a narrower chair lets the free end rest on the far arm instead. The Far-arm support check on Your chair shows how close you are.',
    parts:['sr'],pose:2,ext:1,ex:0},
-  {t:'Fit the hinge leaves to the tray',show:['sl','tk'],neu:['tk'],gx:1,by:{tk:[0,1.6,0]},view:'iso',fit:['tk'],pad:1.35,lab:[['tk','Hinge leaf, one each side',-6,-24,0]],
-   need:['2 printed tray knuckle leaves',`6 #8 × ${leafScr(D)}" pan-head wood screws`,'Printed cord clip and 2 #8 × 5/8" pan-head wood screws'],
-   how:['Set one leaf on top of the pivot-end solid each side of the notch, with the round barrel hanging in the relief at the end.','Line the inside face of each leaf up with the edge of the notch.','Slide the J3 bolt through both barrels to line them up, then mark, pre-drill and drive three screws per leaf. Pull the bolt out again.','Screw the cord clip under the back corner near the pivot.'],
-   tip:'The leaves go on top because the hinge axis is level with a 1/2" tray\'s top face, and the swivel disc is right underneath.',
+  {t:'Fit the hinge leaves to the tray',pic:'leaves',
+   need:['2 printed tray knuckle leaves',`6 #8 × ${leafScr(D)}" pan-head wood screws`],
+   how:['Set one leaf on top of the pivot-end solid each side of the notch, with the round barrel hanging in the relief at the end.','Line the inside face of each leaf up with the edge of the notch.','Slide the J3 bolt through both barrels to line them up, then mark, pre-drill and drive three screws per leaf. Pull the bolt out again.'],
+   tip:'The leaves go on top because the hinge axis is level with a 1/2" tray\'s top face, and the swivel disc is right underneath. Leave the cord clip off for now: as drawn it hits the saddle partway through the swing, so it needs a rethink.',
    parts:['tk','sl'],pose:2,ext:0,ex:1},
-  {t:'Hang the tray on the pivot',show:[...PIV,...TRAY,'tk','s3','b3','n3'],neu:['b3','n3','s3'],gx:1,by:{b3:[0,0,5.4],n3:[0,0,-1.6],s3:[0,0,0]},view:'iso',fit:['tk','j1','up','b3'],pad:1.3,lab:[['b3','J3 bolt + washer',12,17],['n3','Washer + nylock',4,-16],['tk','Hinge leaf',-22,-18,0],['j1','Clevis',18,17]],noArrow:1,
+  {t:'Hang the tray on the pivot',pic:'hang',
    need:['5/16"-18 × 5" hex bolt, nylock nut and 2 flat washers','2 Belleville disc springs'],
    how:['Tip the tray up on edge and slide the notch over the clevis, so the knuckle sits between the two leaves.','Put a disc spring between the knuckle and each leaf.','Run the J3 bolt through leaf, spring, knuckle, spring and leaf, with a washer under the head. Finish with a washer and the nylock.','Tighten until the tray holds its angle. Lowered, it should rest on the swivel disc with a hair of clearance over the plywood.'],
    tip:'J3 is the lowering hinge. With the J1 flip pivot it gives the tray its flip-up and lay-flat motion.',
    parts:['tk','b3','n3','s3','j1'],pose:2,ext:0,ex:1},
-  {t:'Install on the chair and try it',show:[...PIV,...TRAY,'tk','s3','b3','n3'],neu:[],chair:1,view:'iso',lab:[['cp','Saddle'],['swp','Swivel'],['fr','Tray']],
+  {t:'Install on the chair and try it',pic:'use',
    need:['The finished tray','A clear path around the chair'],
    how:['Push the saddle down over the arm until it seats.','Swing the tray forward and up beside the arm, lower it across your lap, then slide it out.','To slide it, pull the lock pin at the front edge, slide, and push it back in. To get up: unlock, slide it in, re-pin it, lift slightly and swing it forward.','Cycle it a dozen times. Note anything that binds, creaks or creeps, and adjust the bolts or the rubber.'],
    tip:'Nobody has built one of these yet. If something doesn\'t work the way the page says, that\'s useful to know, so please send it back.',
    parts:['cp','oj','ij','sl','sr','fl','fr','ft','j1','tk','up'],pose:2,ext:1,ex:0},
  ];
- const gTxt=(s,i)=>`<div class="gtxt"><h4><span class="gn">${i+1}</span>${esc(s.t)}</h4>
-  <div class="need"><b>You need</b><ul>${s.need.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  <ol class="how">${s.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}
-  ${s.fig?'':`<button type="button" class="gshow" data-i="${i}">Show this step on the 3D model</button>`}</div>`;
- $('stp').innerHTML=STEPS.map((s,i)=>`<article class="gstep" id="gs_${i}"><figure class="gpic${s.fig?' svg':''}" data-i="${i}">${s.fig?FIGS[s.fig](D).split('<p class="cap">')[0]:GIMG[i]?gPic(GIMG[i],s,i):'<span class="gwait">Drawing…</span>'}</figure>${gTxt(s,i)}</article>`).join('');
+ const gTxt=(s,i)=>`<div class="gtxt"><div class="need"><b>You need</b><ul>${s.need.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div><ol class="how">${s.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}
+  <button type="button" class="gshow" data-i="${i}">Show this step on the 3D model</button></div></div>`;
+ $('stp').innerHTML=STEPS.map((s,i)=>`<article class="gstep" id="gs_${i}"><h4><span class="gn">${i+1}</span>${esc(s.t)}</h4><figure class="gpic" data-i="${i}">${GIMG[i]?gPic(GIMG[i],s,i):'<span class="gwait">Drawing…</span>'}</figure>${gTxt(s,i)}</article>`).join('');
  if(guideHook)guideHook();
  /* checks */
  const st=(x,okv,wv,hi)=>hi?(x>=okv?'ok':x>=wv?'warn':'bad'):(x<=okv?'ok':x<=wv?'warn':'bad');
@@ -1223,27 +1221,23 @@ async function sheetPDF(D){const k=await pdfKit("Arm's Reach build sheet",'build
  STEPS.forEach((s,i)=>{k.room(0.6);k.p(`${i+1}. ${s.t}`,{st:'bold',sz:10.5});k.p('You need: '+s.need.join('; ')+'.',{sz:9,ind:0.2,c:k.sub});s.how.forEach((h,j)=>k.p(`${j+1}. ${h}`,{sz:9,ind:0.2}));if(s.tip)k.p(s.tip,{sz:8.5,st:'italic',ind:0.2,c:k.sub});k.y+=0.08});
  k.h('Fusion parameters');k.p('* marks the 13 core parameters. The CSV in the build package imports straight into Fusion, with those as favorites.',{sz:9,c:k.sub,after:0.06});domTable(k,'par',[2.1,1.7,0.9,2.8]);
  return k.out()}
-// step pictures: the guide's PNG renders (and step 1's SVG) become JPEGs for a smaller PDF
-const toJPG=(src,W)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const w=W||im.naturalWidth,h=Math.round(w*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);ok({url:c.toDataURL('image/jpeg',0.88),w,h})};im.onerror=()=>no(new Error('a step picture did not draw'));im.src=src});
-const svgJPG=svg=>{const m=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);if(!m)return Promise.reject(new Error('no picture size'));
- const vw=+m[1],vh=+m[2],pd=vw*0.2,W=1200,H=Math.round(W*vh/(vw+2*pd)); // side margins: some labels hang past the edge on screen
- return toJPG('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(m[0],`viewBox="${-pd} 0 ${vw+2*pd} ${vh}"`).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" `)),W)};
-async function guidePDF(D){const pics=guideNow?guideNow():false,k=await pdfKit("Arm's Reach assembly guide",'assembly guide'),doc=k.doc,M=k.M,CW=k.CW;
+// step pictures for the PDF: the drawing with its labels flattened on top
+const loadIm=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('a step picture did not draw'));im.src=src});
+async function drawJPG(g){const W=2000,H=Math.round(W*g.h/g.w),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(await loadIm(g.src),0,0,W,H);
+ x.drawImage(await loadIm('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${g.w} ${g.h}" font-family="Arial,Helvetica,sans-serif"><style>.gmini{display:none}</style>${g.over}</svg>`)),0,0,W,H);
+ return{url:c.toDataURL('image/jpeg',0.86),w:W,h:H}}
+async function guidePDF(D){const pics=guideNow?await guideNow():false,k=await pdfKit("Arm's Reach assembly guide",'assembly guide'),doc=k.doc,M=k.M,CW=k.CW;
  k.p(sumLine(D),{after:0.08});k.warn('Design theory: nobody has built an Arm\'s Reach yet. Treat this as the plan, not a proven recipe, and check each fit as you go.');
- k.p(`${STEPS.length} steps from fit test to first sit-down. The pictures are drawn from your design, so they match your chair, and the parts added in each step are yellow.`,{after:0.06});
- if(!pics)k.p('The step pictures need the 3D model, which could not draw in this browser, so this guide has the words only (step 1 keeps its diagram).',{c:[140,20,80],after:0.06});
+ k.p(`${STEPS.length} steps from fit test to first sit-down. The pictures are drawn from your design, so they match your chair. New parts are in full colour, and parts already in place are faded.`,{after:0.06});
+ if(!pics)k.p('The step pictures need the 3D model, which could not draw in this browser, so this guide has the words only.',{c:[140,20,80],after:0.06});
  k.p('Keep the hardware list and the plywood cut list PDFs next to this one: the steps refer to them.',{c:k.sub,sz:9.5,after:0.1});
  k.h('Steps');STEPS.forEach((s,i)=>k.p(s.t,{sz:11,ind:0.35,lead:(i+1)+'.  ',after:0.04}));
  for(let i=0;i<STEPS.length;i++){const s=STEPS[i];k.page();
   doc.setFillColor(255,216,75);doc.circle(M+0.27,k.y+0.22,0.27,'F');k.font('bold',16);k.col(k.ink);doc.text(String(i+1),M+0.27,k.y+0.3,{align:'center'});
   k.font('bold',18,'times');doc.text(k.T(s.t),M+0.7,k.y+0.3);k.y+=0.72;
-  let im=null;try{im=s.fig?await svgJPG(FIGS[s.fig](D).split('<p class="cap">')[0]):GIMG[i]&&pics?await toJPG(GIMG[i].src):null}catch(e){im=null}
-  if(im){let w=CW,h=w*im.h/im.w;if(h>4.6){h=4.6;w=h*im.w/im.h}const x0=M+(CW-w)/2,y0=k.y;
-   doc.addImage(im.url,'JPEG',x0,y0,w,h);doc.setDrawColor(200,200,215);doc.setLineWidth(0.01);doc.rect(M,y0,CW,h,'S');
-   if(!s.fig&&GIMG[i])for(const l of GIMG[i].lab)if(l.ax!=null){doc.setDrawColor(27,23,64);doc.setLineWidth(0.01);doc.line(x0+w*l.x/100,y0+h*l.y/100,x0+w*l.ax/100,y0+h*l.ay/100)}
-   if(!s.fig&&GIMG[i])for(const l of GIMG[i].lab){k.font('bold',8,'courier');const t=k.T(l.t),tw=doc.getTextWidth(t)+0.14,x=x0+w*l.x/100,y=y0+h*l.y/100;
-    doc.setFillColor(255,255,255);doc.setDrawColor(27,23,64);doc.setLineWidth(0.015);doc.rect(x-tw/2,y-0.1,tw,0.2,'FD');k.col([27,23,64]);doc.text(t,x,y+0.04,{align:'center'})}
-   k.y+=h+0.25}
+  let im=null;try{im=GIMG[i]&&pics?await drawJPG(GIMG[i]):null}catch(e){im=null}
+  if(im){let w=CW,h=w*im.h/im.w;if(h>4.8){h=4.8;w=h*im.w/im.h}const x0=M+(CW-w)/2,y0=k.y;
+   doc.addImage(im.url,'JPEG',x0,y0,w,h);doc.setDrawColor(200,200,215);doc.setLineWidth(0.01);doc.rect(x0,y0,w,h,'S');k.y+=h+0.22}
   // You need box
   k.font('normal',9.5);const nl=s.need.map(n=>doc.splitTextToSize(k.T(n),CW-0.55)),nh=0.42+nl.reduce((a,b)=>a+b.length,0)*0.17;k.room(nh+0.1);
   doc.setFillColor(243,239,255);doc.setDrawColor(...k.pur);doc.setLineWidth(0.015);doc.rect(M,k.y,CW,nh,'FD');doc.setFillColor(...k.pur);doc.rect(M,k.y,0.06,nh,'F');
@@ -1759,67 +1753,7 @@ function apply(){
  $('posv').textContent=names[Math.min(3,Math.round(st.pos))];$('extv').textContent=f2(e)+'"';
 }
 build(D);
-scene={build:d=>{build(d);st.hl=null}};
-/* ---------- illustrated guide: offscreen line-art pictures of each build step, from this same model ---------- */
-{const GR={R:null,cam:new THREE.PerspectiveCamera(26,1.5,0.5,900),tm:0,dirty:true};
- const gm=c=>new THREE.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
- const GM={neu:gm(0xFFD84B),old:gm(0xF7F5FC),chair:new THREE.MeshLambertMaterial({color:0xE4E1EC}),ink:new THREE.LineBasicMaterial({color:0x1B1740}),arrow:new THREE.MeshBasicMaterial({color:0xFF4FA8,depthTest:false,transparent:true})};
- const DIRS={iso:[-0.55,0.5,0.67],front:[0,0.12,1],top:[-0.25,1,0.55]};
- const inRc=m=>{for(let o=m.parent;o;o=o.parent)if(o===G.rc)return true;return false};
- const boxOf=ms=>{const b=new THREE.Box3();for(const m of ms)b.expandByObject(m);return b};
- function shoot(s,mats){
-  for(const[m,mt]of mats)m.material=mt;GM.neu.color.set(0xFFD84B);GM.old.color.set(0xF7F5FC);
-  st.pos=s.pose;st.ext=s.ext;st.ex=0;st.hl=null;apply();
-  const show=new Set(s.show),neu=new Set(s.neu||[]),mv=new Set(s.mv||s.neu||[]);
-  root.traverse(o=>{if(o.isMesh||o.isLine)o.visible=false});
-  const vis=[],nw=[],mvd=[];
-  for(const m of parts){const tg=m.userData.tag,rc=inRc(m);if(!show.has(tg)||(s.noRc&&rc))continue;
-   const isN=neu.has(tg)||(s.rcNeu&&rc);vis.push(m);m.visible=true;m.material=isN?GM.neu:GM.old;
-   const e=m.userData.edge;if(e){e.visible=true;e.material=GM.ink}
-   if(isN)nw.push(m);if(mv.has(tg)||(s.rcNeu&&rc))mvd.push(m)}
-  if(s.chair)for(const m of cm){m.visible=true;m.material=GM.chair}
-  root.updateMatrixWorld(true);
-  // lift the new parts off by their explode direction (or a straight lift), and draw an arrow home
-  const arrows=[];
-  if((s.gx||s.off)&&mvd.length){const groups=new Map();for(const m of mvd){const k=s.off?'all':m.userData.tag;(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
-   for(const ms of groups.values()){const b0=boxOf(ms).getCenter(new THREE.Vector3());
-    for(const m of ms){m.position.copy(m.userData.base);if(s.off)m.position.y+=s.off;else m.position.addScaledVector(s.by&&s.by[m.userData.tag]?new THREE.Vector3(...s.by[m.userData.tag]):m.userData.ex,s.gx)}
-    root.updateMatrixWorld(true);const b1=boxOf(ms).getCenter(new THREE.Vector3()),d=b0.clone().sub(b1),L=d.length();
-    if(L>0.5)arrows.push([b1,d.normalize(),L])}}
-  const fitMs=s.fit?vis.filter(m=>s.fit.includes(m.userData.tag)&&!(s.noRc&&inRc(m))):vis.concat(s.chair&&!s.fit?cm:[]);
-  const box=boxOf(fitMs.length?fitMs:vis),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()).length()||10;
-  const cam=GR.cam,dir=new THREE.Vector3(...DIRS[s.view||'iso']).normalize();
-  if(D.v.side==='L')dir.x=-dir.x;
-  let dist=sz*1.6;const pts=[];for(let i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z));
-  for(let k=0;k<3;k++){cam.position.copy(c).addScaledVector(dir,dist);cam.up.set(0,1,0);if(Math.abs(dir.y)>0.9)cam.up.set(0,0,-1);cam.lookAt(c);cam.near=Math.max(0.1,dist-sz*2);cam.far=dist+sz*4+200;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
-   let m=0;for(const p of pts){const q=p.clone().project(cam);m=Math.max(m,Math.abs(q.x),Math.abs(q.y))}dist*=m/(0.82/(s.pad||1))}
-  cam.position.copy(c).addScaledVector(dir,dist);cam.near=Math.max(0.1,dist-sz*2);cam.far=dist+sz*4+200;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
-  const tmp=[];
-  const vd=new THREE.Vector3();cam.getWorldDirection(vd);
-  if(!s.noArrow)for(const[p,d,L]of arrows){if(L<sz*0.12||Math.abs(d.dot(vd))>0.75)continue;const r=Math.max(0.06,sz*0.009),len=L*0.6,head=Math.min(len*0.4,r*8);
-   const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len-head,10),GM.arrow);sh.position.y=(len-head)/2;const hd=new THREE.Mesh(new THREE.ConeGeometry(r*3.2,head,14),GM.arrow);hd.position.y=len-head/2;g.add(sh,hd);
-   g.position.copy(p).addScaledVector(d,L*0.18);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.traverse(o=>{o.renderOrder=9});S.add(g);tmp.push(g)}
-  const fv=floor.visible;floor.visible=false;S.updateMatrixWorld(true);
-  GR.R.render(S,cam);const src=GR.R.domElement.toDataURL('image/png');floor.visible=fv;
-  for(const g of tmp){S.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
-  // callouts: the label sits on the middle of its parts in the picture
-  const lab=(s.lab||[...neu].map(t=>[t,GNAME[t]]).filter(x=>x[1])).map(([t,txt,dx,dy,k])=>{let ms=vis.filter(m=>m.userData.tag===t&&(!s.noRc||!inRc(m)));if(!ms.length)return null;if(k!=null)ms=[ms[k]];
-   const q=boxOf(ms).getCenter(new THREE.Vector3()).project(cam);const x=(q.x+1)*50,y=(1-q.y)*50;return dx!=null?{t:txt,x:x+dx,y:y+dy,ax:x,ay:y}:{t:txt,x,y}}).filter(Boolean);
-  lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(lab[i].ax==null&&lab[i-1].ax==null&&Math.abs(lab[i].x-lab[i-1].x)<22&&lab[i].y-lab[i-1].y<7)lab[i].y=lab[i-1].y+7;
-  for(const l of lab){l.x=Math.min(92,Math.max(8,l.x));l.y=Math.min(95,Math.max(6,l.y))}
-  return{src,lab}}
- function draw(force){GR.tm=0;if(force!==true&&!$('steps').open){GR.dirty=true;return}
-  if(GR.R===null){try{GR.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});GR.R.setPixelRatio(1);GR.R.setSize(1200,800,false);GR.R.setClearColor(0xffffff,1)}catch(e){GR.R=false}}
-  if(!GR.R){$('stp').classList.add('nopic');return}
-  GR.dirty=false;edgesOn();
-  const keep={pos:st.pos,ext:st.ext,ex:st.ex,hl:st.hl},vis=[],mats=new Map();root.traverse(o=>vis.push([o,o.visible]));for(const m of parts.concat(cm))mats.set(m,m.material);
-  try{STEPS.forEach((s,i)=>{if(!s.show)return;GIMG[i]=shoot(s,mats);const f=document.querySelector(`#gs_${i} .gpic`);if(f)f.innerHTML=gPic(GIMG[i],s,i)})}
-  finally{for(const[o,v]of vis)o.visible=v;for(const[m,mt]of mats)m.material=mt;for(const m of parts)m.position.copy(m.userData.base);Object.assign(st,keep);apply()}}
- guideHook=()=>{GR.dirty=true;clearTimeout(GR.tm);GR.tm=setTimeout(draw,250)};
- // the PDF guide needs every picture now, even with the Assembly fold closed
- guideNow=()=>{clearTimeout(GR.tm);if(GR.dirty||STEPS.some((s,i)=>s.show&&!GIMG[i]))draw(true);return !!GR.R&&STEPS.every((s,i)=>!s.show||GIMG[i])};
- $('steps').addEventListener('toggle',()=>{if($('steps').open&&GR.dirty)guideHook()});
- guideHook()}
+scene={build:d=>{build(d);st.hl=null},chair:()=>{root.updateMatrixWorld(true);return{ms:cm,root}}};
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
@@ -1972,6 +1906,314 @@ document.body.appendChild($('pv')); // the previewer is opened from the Model ta
 $('acc').addEventListener('click',e=>{const b=e.target.closest('button[data-n],button[data-v]');if(!b)return;if(b.dataset.v){pvOpen(b.dataset.v);return}
  try{save(new Blob([stlOf(b.dataset.n)],{type:'model/stl'}),b.dataset.n+'.stl')}catch(err){$('accnote').textContent='Could not build that part: '+err.message}});
 dlRefresh=()=>{const k=stlNames().join();if(k!==window.__dlKey){window.__dlKey=k;dlButtons()}};
+/* ---------- illustrated assembly guide: exploded drawings of every step, built from the same real part shapes as the STL and cut list downloads ----------
+   Frame: inches, x from the mount arm toward the seat, y up, z toward the front of the chair (front edge at 0). Everything is laid out for a right-arm mount in the deployed position and mirrored for a left one.
+   A picture is a list of panels. pic.shot() renders parts into a panel (colour + normal + depth passes, then ink lines wherever normal, depth or part changes) and returns the 3D-to-paper projection, so labels, dashes and dimensions are plain SVG on top. */
+{const IW=1200,K=1/25.4,GR={R:null,tm:0,dirty:true,run:0};
+const COLR={ply:0xEBD7AB,disc:0xF6BD92,up:0xEE8F52,clev:0xD9622B,leaf:0x4FA39C,fa:0x7FAEDB,fb:0xF0C35A,lka:0x4E86BF,lkb:0xDDA02B,st:0xB9C1C9,stl2:0x98A1AA,dk:0x4A4F57,brass:0xD9B45A,rub:0x6B6872,foot:0xEE8F52,chair:0xE3DCCB,blue:0x3E7CB8,red:0xC2501C};
+const PAPER='#F6F0E3',INK='#2B2A27',BLU='#1F6FB5',RED='#C2501C',V3=(x,y,z)=>new THREE.Vector3(x,y,z),I4=()=>new THREE.Matrix4(),TR=(x,y,z)=>I4().makeTranslation(x,y,z);
+const ROT=(ax,deg,o)=>TR(...o).multiply(I4().makeRotationAxis(V3(...ax),deg*Math.PI/180)).multiply(TR(-o[0],-o[1],-o[2]));
+const MX=(...a)=>I4().set(...a,0,0,0,1);
+// flat facets become smooth where they meet at under 34 degrees, so round parts look round and real corners stay sharp
+function crease(g){if(g.index)g=g.toNonIndexed();const p=g.attributes.position.array,n=p.length/3,N=new Float32Array(n*3),F=new Float32Array(n),H=new Map(),L=0.83;
+ for(let i=0;i<n;i+=3){const a=i*3,ux=p[a+3]-p[a],uy=p[a+4]-p[a+1],uz=p[a+5]-p[a+2],vx=p[a+6]-p[a],vy=p[a+7]-p[a+1],vz=p[a+8]-p[a+2];
+  let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;for(let k=0;k<3;k++){const j=(i+k)*3;N[j]=x/l;N[j+1]=y/l;N[j+2]=z/l;F[i+k]=l;
+   const key=Math.round(p[j]*2e3)+','+Math.round(p[j+1]*2e3)+','+Math.round(p[j+2]*2e3);(H.get(key)||H.set(key,[]).get(key)).push(i+k)}}
+ const O=new Float32Array(n*3);for(const v of H.values())for(const i of v){let x=0,y=0,z=0;for(const j of v){const d=N[i*3]*N[j*3]+N[i*3+1]*N[j*3+1]+N[i*3+2]*N[j*3+2];if(d>L){x+=N[j*3]*F[j];y+=N[j*3+1]*F[j];z+=N[j*3+2]*F[j]}}
+  const l=Math.hypot(x,y,z)||1;O[i*3]=x/l;O[i*3+1]=y/l;O[i*3+2]=z/l}
+ g.setAttribute('normal',new THREE.BufferAttribute(O,3));return g}
+// parts sliced into layers along axis k: pull the inner layers' end caps a hair inside, so they can't speckle through the surface
+function tuck(gs,k){let lo=1e9,hi=-1e9;const G=gs.map(g=>g.index?g.toNonIndexed():g);for(const g of G){const a=g.attributes.position.array;for(let i=k;i<a.length;i+=3){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])}}
+ for(const g of G){const a=g.attributes.position.array,n=a.length/3,cap=[],S=new Map(),ky=j=>Math.round(a[j*3]*500)+','+Math.round(a[j*3+1]*500)+','+Math.round(a[j*3+2]*500);
+  for(let i=0;i<n;i+=3){const e=a[i*3+k];if(Math.abs(a[i*3+3+k]-e)<1e-4&&Math.abs(a[i*3+6+k]-e)<1e-4){if(e>lo+1e-3&&e<hi-1e-3)cap.push(i,i+1,i+2);continue}
+   const o=i*3,u=[a[o+3]-a[o],a[o+4]-a[o+1],a[o+5]-a[o+2]],v=[a[o+6]-a[o],a[o+7]-a[o+1],a[o+8]-a[o+2]],N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...N)||1;
+   for(let j=i;j<i+3;j++){const t=ky(j),q=S.get(t)||S.set(t,[0,0,0]).get(t);for(let c=0;c<3;c++)q[c]+=N[c]/l}}
+  for(const j of cap){const q=S.get(ky(j));if(!q)continue;const l=Math.hypot(...q)||1;for(let c=0;c<3;c++)if(c!==k)a[j*3+c]-=q[c]/l*0.05}}
+ return G}
+/* parts: {b:[[geometry, colour]...], m: home matrix}. One part = one outline. */
+const prt=(gs,c,m)=>({b:(Array.isArray(gs)?gs:[gs]).map(g=>[crease(g),c]),m:m||I4()});
+const box=(x0,x1,y0,y1,z0,z1)=>new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+const lathe=(pts,seg=40)=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),seg);
+const ringY=(ro,ri,y0,y1)=>lathe([[ri,y0],[ro,y0],[ro,y1],[ri,y1],[ri,y0]]);
+const hexY=(af,y0,y1,hole,bev=0.02)=>{const s=new THREE.Shape(),r=af/Math.sqrt(3)-bev;for(let k=0;k<6;k++){const a=k*Math.PI/3;s[k?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}s.closePath();if(hole)s.holes.push(HO2(hole+bev));
+ return new THREE.ExtrudeGeometry(s,{depth:y1-y0-2*bev,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:1,curveSegments:24}).rotateX(-Math.PI/2).translate(0,y0+bev,0)};
+const HO2=r=>{const h=new THREE.Path();h.absarc(0,0,r,0,2*Math.PI,true);return h};
+// threaded shank from y0 down to y1 (y1 < y0): plain for `plain`, then a saw-tooth thread
+const shank=(r,y0,y1,plain,p,tip)=>{const P=[[0,y0],[r,y0]];let y=y0-plain;if(plain>0)P.push([r,y]);const e=y1+(tip||0.03);while(y-p>e){P.push([r*0.84,y-p*0.12],[r,y-p*0.5],[r,y-p*0.62],[r*0.84,y-p]);y-=p}P.push([r*0.84,e],[tip?0.004:r*0.7,y1],[0,y1]);return lathe(P.reverse(),28)};
+const cross=(r,y)=>[new THREE.BoxGeometry(r*1.1,0.012,r*0.26).translate(0,y,0),new THREE.BoxGeometry(r*0.26,0.012,r*1.1).translate(0,y,0)];
+// fasteners point down -y with the seat of the head at y = 0 (flat heads: top of the head at 0)
+const HW3={
+ bolt:(L,pl)=>({b:[[crease(hexY(0.5,0.063,0.27)),COLR.st],[crease(shank(0.156,0.07,0.063-L,pl,0.075)),COLR.st]]}),
+ washer:()=>({b:[[crease(ringY(0.374,0.166,0,0.063)),COLR.st]]}),
+ spring:()=>({b:[[crease(lathe([[0.165,0.03],[0.315,0],[0.315,0.025],[0.165,0.055],[0.165,0.03]])),COLR.stl2]]}),
+ nylock:()=>({b:[[crease(hexY(0.5,0,0.25,0.15)),COLR.st],[crease(lathe([[0.15,0.24],[0.215,0.24],[0.215,0.31],[0.195,0.334],[0.17,0.334]])),COLR.st],[crease(ringY(0.19,0.145,0.25,0.337)),COLR.blue]]}),
+ flat:(r,rh,L,p,wood)=>({b:[[crease(lathe([[0,-(rh-r)],[r,-(rh-r)],[rh,0],[0,0]])),COLR.st],[crease(shank(r,-(rh-r)+0.005,-L,wood?L*0.3:0,p,wood?0.14:0)),COLR.st],...cross(rh,-0.002).map(g=>[crease(g),COLR.dk])]}),
+ pan:(r,rh,L,p,wood)=>({b:[[crease(lathe([[0,0],[rh,0],[rh,rh*0.3],[rh*0.8,rh*0.55],[0,rh*0.62]])),COLR.st],[crease(shank(r,0.005,-L,wood?L*0.15:0,p,wood?0.14:0)),COLR.st],...cross(rh*0.75,rh*0.62).map(g=>[crease(g),COLR.dk])]}),
+ insert:()=>{const s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*2*Math.PI,q=i%2?0.119:0.108;s[i?'lineTo':'moveTo'](q*Math.cos(a),q*Math.sin(a))}s.closePath();s.holes.push(HO2(0.079));
+  return{b:[[crease(new THREE.ExtrudeGeometry(s,{depth:0.224,bevelEnabled:false,curveSegments:20}).rotateX(-Math.PI/2)),COLR.brass]]}},
+ nut4:h=>({b:[[crease(hexY(0.276,0,h||0.126,0.079,0.012)),COLR.st]]})};
+const at=(p,pos,dir)=>({b:p.b,m:TR(...pos).multiply(I4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),V3(...(dir||[0,1,0])).normalize())))});
+const mv=(p,o,pre)=>({...p,m:TR(...o).multiply(pre?pre.clone().multiply(p.m):p.m)}),xf=(p,M)=>({...p,m:M.clone().multiply(p.m)});
+const old=p=>({...p,old:1}),olds=o=>o.map(old);
+/* the parts of this design, each in its finished place (deployed, slid closed) */
+function library(){const P=stlParts(),pl=plyParts(D),H=D.H,sP=D.sP,aM=D.aM,pF=D.pF,X=D.hx,J=[X,D.piv,-pF],SW=[1.5,H+sP,-pF],S=[K,K,K],sc=m=>m.scale(V3(...S)),dp=D.v.depth,SL=D.S,F=D.F,RT=1.25,L={J,SW,RT};
+ const memo={},G=(k,f)=>memo[k]=memo[k]||f();const lane=i=>-(i+0.5)*D.fw;L.lane=lane;
+ const tray=dx=>sc(MX(1,0,0,X+dx, 0,0,1,D.deck-D.tP, 0,1,0,-dp));
+ L.sl=prt(tuck(plyGeo(pl[0]),2),COLR.ply,tray(0));L.sr=prt(tuck(plyGeo(pl[1]),2),COLR.ply,tray(SL+F));
+ L.cp=prt(tuck(plyGeo(pl[2]),2),COLR.ply,sc(MX(0,1,0,-sP, 0,0,1,H, -1,0,0,0)));
+ // legs drawn at their cut size, tight under the top plate
+ L.oj=prt(tuck(plyGeo(pl[3]),2),COLR.ply,sc(MX(0,0,-1,0, 0,1,0,H-pl[3].W, -1,0,0,0)));
+ const lean=ROT([0,0,1],D.angle,[aM,H,0]);
+ L.ij=prt(tuck(plyGeo(pl[4]),2),COLR.ply,lean.clone().multiply(sc(MX(0,0,1,aM, 0,1,0,H-D.inner, -1,0,0,0))));
+ L.po=prt(box(0,0.0625,H-5.8,H-0.1,-D.SLen+0.2,-0.2),COLR.rub);L.pi=prt(box(aM-0.0625,aM,H-D.inner+0.15,H-0.1,-D.SLen+0.2,-0.2),COLR.rub,lean);
+ const plate=()=>{const a=1.875,c=0.2,s=new THREE.Shape();s.moveTo(-a+c,-a);s.lineTo(a-c,-a);s.absarc(a-c,-a+c,c,-Math.PI/2,0);s.lineTo(a,a-c);s.absarc(a-c,a-c,c,0,Math.PI/2);s.lineTo(-a+c,a);s.absarc(-a+c,a-c,c,Math.PI/2,Math.PI);s.lineTo(-a,-a+c);s.absarc(-a+c,-a+c,c,Math.PI,1.5*Math.PI);
+  s.holes.push(HO2(0.9));for(const i of[-1.625,1.625])for(const j of[-1.625,1.625]){const h=new THREE.Path();h.absarc(i,j,0.09,0,2*Math.PI,true);s.holes.push(h)}return new THREE.ExtrudeGeometry(s,{depth:0.06,bevelEnabled:false,curveSegments:20}).rotateX(-Math.PI/2)};
+ const [sx,sy,sz]=SW;L.b1=prt(plate(),COLR.st,TR(sx,sy-0.5,sz));L.b2=prt(plate(),COLR.st,TR(sx,sy-0.2475,sz));L.br=prt(ringY(1.45,0.95,-0.44,-0.2475),COLR.stl2,TR(...SW));
+ L.disc=prt(tuck(P.swivel_disc(),2),COLR.disc,sc(MX(1,0,0,sx, 0,0,-1,sy+0.0625, 0,1,0,sz)));
+ L.up=prt(embGeo('pivot_upright'),COLR.up,TR(...J));L.j1=prt(embGeo('pivot_clevis').rotateX(-Math.PI/2),COLR.clev,TR(...J));
+ const u=DISC.up;L.upx=sx+u[0]*K;L.upz=[sz+u[1]*K,sz-u[1]*K];const m4=(l)=>HW3.flat(0.079,0.155,l*K,0.05);
+ L.us=L.upz.map(z=>at(G('us',()=>m4(18)),[L.upx,D.piv-0.012,z]));L.un=L.upz.map(z=>at(G('n4',()=>HW3.nut4()),[L.upx,sy+0.0625-0.25,z]));
+ L.ears=[[1,1],[-1,1],[-1,-1],[1,-1]].map(q=>q.map(k=>k*DISC.h*K));L.ins=()=>G('ins',()=>HW3.insert());
+ L.ax=at(HW3.bolt(1.25,0.35),[X+1.73,D.piv,sz],[1,0,0]);L.aw=at(HW3.washer(),[X+1.73,D.piv,sz],[1,0,0]);L.sp=at(HW3.spring(),[X+0.923,D.piv,sz],[1,0,0]);L.nt=at(HW3.nylock(),[X+0.846,D.piv,sz],[-1,0,0]);
+ const lf=tuck(P.knuckle_leaf(),2);L.tk=[prt(lf,COLR.leaf,sc(MX(1,0,0,X, 0,1,0,D.piv, 0,0,1,sz+1))),prt(lf.map(g=>g.clone()),COLR.leaf,sc(MX(1,0,0,X, 0,1,0,D.piv, 0,0,-1,sz-1)))];
+ const ls=leafScr(D)==='1/2'?0.5:0.625,ly=D.piv+(D.tMM-12.7+LEAF.t)*K;L.ts=[1,-1].map(s=>LEAF.scr.map(([a,w])=>at(G('ls',()=>HW3.pan(0.082,0.155,ls,0.06,1)),[X+a*K,ly,sz+s*(1+w*K)])));
+ const y3=2.181;L.b3=at(HW3.bolt(5,3.9),[X,D.piv,sz+y3],[0,0,1]);L.w3=at(HW3.washer(),[X,D.piv,sz+y3],[0,0,1]);L.v3=at(HW3.washer(),[X,D.piv,sz-y3],[0,0,-1]);L.n3=at(HW3.nylock(),[X,D.piv,sz-y3-0.063],[0,0,-1]);L.s3=[at(HW3.spring(),[X,D.piv,sz+0.927],[0,0,1]),at(HW3.spring(),[X,D.piv,sz-0.927],[0,0,-1])];
+ // fingers: pivot-end set (even lanes) and free-end set (odd lanes), with the two lock fingers at the front
+ const fa=P.finger_left(),fb=P.finger_right(),right=D.v.side==='R',la=P.finger_lock_front(),lb=P.finger_lock_neighbour(),asA=g=>right?g.map(mirrorX):g;
+ // lock parts come out ready for this side; undo the mirror because the whole scene is mirrored
+ const fm=(x,z)=>sc(MX(1,0,0,x, 0,0,1,D.deck-D.tP, 0,1,0,z)),[A,B,LA,LB]=[fa,fb,asA(la),asA(lb)].map(q=>tuck(q,0).map(crease));
+ L.fing=[...Array(D.n)].map((_,i)=>{const a=i%2===0,gs=i===0?LA:i===1?LB:a?A:B;return{b:gs.map(g=>[g,i<2?(a?COLR.lka:COLR.lkb):a?COLR.fa:COLR.fb]),m:a?fm(X+SL-RT,lane(i)):fm(X+SL+F+RT,lane(i))}});
+ L.fscr=[...Array(D.n)].map((_,i)=>(i%2?[X+SL+F+0.3125,X+SL+F+0.875]:[X+SL-0.875,X+SL-0.3125]).map(x=>at(G('fs',()=>m4(D.scr)),[x,D.deck,lane(i)])));
+ L.pinp=[X+SL+D.lock.x,D.deck-D.tP/2];const pn=D.lock.pin*K;L.pin=at({b:[[crease(new THREE.CylinderGeometry(0.0625,0.05,pn,24).translate(0,-pn/2,0)),COLR.st],[crease(new THREE.CylinderGeometry(0.17,0.17,0.22,28).translate(0,0.11,0)),COLR.red],[crease(new THREE.TorusGeometry(0.22,0.03,10,30).translate(0,0.4,0)),COLR.st]]},[...L.pinp,0],[0,0,1]);
+ if(D.sup){const fh=(D.deck-D.tP-H),x0=X+D.Lc-1.5;L.ft=prt(P.far_arm_foot(),COLR.foot,sc(MX(0,1,0,x0, 0,0,1,H, 1,0,0,-dp+1)));L.sh=prt(P.foot_shim(),COLR.disc,sc(MX(0,1,0,x0, 0,0,1,H, 1,0,0,-dp+1)));L.fx=[0.2,0.8].map(q=>[x0+0.75,-dp+1+(dp-2)*q]);L.fh=fh}
+ L.wsc=G('ws',()=>HW3.flat(0.082,0.165,1.25,0.075,1));
+ // saddle leg screws, four a side; the outer row stays 2-1/4" clear of the pivot line
+ const seg=(a,b,k)=>[...Array(k)].map((_,i)=>k===1?(a+b)/2:a+(b-a)*i/(k-1)),fr=[0.6,Math.max(0.6,pF-2.35)],bk=[Math.min(pF+2.35,D.SLen-0.6),D.SLen-0.6],lf0=fr[1]-fr[0],lb0=bk[1]-bk[0],kf=Math.min(3,Math.max(1,Math.round(4*lf0/(lf0+lb0||1))));
+ L.zo=[...seg(...fr,kf),...seg(...bk,4-kf)]; L.zi=[0,1,2,3].map(i=>0.7+(D.SLen-1.4)*i/3);
+ L.saddle=[L.cp,L.oj,L.ij,L.po,L.pi];L.swv=[L.b1,L.br,L.b2,L.disc];L.pivot=[L.up,...L.us,L.ax,L.aw,L.sp,L.j1,L.nt];L.leafs=[...L.tk,...L.ts.flat()];
+ L.trayA=[L.sl,...L.fing.filter((_,i)=>i%2===0),...L.fscr.filter((_,i)=>i%2===0).flat(),L.pin];L.trayB=[L.sr,...L.fing.filter((_,i)=>i%2),...L.fscr.filter((_,i)=>i%2).flat(),...(D.sup?[L.ft]:[])];L.hinge=[...L.leafs,L.b3,L.w3,L.v3,L.n3];
+ // whole machine at a flip (f), lower (a) and swing (s) angle in degrees, slid out by e inches
+ L.pose=(f,a,s,e)=>{const Q=ROT([0,1,0],s,SW),j=Q.clone().multiply(ROT([1,0,0],f,J)),h=j.clone().multiply(ROT([0,0,1],a,J)),r=h.clone().multiply(TR(e,0,0));
+  return[...[L.br,L.b2,L.disc,L.up,...L.us].map(p=>xf(p,Q)),...[L.ax,L.aw,L.sp,L.j1,L.nt,...L.s3].map(p=>xf(p,j)),...[...L.trayA,...L.hinge].map(p=>xf(p,h)),...L.trayB.map(p=>xf(p,r))]};
+ L.chair=()=>{const q=scene.chair(),inv=q.root.matrixWorld.clone().invert();return q.ms.map(m=>({soft:1,b:[[m.geometry,COLR.chair]],m:inv.clone().multiply(m.matrixWorld)}))};
+ return L}
+/* ink renderer: three 8-bit passes and an edge shader */
+const VN='varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+function gl(){if(GR.R!==null)return GR.R;
+ try{const R=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.autoClear=true;GR.R=R;GR.max=Math.min(4096,R.capabilities.maxTextureSize);
+  GR.S=new THREE.Scene();GR.root=new THREE.Group();GR.S.add(GR.root);GR.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter};GR.T=[0,1,2].map(()=>new THREE.WebGLRenderTarget(8,8,o));
+  GR.dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,blending:THREE.NoBlending});
+  GR.Q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{C:{value:null},N:{value:null},Z:{value:null},px:{value:new THREE.Vector2()},rng:{value:1},wp:{value:1},w:{value:3}},
+   vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`#include <packing>
+varying vec2 u;uniform sampler2D C,N,Z;uniform vec2 px;uniform float rng,wp,w;
+float z(vec2 p){return unpackRGBAToDepth(texture2D(Z,p))*rng;}
+void main(){vec4 c=texture2D(C,u),n0=texture2D(N,u);float d0=z(u),e=0.,cr=0.,dm=d0,al=c.a,th=wp*w*2.6+.004;vec3 a=n0.xyz*2.-1.;
+for(int k=0;k<4;k++){vec2 o=(k==0?vec2(1.,0.):k==1?vec2(0.,1.):k==2?vec2(.7,.7):vec2(.7,-.7))*px*w*.5;
+vec4 p=texture2D(N,u+o),q=texture2D(N,u-o);float dp=z(u+o),dq=z(u-o);
+if(abs(p.a-n0.a)>.002||abs(q.a-n0.a)>.002)e=1.;
+if(abs(dp+dq-2.*d0)>(c.a<.4?th*8.:th))e=max(e,.9);
+vec4 P=texture2D(N,u+o*.62),Q=texture2D(N,u-o*.62);if(n0.a>.001&&P.a>.001&&Q.a>.001&&dot(P.xyz*2.-1.,Q.xyz*2.-1.)<.86)cr=1.;
+if(dp<dm){dm=dp;al=texture2D(C,u+o).a;}if(dq<dm){dm=dq;al=texture2D(C,u-o).a;}}
+if(al<.4)cr=0.;float g=max(e,cr*.62)*(al<.75&&al>.1?.42:1.);float A=n0.a<.001?g:1.;gl_FragColor=vec4(mix(n0.a<.001?vec3(.169,.165,.153):c.rgb,vec3(.169,.165,.153),g)*A,A);}`}));
+  GR.Q.frustumCulled=false;GR.QS=new THREE.Scene();GR.QS.add(GR.Q)}catch(e){GR.R=false}
+ return GR.R}
+const LIT='uniform vec3 col;uniform float al;varying vec3 vN;void main(){vec3 n=normalize(vN);float k=.67+.24*max(0.,dot(n,normalize(vec3(-.35,.85,.45))))+.14*max(0.,n.z)+.06*n.x;gl_FragColor=vec4(min(vec3(1.),col*k*1.02),al);}';
+// one picture: a paper canvas plus an SVG overlay
+class Pic{constructor(h){this.h=h;this.o=[];this.key=[];const k=GR.small?1.4:2;this.k=k;const c=this.c=document.createElement('canvas');c.width=IW*k;c.height=h*k;const g=this.g=c.getContext('2d');g.scale(k,k);g.fillStyle=PAPER;g.fillRect(0,0,IW,h);g.fillStyle='#ECE4D2';for(let x=30;x<IW;x+=30)g.fillRect(x,0,1,h);for(let y=30;y<h;y+=30)g.fillRect(0,y,IW,1);this.mir=D.v.side==='L'}
+ put(s){this.o.push(s)}
+ panel(x,y,w,h){const g=this.g;g.fillStyle='#FBF6EA';g.strokeStyle='#CFC4AA';g.lineWidth=2;g.beginPath();const r=12;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();g.stroke()}
+ // r: panel [x,y,w,h]; dir: from the subject to the viewer; pad: [l,t,r,b] room kept free for labels; fit: parts the view is framed on, drawn or not (default: all that are drawn)
+ shot(r,dir,parts,pad=[0,0,0,0],o={}){const R=GR.R,[x,y,w,h]=r,S=Math.min(this.k*2,GR.max/w,GR.max/h),root=GR.root,cam=GR.cam,sx=this.mir?-1:1,pd=this.mir&&!o.keep?[pad[2],pad[1],pad[0],pad[3]]:pad;
+  root.clear();root.scale.x=sx;const ms=[],W=[],t=new THREE.Vector3();cam.up.set(...(o.up||[0,1,0]));cam.up.x*=sx;cam.position.set(dir[0]*sx,dir[1],dir[2]);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);const inv=cam.matrixWorld.clone().invert().multiply(TR(...cam.position.toArray()));
+  const B=[1e9,-1e9,1e9,-1e9],Z=[1e9,-1e9],mir=I4().makeScale(sx,1,1);
+  const grow=(g,m,f)=>{const a=g.attributes.position,M=inv.clone().multiply(mir).multiply(m),st=Math.max(1,Math.floor(a.count/4000));for(let k=0;k<a.count;k+=st){t.fromBufferAttribute(a,k).applyMatrix4(M);if(f&1){Z[0]=Math.min(Z[0],t.z);Z[1]=Math.max(Z[1],t.z)}if(f&2){B[0]=Math.min(B[0],t.x);B[1]=Math.max(B[1],t.x);B[2]=Math.min(B[2],t.y);B[3]=Math.max(B[3],t.y)}}};
+  if(o.fit)for(const p of o.fit)for(const[g]of p.b)grow(g,p.m,2);
+  parts.forEach((p,i)=>{for(const[g,c]of p.b){const col=new THREE.Color(c);if(p.old)col.lerp(new THREE.Color(0xF1EADB),0.6);
+    const me=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:VN,fragmentShader:LIT,blending:THREE.NoBlending,uniforms:{col:{value:col},al:{value:p.soft?0.3:p.old?0.5:1}}}));me.matrixAutoUpdate=false;me.matrix.copy(p.m);me.userData.n=new THREE.ShaderMaterial({vertexShader:VN,blending:THREE.NoBlending,uniforms:{id:{value:(i%250+4)/255}},fragmentShader:'uniform float id;varying vec3 vN;void main(){gl_FragColor=vec4(normalize(vN)*.5+.5,id);}'});me.userData.c=me.material;root.add(me);ms.push(me);
+    grow(g,p.m,o.fit?1:3)}});
+  const iw=w-pd[0]-pd[2],ih=h-pd[1]-pd[3],u=o.u||Math.max((B[1]-B[0])/iw,(B[3]-B[2])/ih),cx=(B[0]+B[1])/2-(pd[0]+iw/2-w/2)*u,cy=(B[2]+B[3])/2+(pd[1]+ih/2-h/2)*u;
+  cam.left=cx-w*u/2;cam.right=cx+w*u/2;cam.top=cy+h*u/2;cam.bottom=cy-h*u/2;const rng=Z[1]-Z[0]+2;cam.position.set(0,0,0).addScaledVector(t.set(dir[0]*sx,dir[1],dir[2]).normalize(),0);cam.near=-(Z[1]+1);cam.far=cam.near+rng;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const pw=Math.round(w*S),ph=Math.round(h*S);R.setSize(pw,ph,false);for(const T of GR.T)T.setSize(pw,ph);
+  const pass=(T,f,c,a)=>{for(const m of ms)m.material=f(m);R.setClearColor(c,a);R.setRenderTarget(T);R.clear();R.render(GR.S,cam)};
+  pass(GR.T[0],m=>m.userData.c,0xF6F0E3,0);pass(GR.T[1],m=>m.userData.n,0x8080ff,0);pass(GR.T[2],()=>GR.dep,0xffffff,1);
+  const q=GR.Q.material.uniforms;q.C.value=GR.T[0].texture;q.N.value=GR.T[1].texture;q.Z.value=GR.T[2].texture;q.px.value.set(1/pw,1/ph);q.rng.value=rng;q.w.value=Math.max(1.5,S*(o.lw||1.25));q.wp.value=u/S;
+  R.setRenderTarget(null);R.render(GR.QS,cam);
+  const g=this.g;g.imageSmoothingQuality='high';
+  if(o.box){this.panel(x-2,y-2,w+4,h+4)}
+  g.save();if(o.clip||o.box){g.beginPath();g.rect(x,y,w,h);g.clip()}
+  g.drawImage(R.domElement,x,y,w,h);g.restore();
+  for(const m of ms){m.userData.c.dispose();m.userData.n.dispose()}root.clear();
+  const PM=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(mir),vw={r,u,P:(a,b,c)=>{const p=V3(a,b,c).applyMatrix4(PM);return[x+(p.x+1)*w/2,y+(1-p.y)*h/2]}};return vw}
+ // label box at px,py inside the view (mirrored with the picture), leader to a 3D point. n: badge number (0 = none)
+ lab(v,t,sub,px,py,pt,o={}){const g=this.g;g.font='700 18px Arial,Helvetica,sans-serif';let w=g.measureText(t).width;const n=o.n===0?0:this.key.length+1;if(n)w+=34;let ws=0;const sl=sub?String(sub).split('\n'):[];g.font='15px Arial,Helvetica,sans-serif';for(const s of sl)ws=Math.max(ws,g.measureText(s).width);
+  const bw=Math.max(w,ws)+20,bh=30+sl.length*19+(sl.length?3:0),flip=this.mir===false&&v&&!o.nomir;let x=px-(o.a==='r'?bw:o.a==='c'?bw/2:0);if(flip)x=v.r[0]*2+v.r[2]-x-bw;{const r=v?v.r:[0,0,IW];x=Math.max(r[0]+6,Math.min(r[0]+r[2]-bw-6,x))};let y=py,lead='';
+  const pts=pt?(Array.isArray(pt[0])?pt:[pt]):[];const mk=[];
+  for(const q of pts){const[a,b]=v.P(...q);let sx=a<x?x:a>x+bw?x+bw:Math.min(Math.max(a,x+14),x+bw-14),sy=(a<x||a>x+bw)?(b<y?y+6:b>y+bh?y+bh-6:Math.min(Math.max(b,y+8),y+bh-8)):b<y?y:y+bh;
+   lead+=`<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${a.toFixed(1)}" y2="${b.toFixed(1)}" stroke="${o.c||INK}" stroke-width="1.8"/><circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="5" fill="${o.c||INK}" stroke="#FFFAF0" stroke-width="1.6"/>`;mk.push([a,b])}
+  const f=o.f||'#FFFAF0',s=o.c||INK;let b=`<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="6" fill="${f}" stroke="${s}" stroke-width="1.6"/>`;
+  if(n)b+=`<rect x="${(x+8).toFixed(1)}" y="${y+5}" width="26" height="20" rx="4" fill="${s}"/><text x="${(x+21).toFixed(1)}" y="${y+20.5}" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFAF0">${n}</text>`;
+  b+=`<text x="${(x+10+(n?34:0)).toFixed(1)}" y="${y+21.5}" font-size="18" font-weight="700" fill="${INK}">${esc(t)}</text>`+sl.map((q,i)=>`<text x="${(x+10).toFixed(1)}" y="${y+42+i*19}" font-size="15" fill="#5D594F">${esc(q)}</text>`).join('');
+  // phones: just the badge, centred on the box, with the words in a list under the picture
+  const cx=x+bw/2,cy=y+bh/2;this.put(`${lead}<g class="gfull">${b}</g>${n?`<g class="gmini"><circle cx="${cx.toFixed(1)}" cy="${cy}" r="29" fill="${s}" stroke="#FFFAF0" stroke-width="3"/><text x="${cx.toFixed(1)}" y="${cy+12}" text-anchor="middle" font-size="35" font-weight="700" fill="#FFFAF0">${n}</text></g>`:''}`);
+  if(n)this.key.push(t+(sub?': '+String(sub).replace(/\n/g,' '):''))}
+ ttl(t,x,y,sub){this.put(`<text x="${x}" y="${y}" font-size="23" font-weight="700" fill="${INK}">${esc(t)}</text>${sub?sub.split('\n').map((q,i)=>`<text class="gfull" x="${x}" y="${y+22+i*20}" font-size="16" fill="#5D594F">${esc(q)}</text>`).join(''):''}`)}
+ txt(t,x,y,o={}){this.put(`<text x="${x}" y="${y}" text-anchor="${o.a||'start'}" font-size="${o.s||16}" font-weight="${o.b?700:400}" fill="${o.c||'#5D594F'}" stroke="${PAPER}" stroke-width="${o.h===0?0:4}" paint-order="stroke">${esc(t)}</text>`)}
+ dash(v,a,b,c){const p=v.P(...a),q=v.P(...b);this.put(`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${c||'#7A7468'}" stroke-width="1.7" stroke-dasharray="9 5"/>`)}
+ path(v,pts,c=RED,w=5,two){const q=pts.map(p=>v.P(...p).map(n=>n.toFixed(1)).join(' '));this.put(`<path d="M${q.join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" marker-end="url(#ga${c.slice(1)})"${two?` marker-start="url(#ga${c.slice(1)})"`:''}/>`)}
+ // dimension between two 3D points, pushed out by a 3D offset
+ dim(v,a,b,off,t,o={}){const p0=v.P(...a),q0=v.P(...b),p=v.P(...a.map((x,i)=>x+off[i])),q=v.P(...b.map((x,i)=>x+off[i])),m=[(p[0]+q[0])/2,(p[1]+q[1])/2],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/L,uy=(q[1]-p[1])/L,s=Math.min(9,L/3);
+  let an=Math.atan2(uy,ux)*180/Math.PI;if(an>90)an-=180;if(an<-90)an+=180;if(o.flat)an=0;const f=n=>n.toFixed(1),dy=o.dy==null?-8:o.dy;
+  this.put(`<path d="M${f(p0[0])} ${f(p0[1])}L${f(p[0])} ${f(p[1])}M${f(q0[0])} ${f(q0[1])}L${f(q[0])} ${f(q[1])}" stroke="#8C8576" stroke-width="1.2"/><line x1="${f(p[0]+ux*s)}" y1="${f(p[1]+uy*s)}" x2="${f(q[0]-ux*s)}" y2="${f(q[1]-uy*s)}" stroke="${BLU}" stroke-width="2.2" marker-start="url(#ga1F6FB5)" marker-end="url(#ga1F6FB5)"/><text transform="translate(${f(m[0]+(o.dx||0))} ${f(m[1])}) rotate(${f(an)})" y="${dy}" text-anchor="middle" font-size="17" font-weight="700" fill="${BLU}" stroke="${PAPER}" stroke-width="5" paint-order="stroke">${esc(t)}</text>`)}
+ out(){return{src:this.c.toDataURL('image/jpeg',0.92),w:IW,h:this.h,key:this.key,over:`<defs>${[RED,BLU].map(c=>`<marker id="ga${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${c===RED?3.6:5}" markerHeight="${c===RED?3.6:5}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`+this.o.join('')}}}
+const arc=(c,r,ax,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180,u=r*Math.cos(a),w=r*Math.sin(a);return ax==='x'?[c[0],c[1]+u,c[2]+w]:ax==='y'?[c[0]+u,c[1],c[2]+w]:[c[0]+u,c[1]+w,c[2]]});
+const ISO=[-0.62,0.62,1],PICS={
+/* 1: fit test pair, true cross-section, inserts */
+fit(p,L){const c=D.clr,w=D.fw*25.4-c,t=D.tMM,g=stlParts()['fit_test_'+FITC(c)[Math.max(0,FITC(c).indexOf(c))]+'mm'],pr=fingerGeo(c,3,0,false),M=(x,z)=>MX(1,0,0,x,0,0,1,0,0,1,0,z).scale(V3(K,K,K));
+ p.panel(20,20,560,390);p.ttl('Slide each pair together',40,54,'Fit test pieces, 3" long. Light push, no rock');
+ const a=prt(pr,COLR.fa,M(0,0)),b=prt(pr.map(q=>q.clone()),COLR.fb,M(1.7,-D.fw)),v=p.shot([20,80,560,330],[-0.75,0.75,0.75],[a,b],[60,30,60,60]);
+ p.path(v,[[3.4,0.9,-D.fw],[2.2,0.9,-D.fw]],RED,5);p.lab(v,'Tongue','',60,350,[0.7,t*K/2,w/2*K+D.dv.d*K]);p.lab(v,'Groove','',400,350,[0,t*K/2,-w/2*K+0.06]);
+ // cross-section, true shape
+ p.panel(600,20,580,390);p.ttl('What a good joint looks like',620,54,`True cross-section at your settings: ${D.dv.a}° dovetail, ${c} mm clearance`);
+ const s=Math.min(520/(2*D.fw*25.4+D.dv.d+2),230/t),ox=890-(D.fw*25.4*s)/2+4,oy=335,X=y=>ox+y*s,Y=z=>oy-z*s,pts=filletPts(...dvSection(w,D.dv,c),8);
+ [[0,COLR.fa],[D.fw*25.4,COLR.fb]].forEach(([o,k])=>p.put(`<path d="M${pts.map(q=>X(q[0]+o).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}Z" fill="#${k.toString(16).padStart(6,'0')}" stroke="${INK}" stroke-width="2"/>`));
+ if(D.rodOn)for(const o of[0,D.fw*25.4])p.put(`<circle cx="${X(o)}" cy="${Y(t/2)}" r="${D.rodH*s}" fill="#FBF6EA" stroke="${INK}" stroke-width="1.6"/><circle cx="${X(o)}" cy="${Y(t/2)}" r="${D.rodD/2*s}" fill="#B9C1C9" stroke="${INK}" stroke-width="1.6"/>`);
+ const F={r:[600,20,580,390],P:(x,y)=>[x,y]},L2=(t,s,x,y,q)=>p.lab(F,t,s,x,y,q,{nomir:1});
+ L2('Tongue hooks in here','the angled flanks can\'t pull apart',620,104,[X(w/2+D.dv.d*0.75),Y(t/2)]);L2(`Gap, ${c} mm each side`,'',930,104,[X(w/2+c/2),Y(t*0.93)]);if(D.rodOn)L2(`${D.rodLab} rod`,'',1020,360,[X(D.fw*25.4),Y(t/2)]);L2('Flat top','both fingers level',760,350,[X(-w*0.3),Y(t)]);
+ // inserts
+ p.panel(20,430,1160,310);p.ttl('Then add two inserts to every finger',40,464,'Finger upside down, root end. Press each M4 insert in flush with a soldering iron');
+ const fl=ROT([1,0,0],180,[0,L.fing[2].m.elements[13],L.fing[2].m.elements[14]]),x0=L.fing[2].m.elements[12],f=xf(L.fing[2],fl),y=L.fing[2].m.elements[13],z=L.fing[2].m.elements[14],ix=[0.375,0.9375].map(q=>x0+q),is=ix.map(q=>at(L.ins(),[q,y+0.95,z]));
+ const cut={b:[[crease(box(x0,x0+3.2,y-0.2,y+0.02,z-0.5,z+0.5)),0]],m:I4()},v3=p.shot([22,496,1156,242],[-0.45,0.9,1],[f,...is],[60,6,60,12],{fit:[cut,...is],clip:1});
+ for(const q of ix)p.dash(v3,[q,y+0.95,z],[q,y,z]);p.lab(v3,'M4 heat-set insert','two per finger',870,520,[ix[0],y+1.15,z]);p.lab(v3,'Finger root','half as thick, so it tucks\nunder the plywood lip',870,640,[x0+0.02,y-0.1,z]);p.lab(v3,'Finger body','',90,660,[x0+2.6,y+D.tP/2,z])},
+/* 2: the five plywood parts */
+cut(p,L){const lay=(q,o,m)=>mv(q,o,m),dp=D.v.depth,S=D.S,home=q=>{const e=q.m.elements;return[-e[12],-e[13],-e[14]]};
+ p.panel(20,20,1160,400);p.ttl('Two tray solids',40,54,`${thk2(D.tP,D.v)} plywood, top faces up`);
+ const g=1.6,a=mv(L.sl,home(L.sl)),b=mv(L.sr,home(L.sr).map((q,i)=>q+(i?0:S+g+3))),T=D.tP,v=p.shot([20,60,1160,360],[0,1,0.62],[a,b],[60,20,60,66]);
+ p.dim(v,[0,T,0],[S,T,0],[0,0,-0.9],f2(S)+'"');p.dim(v,[S,T,0],[S,T,dp],[0.9,0,0],f2(dp)+'"');const c=dp-D.pF;p.dim(v,[0,T,c-NTC.rw],[0,T,c+NTC.rw],[-0.9,0,0],'5-3/4"');
+ p.lab(v,'Pivot notch','2-1/8" deep × 2" wide',985,110,[NTC.d,T,c-0.5]);p.lab(v,'Hinge relief','1/2" deep × 5-3/4" wide',985,335,[0.5,T,c+2]);p.lab(v,'Screw holes','4.5 mm, countersunk\n(or mark at assembly)',40,190,[S+g+3+0.875,T,dp-(D.n/2|1)*D.fw-0.5*D.fw]);p.lab(v,'Free-end solid','1" corner radius',40,345,[S+g+3+S-0.9,T,dp-0.9]);
+ p.panel(20,440,440,300);p.ttl('Rabbet, underneath',40,474,'Pivot-end solid, turned over');
+ const r=xf(a,ROT([1,0,0],180,[0,0,0])),w=p.shot([22,500,436,238],[0.75,0.8,0.62],[r],[14,10,14,56]);p.lab(w,`${thk2(T/2,D.v)} deep × 1-1/4" wide`,'both solids, along the finger edge',36,684,[S-0.6,-T/2,-1.2]);
+ p.panel(480,440,700,300);p.ttl('Three saddle parts',500,474,`${thk2(D.sP,D.v)} plywood`);
+ const W=D.aM+2*D.sP,cp=mv(L.cp,home(L.cp)),flat=(q,m)=>{const z=xf(q,m),e=new THREE.Box3();for(const[g0]of z.b){g0.computeBoundingBox();e.union(g0.boundingBox.clone().applyMatrix4(z.m))}return mv(z,[-e.min.x,-e.min.y,-e.max.z])},R90=ROT([0,0,1],-90,[0,0,0]),oj=flat(L.oj,R90),ij=flat(L.ij,ROT([0,0,1],90-D.angle,[0,0,0])),G=1.6,LW=6+D.sP;
+ const A=[mv(cp,[0,0,0]),mv(oj,[W+G,0,0]),mv(ij,[W+LW+2*G,0,0])],q=p.shot([482,480,696,258],[0,1,0.62],A,[30,34,30,76]);const sP=D.sP;
+ p.lab(q,'Top plate',`${f2(D.SLen)}" × ${f2(W)}"\npocket 5-1/2" across, 1/2" deep`,890,655,[W-1,sP,-0.6]);p.lab(q,'Outer leg',`${f2(D.SLen)}" × ${f2(LW)}"`,705,676,[W+G+LW/2,sP,-0.8]);p.lab(q,'Inner leg',`${f2(D.SLen)}" × ${f2(D.inner)}"`,500,676,[W+LW+2*G+D.inner/2,sP,-0.8])},
+/* 3: saddle */
+saddle(p,L){const H=D.H,sP=D.sP,sc=[],aM=D.aM;const up=2.6,sx=2.6;
+ for(const z of L.zo)sc.push(at(L.wsc,[-sP/2,H+sP+up+1.5,-z]));for(const z of L.zi)sc.push(at(L.wsc,[aM+sP/2,H+sP+up+1.5,-z]));
+ const v=p.shot([10,60,810,690],[-0.72,0.62,1],[mv(L.cp,[0,up,0]),L.oj,L.ij,mv(L.po,[1.3,0,0]),mv(L.pi,[-1.3,0,0]),...sc],[40,10,70,30]);
+ p.ttl('Pull it together from the top',40,54,'Glue the joints, then drive the screws');
+ for(const[x,zs]of[[-sP/2,L.zo],[aM+sP/2,L.zi]])for(const z of zs)p.dash(v,[x,H+sP+up+0.3,-z],[x,H,-z]);
+ p.lab(v,'8 wood screws','#8 × 1-1/4", four per leg',40,120,[aM+sP/2,H+sP+up+1.5,-L.zi[1]]);p.lab(v,'Top plate','swivel pocket faces up',570,95,[1.5,H+sP+up-0.5,-D.pF-1.5]);p.lab(v,'Outer leg',`${f2(6+sP)}" tall, outside of the arm`,560,690,[-sP,H-4.2,-2]);p.lab(v,'Inner leg',`${f2(D.inner)}" tall, seat side`,40,640,[aM+sP/2,H-D.inner*0.6,0]);p.lab(v,'Rubber, 1/16"','on both inside faces',250,690,[[1.31,H-4.6,-0.2],[aM-1.36,H-D.inner+0.4,-0.2]]);
+ p.panel(830,60,350,410);p.ttl('Glued up, from the front',850,94);const w=p.shot([832,110,346,358],[0,0,1],L.saddle,[34,20,34,30]);
+ p.dim(w,[0,H,0],[aM,H,0],[0,-(D.inner*0.45),0],f2(aM)+'" ply to ply',{dy:-9});p.dim(w,[0.0625,H,0],[aM-0.0625,H,0],[0,-(D.inner*0.45+1.15),0],f2(aM-0.125)+'" between rubber',{dy:-9});
+ p.panel(830,490,350,250);p.ttl('Keep clear of the pocket',850,524);const u=p.shot([832,535,346,203],[0,1,0.001],[old(L.cp),...L.zo.map(z=>at(L.wsc,[-sP/2,H+sP+0.01,-z])),...L.zi.map(z=>at(L.wsc,[aM+sP/2,H+sP+0.01,-z]))],[20,14,20,40],{up:[-1,0,0]});
+ p.txt('Outer screws stay 2-1/4" from the pivot line',1005,725,{a:'middle',s:15,h:0});p.dash(u,[-sP-0.3,H+sP,-D.pF],[aM+sP+0.3,H+sP,-D.pF],RED)},
+/* 4: saddle on the chair */
+seat(p,L){const ch=L.chair(),H=D.H;const v=p.shot([10,50,650,700],[-0.55,0.5,0.8],[...olds(ch),...L.saddle.map(q=>mv(q,[0,5.5,0]))],[20,30,20,20]);
+ p.ttl('Push it down over the arm',40,54);const x=-D.sP-0.4;p.path(v,[[x,H+3.2,1],[x,H-1.5,1]],RED,7);p.lab(v,'Saddle','a firm push to seat',400,120,[1.5,H+5.5+D.sP,-D.SLen+0.8]);
+ p.panel(680,60,500,680);p.ttl('Check the grip from the front',700,94);const w=p.shot([682,110,496,628],[0,0.0,1],[...olds(ch),...L.saddle],[40,100,40,130],{fit:L.saddle,clip:1});
+ p.lab(w,'Rubber squeezes in','about 1/8" in total',700,140,[[0.04,H-1.4,0],[D.aM-0.04,H-1.2,0]]);p.lab(w,'Plate sits flat','no rock when you lift the back',930,640,[D.aM*0.35,H+0.05,0]);p.lab(w,'Clears the cushion',`inner leg is ${f2(D.inner)}" long\nrecline all the way to check`,700,600,[D.aM+D.sP/2,H-D.inner,0])},
+/* 5: disc to bearing, on the bench, upside down */
+disc(p,L){const[sx,sy,sz]=L.SW,F=ROT([1,0,0],180,L.SW),y=sy+0.1875,q=[...L.ears],T=ROT([0,1,0],45,L.SW),ub=sy+0.1875;
+ const d=xf(L.disc,F),nu=DISC.nd*K,E=q.map(([a,b])=>[sx+a,sz+b]);
+ p.ttl('Load the underside of the disc',40,54,'Disc upside down on the bench');p.panel(620,20,560,720);
+ const I=E.map(([x,z])=>at(L.ins(),[x,ub+1.0,z])),N=L.upz.map(z=>at(HW3.nut4(),[L.upx,ub+1.3,z]));
+ const v=p.shot([10,90,600,660],[-0.55,0.95,0.8],[d,...I,...N],[50,90,50,90]);for(const[x,z]of E)p.dash(v,[x,ub+1,z],[x,ub,z]);for(const z of L.upz)p.dash(v,[L.upx,ub+1.3,z],[L.upx,ub-0.05,z]);
+ p.lab(v,'M4 insert in each ear','heat-set, flush',40,120,[E[0],E[3]].map(([x,z])=>[x,ub+1.2,z]));p.lab(v,'2 M4 nuts','press into the hex pockets.\nYou can\'t add them later',400,120,L.upz.map(z=>[L.upx,ub+1.4,z]));p.lab(v,'Swivel disc','the smooth top face is down',50,660,[sx+1.2,ub-0.2,sz+1.95]);p.lab(v,'Edge notch','one of four, for reaching the\nbearing\'s lower screws',330,640,[sx-0.0,ub-0.02,sz+2.1]);
+ p.ttl('Screw the bearing on',640,54,'Turn the plates 45° so you can reach the holes');
+ const lift=1.5,B2=mv(xf(L.b2,F),[0,ub-(sy+0.2475)+lift-0.0+0,0]),yy=ub+lift,base=xf(L.b2,I4());
+ const top={b:L.b2.b,m:TR(sx,yy,sz)},race={b:[[crease(ringY(1.45,0.95,0.06,0.2475)),COLR.stl2]],m:TR(sx,yy,sz)},low=xf({b:L.b1.b,m:TR(sx,yy+0.2475,sz)},ROT([0,1,0],45,L.SW));
+ const ld=x=>x,S4=E.map(([x,z])=>at(HW3.pan(0.079,0.15,0.236,0.05),[x,yy+1.55,z]));
+ const w=p.shot([622,90,556,648],[-0.55,0.95,0.8],[old(d),top,race,low,...S4],[40,80,40,90]);for(const[x,z]of E)p.dash(w,[x,yy+1.5,z],[x,ub,z]);
+ p.lab(w,'4 button-head screws','M4 × 6 mm, into the inserts',640,110,[E[3][0],yy+1.62,E[3][1]]);p.lab(w,'Lower plate, turned 45°','its corners swing out of the way',900,120,[sx-2.2,yy+0.31,sz]);p.lab(w,'Top plate','lies against the disc',640,680,[sx+1.55,yy+0.03,sz+1.8]);p.lab(w,'Disc, still upside down','',940,690,[sx-1.0,ub-0.15,sz+1.85])},
+/* 6: swivel into the saddle */
+swivel(p,L){const[sx,sy,sz]=L.SW,T=ROT([0,1,0],45,L.SW),up=2.3,B=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>[sx+a*1.625,sz+b*1.625]),un=[L.b1,L.br,xf(L.b2,T),xf(L.disc,T)],bs=brgScr(D);
+ const scr=l=>B.map(([x,z])=>at(HW3.flat(0.079,0.155,bs*K,0.05),[x,l,z],[0,-1,0])),nut=l=>B.map(([x,z])=>at(HW3.nut4(0.087),[x,l,z]));
+ p.ttl('Drop the bearing in and bolt it down',40,54,'Bearing square to the saddle, disc turned 45°. Saddle legs left out to show the screws');
+ const v=p.shot([10,80,770,670],[-0.6,0.78,1],[old(L.cp),...un.map(q=>mv(q,[0,up,0])),...nut(sy+up+1.5),...scr(D.H-1.9)],[60,60,60,70]);
+ for(const[x,z]of B){p.dash(v,[x,sy+up+1.5,z],[x,sy+up+0.07,z]);p.dash(v,[x,sy+up-0.5,z],[x,sy-0.5,z]);p.dash(v,[x,D.H,z],[x,D.H-1.9,z])}
+ p.lab(v,'4 thin nuts','M4, 2.2 mm thick, dropped\nthrough the disc\'s notches',40,130,[B[0][0],sy+up+1.55,B[0][1]]);p.lab(v,'Disc and bearing','from step 5, as one piece',540,110,[sx-1.9,sy+up,sz-1.4]);p.lab(v,'Round pocket','5-1/2" across, 1/2" deep,\nopen on the outside edge',560,560,[sx-1.7,sy-0.3,sz+2.0]);p.lab(v,'4 flat-head screws',`M4 × ${bs} mm, up from underneath`,40,680,[B[1][0],D.H-1.75,B[1][1]]);
+ p.panel(800,60,380,360);p.ttl('Nuts go through the notches',818,94);const w=p.shot([802,104,376,314],[-0.12,1,0.3],[...olds([L.cp]),...un,...nut(sy-0.44)],[24,20,24,60],{fit:[L.disc]});
+ p.lab(w,'Nut on the lower plate','',870,378,[B[0][0],sy-0.4,B[0][1]]);
+ p.panel(800,440,380,300);p.ttl('Then check it sits right',818,474);
+ // section across the pocket, to scale but with the thin parts readable
+ const s=48,ox=830,oy=640,R=(x,y,w0,h0,c)=>p.put(`<rect x="${ox+x*s}" y="${oy-(y+h0)*s}" width="${w0*s}" height="${h0*s}" fill="#${c.toString(16).padStart(6,'0')}" stroke="${INK}" stroke-width="1.6"/>`),sP=D.sP;
+ R(0,0,6.7,sP-0.5,COLR.ply);R(0,sP-0.5,0.55,0.5,COLR.ply);R(6.15,sP-0.5,0.55,0.5,COLR.ply);R(1.47,sP-0.5,3.75,0.07,COLR.st);R(1.9,sP-0.43,0.5,0.18,COLR.stl2);R(4.3,sP-0.43,0.5,0.18,COLR.stl2);R(1.47,sP-0.25,3.75,0.0625,COLR.st);R(1.1,sP-0.1875,4.5,0.25,COLR.disc);
+ const Q={r:[800,440,380,300],P:(a,b)=>[a,b]};p.lab(Q,'Disc 1/16" proud','',818,520,[ox+1.6*s,oy-(sP+0.05)*s],{nomir:1});p.lab(Q,'Turns freely','',1020,520,[ox+5.85*s,oy-(sP-0.1)*s],{nomir:1});p.lab(Q,'Screw heads flush','nothing may touch the arm',880,672,[ox+3.3*s,oy],{nomir:1})},
+/* 7: two-axis pivot */
+pivot(p,L){const[X,Y,z]=L.J,sw=olds(L.swv);p.panel(20,20,790,720);p.ttl('Stack it in this order',40,54,'Clevis hangs outboard, bolt head faces the seat');
+ const h=1.75,v=p.shot([22,86,786,652],[-0.75,0.62,1],[...sw,old(L.cp),mv(L.up,[0,h,0]),...L.us.map(q=>mv(q,[0,h+1.25,0])),mv(L.ax,[1.75,h,0]),mv(L.aw,[1.2,h,0]),mv(L.sp,[-0.65,h,0]),mv(L.j1,[-1.45,h,0]),mv(L.nt,[-1.45,h+1.05,0])],[50,70,60,30],{fit:[L.disc,mv(L.up,[0,h+1,0]),mv(L.ax,[1.75,h,0]),mv(L.j1,[-1.45,h,0]),mv(L.nt,[-1.45,h+1.05,0])],clip:1});
+ for(const s of L.upz){p.dash(v,[L.upx,Y+h+1.2,s],[L.upx,Y+h+0.1,s]);p.dash(v,[L.upx,Y+h-0.5,s],[L.upx,Y-0.5,s])}p.dash(v,[X+3.4,Y+h,z],[X-0.8,Y+h,z]);p.dash(v,[X-0.78,Y+h+1,z],[X-0.78,Y+h+0.2,z]);
+ p.lab(v,'2 M4 × 18 mm flat heads','into the nuts under the disc',250,90,[L.upx,Y+h+1.24,L.upz[0]]);p.lab(v,'Pivot upright','stands on the two holes',300,560,[L.upx,Y+h-0.35,L.upz[0]+0.33]);p.lab(v,'J1 bolt + washer','5/16" × 1-1/4", from the seat side',40,200,[[X+3.6,Y+h+0.1,z],[X+2.95,Y+h+0.3,z]]);p.lab(v,'Disc spring','one, in the gap',560,640,[X+0.3,Y+h-0.28,z]);p.lab(v,'Pivot clevis','round flange faces the upright',560,560,[X-1.6,Y+h-0.1,z+0.95]);p.lab(v,'5/16" nylock','one point down in the slot',590,110,[X-0.78,Y+h+1.28,z]);
+ p.panel(830,20,350,350);p.ttl('Nut sits in the V',848,54);const n=p.shot([832,70,346,298],[0.55,0.8,0.75],[L.j1,mv(L.nt,[0,0.75,0])],[24,16,24,56]);p.path(n,[[X+0.68,Y+0.72,z],[X+0.68,Y+0.36,z]],RED,5);p.lab(n,'Clevis, flat side down','',900,328,[X+0.2,Y-0.25,z+0.6]);
+ p.panel(830,390,350,350);p.ttl('Done: it flips on J1',848,424);const w=p.shot([832,440,346,298],[-0.75,0.62,1],[...sw,...L.pivot,old(L.cp)],[50,60,60,60],{fit:[L.up,L.ax,L.j1],clip:1});p.dash(w,[X-1.2,Y,z],[X+2.6,Y,z],RED);p.path(w,arc([X-0.95,Y,z],0.95,'x',-80,75),RED,4)},
+/* 8: fingers laid out */
+fingers(p,L){const n=D.n,g=0.62,sp=(q,i)=>mv(q,[i%2?0.9:-0.9,0,-i*g+(n-1)*g/2]);p.ttl('Alternate the roots, front lock finger first',40,54,'Slide them together end to end, tongue in groove');
+ const v=p.shot([10,70,1180,420],[-0.1,1,0.72],L.fing.map(sp),[215,14,215,14]),y=D.deck,z=i=>L.lane(i)-i*g+(n-1)*g/2,X=D.hx,xa=X+D.S-L.RT-0.9,xb=X+D.S+D.F+L.RT+0.9;
+ p.lab(v,'Front lock finger','has the hole right through it',985,430,[X+D.S+D.lock.x-0.9,y-D.tP/2,z(0)+0.55]);p.lab(v,'Lock neighbour','goes right behind it',40,420,[xb-1.6,y-0.2,z(1)]);p.lab(v,`${n/2} roots to the pivot end`,'blue in these pictures',985,130,[2,4].map(i=>[xa+0.5,y-D.tP/2,z(i)]));p.lab(v,`${n/2} roots to the free end`,'gold in these pictures',20,120,[3,5].map(i=>[xb-0.5,y-D.tP/2,z(i)]));
+ p.panel(20,500,1160,240);p.ttl('Close them up, square and clamp',40,534);
+ const bar=z=>prt(box(X+D.S+0.6,X+D.S+D.F-0.6,D.deck-D.tP,D.deck+0.35,z,z+0.75),COLR.st),w=p.shot([22,502,1156,236],[-0.1,1,0.72],[...L.fing,old(bar(0.02)),old(bar(-D.v.depth-0.77))],[290,14,290,12]);
+ p.lab(w,'Straightedge each side','clamp across both',40,570,[X+D.S+D.F-1.2,D.deck+0.35,0.5]);p.lab(w,'Tips touch the shoulders','no gaps, everything flat',905,560,[X+D.S+0.02,D.deck,L.lane(5)]);p.lab(w,'Root ends in line','check with a square',905,660,[X+D.S-L.RT,D.deck-D.tP/2,L.lane(0)])},
+/* 9: both solids */
+solids(p,L){const up=2.2,s2=3.9,n=D.n;p.ttl('Lay on the solids and screw them down',40,54,'Fingers still clamped and closed');
+ const v=p.shot([10,60,1180,430],[-0.16,0.9,0.8],[...olds(L.fing),mv(L.sl,[0,up,0]),mv(L.sr,[0,up,0]),...L.fscr.flat().map(q=>mv(q,[0,s2,0])),mv(L.pin,[0,0,2.6])],[215,50,215,20]);
+ L.fscr.forEach((f,i)=>f.forEach(q=>{const x=q.m.elements[12],z=L.lane(i);p.dash(v,[x,D.deck+s2-0.7,z],[x,D.deck-D.tP/2,z])}));p.dash(v,[L.pinp[0],L.pinp[1],2.5],[L.pinp[0],L.pinp[1],0]);const X=D.hx,y=D.deck;
+ p.lab(v,'Pivot-end solid','notch to the outside',985,110,[X+0.9,y+up,-0.9]);p.lab(v,'Free-end solid','round corners out',20,120,[X+D.Lc-1.2,y+up,-1.4]);p.lab(v,`${2*n} M4 × ${D.scr} mm`,'countersunk, two per finger',20,300,[L.fscr[n/2|1][1].m.elements[12],y+s2,L.lane(n/2|1)]);p.lab(v,'Lock pin','1/8", through the front finger',985,430,[L.pinp[0],L.pinp[1],2.75]);
+ p.panel(20,500,570,240);p.ttl('What each screw goes through',40,534);
+ const t=D.tMM,s=Math.min(11.5,150/t),ox=70,oy=715,R=(x,y0,w,h,c)=>p.put(`<rect x="${(ox+x*s).toFixed(1)}" y="${(oy-(y0+h)*s).toFixed(1)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" fill="#${c.toString(16).padStart(6,'0')}" stroke="${INK}" stroke-width="1.7"/>`),Q={r:[20,500,570,240],P:(a,b)=>[a,b]};
+ p.put(`<path d="M${ox-30} ${oy}h30v${-t/2*s}h${31.75*s*0.62}v${-t/2*s}H${ox-30}Z" fill="#EBD7AB" stroke="${INK}" stroke-width="1.7"/>`);const q=0.62*31.75;R(0.3,0,q-0.3,t/2,COLR.fa);R(q+0.2,0,3.2,t,COLR.fa);
+ for(const x of[q*0.3,q*0.75]){const d=Math.min(5.7,t/2);R(x-2.9,0,5.8,d,COLR.brass);const L0=D.scr;p.put(`<path d="M${ox+(x-3.9)*s} ${oy-t*s}h${7.8*s}L${ox+(x+2)*s} ${oy-(t-1.95)*s}V${oy-(t-L0)*s}H${ox+(x-2)*s}V${oy-(t-1.95)*s}Z" fill="#B9C1C9" stroke="${INK}" stroke-width="1.7"/>`)}
+ p.lab(Q,'Plywood lip','drill 4.5 mm and countersink',335,545,[ox+q*0.52*s,oy-t*0.8*s],{nomir:1,n:0});p.lab(Q,'Finger root + insert','tops of plywood and finger level',335,640,[ox+(q*0.75+2.5)*s,oy-1.5*s],{nomir:1,n:0});
+ p.panel(610,500,570,240);p.ttl('Lock pin, seen from the front edge',630,534);const w=p.shot([612,545,566,193],[-0.25,0.6,1],[...L.trayA,...L.trayB].map(k=>k===L.pin?mv(k,[0,0,0.55]):k),[10,10,10,16],{fit:[{b:[[crease(box(L.pinp[0]-2.6,L.pinp[0]+2.6,D.deck-0.5,D.deck,-1,0.6)),0]],m:I4()}],clip:1});
+ p.lab(w,'Closed: stowed hole','slid out: the extended hole',900,680,[L.pinp[0],L.pinp[1],0.3],{n:0})},
+/* 10: foot, or support leg */
+foot(p,L){const y=D.deck-D.tP,F=ROT([1,0,0],180,[0,y,-D.v.depth/2]),X=D.hx,A=[...L.trayB.filter(q=>q!==L.ft),...L.trayA.filter(q=>q!==L.pin)],yb=D.H;
+ p.ttl('Tray upside down: the foot goes here',40,54,'Under the free end, set in 1" from the front and back edges');const g=prt(box(L.fx[0][0]-0.65,L.fx[0][0]+0.65,yb-2.35,yb-2.29,-D.v.depth+1.2,-1.2),COLR.rub);
+ const v=p.shot([10,80,760,670],[0.8,0.8,0.75],[...olds(A),mv(L.ft,[0,-0.9,0]),mv(g,[0,-0.6,0])].map(q=>xf(q,F)),[60,60,40,70]),f=(x,y0,z)=>V3(x,y0,z).applyMatrix4(F).toArray();
+ for(const[x,z]of L.fx)p.dash(v,f(x,yb-0.9+0.02,z),f(x,y,z));
+ p.lab(v,'Screw holes','two, right through the foot.\nScrew length still being worked out',430,130,L.fx.map(([x,z])=>f(x,yb-0.9,z)));p.lab(v,'Far-arm foot',`${f2(L.fh)}" thick`,60,670,f(L.fx[0][0]+0.75,yb-0.9+L.fh/2,-D.v.depth/2));p.lab(v,'Glide tape','felt or PTFE, on last',40,110,f(L.fx[0][0]-0.4,yb-2.92,-D.v.depth+2.2));p.lab(v,'Free-end solid','underside',430,640,f(X+D.Lc-2.2,y,-D.v.depth+0.4));
+ p.panel(790,60,390,680);p.ttl('On the chair, slid out',808,94,'Add 1/8" shims until the deck is level');const ch=L.chair(),e=q=>xf(q,TR(D.E,0,0)),w=p.shot([792,130,386,608],[0.15,0.3,1],[...olds(ch),...L.trayB.map(e),...L.trayA],[24,60,24,140],{fit:[e(L.ft)],u:0.021,clip:1});
+ p.lab(w,'Foot rests on the far arm',`${f2(D.bearing)}" of overlap`,810,640,[D.hx+D.Lc+D.E-0.7,D.H+0.1,-1])},
+leg(p,L){const X=D.hx+D.Lc+D.E-0.9,ch=L.chair(),e=q=>xf(q,TR(D.E,0,0)),h=D.deck-D.tP,post=prt(new THREE.CylinderGeometry(0.4,0.4,h-0.1,30).translate(X,h/2,-0.35),COLR.up),ft=prt(new THREE.CylinderGeometry(0.9,0.9,0.2,30).translate(X,0.1,-0.35),COLR.rub);
+ p.ttl('Hold up the free end',40,54,'This tray stops short of the far arm');const v=p.shot([10,60,1180,690],[-0.35,0.42,1],[...olds(ch),...olds(L.saddle),...olds(L.pose(0,0,0,D.E)),post,ft],[60,40,60,30]);p.lab(v,'Folding leg or floor post',`about ${f2(h)}" long, under the free end`,60,640,[X,h*0.4,0]);p.lab(v,'Free end','has nothing under it without a leg',60,120,[X,D.deck,-1.5])},
+/* 11: hinge leaves */
+leaves(p,L){const[X,Y,z]=L.J,y=D.deck;p.panel(20,20,790,720);p.ttl('Leaves go on top of the pivot-end solid',40,54,'Barrels hang in the relief, inside faces flush with the notch');
+ const v=p.shot([22,88,786,650],[-0.8,0.95,0.9],[old(L.sl),...L.fing.map(old),...L.tk.map(q=>mv(q,[0,1.3,0])),...L.ts.flat().map(q=>mv(q,[0,2.7,0]))],[50,60,60,40],{fit:[{b:[[crease(box(X-0.6,X+3.4,Y,Y+3,z-3.4,z+3.4)),0]],m:I4()}],clip:1});
+ L.ts.flat().forEach(q=>{const e=q.m.elements;p.dash(v,[e[12],e[13]+2.1,e[14]],[e[12],y,e[14]])});
+ p.lab(v,'6 pan-head screws',`#8 × ${leafScr(D)}", three per leaf`,60,130,[[X+39*K,Y+LEAF.t*K+2.9,z+1+15*K],[X+39*K,Y+LEAF.t*K+2.9,z-1-15*K]]);p.lab(v,'Hinge leaf','both are the same part',560,120,[X+0.2,Y+1.6,z-1-15*K]);p.lab(v,'Notch, 2" wide','clevis goes here',560,560,[X+1.0,y-0.25,z-1]);p.lab(v,'Relief','clears the barrels',560,670,[X+0.5,y-0.2,z+2.3]);
+ p.panel(830,20,350,350);p.ttl('Line them up',848,54,'J3 bolt through both barrels');const w=p.shot([832,88,346,280],[-0.8,0.95,0.9],[old(L.sl),...L.fing.map(old),...L.tk,mv(L.b3,[0,0,2.4])],[14,16,14,16],{fit:[...L.tk],clip:1});p.dash(w,[X,Y,z+2.6],[X,Y,z-2.6],BLU);
+ p.panel(830,390,350,350);p.ttl('Screwed down, side view',848,424);const n=p.shot([832,440,346,298],[0,0,1],[old(L.sl),...L.leafs],[14,30,14,70],{fit:L.leafs,clip:1});p.lab(n,'Hinge axis',Math.abs(D.tMM-12.7)<0.3?'level with the tray top':'1/2" above the swivel disc',880,680,[X,Y,z+3],{c:BLU})},
+/* 12: hang the tray */
+hang(p,L){const[X,Y,z]=L.J,dn=0;p.ttl('Run the J3 bolt through everything',40,54,'Leaf, spring, knuckle, spring, leaf. The tray plywood is left out so you can see the stack');
+  const v=p.shot([10,80,1180,440],[-0.95,0.62,0.62],[...L.pivot,mv(L.tk[0],[0,0,1.0]),mv(L.tk[1],[0,0,-1.0]),mv(L.s3[0],[0,0,0.45]),mv(L.s3[1],[0,0,-0.45]),mv(L.w3,[0,0,1.9]),mv(L.b3,[0,0,4.3]),mv(L.v3,[0,0,-1.75]),mv(L.n3,[0,0,-2.5])],[120,70,70,60]);
+ p.dash(v,[X,Y,z+6.6],[X,Y,z-5.6],BLU);
+ p.lab(v,'J3 bolt','5/16" × 5"',30,440,[X,Y+0.1,z+6.5]);p.lab(v,'Washer','',215,350,[X,Y+0.37,z+4.1]);p.lab(v,'Front leaf','on the tray',330,130,[X+0.9,Y+0.25,z+2.7]);p.lab(v,'Disc spring, each side','between leaf and knuckle',470,455,[[X,Y-0.28,z+1.38],[X,Y-0.28,z-1.38]]);p.lab(v,'Clevis knuckle','on the saddle',560,100,[X-0.1,Y+0.44,z+0.3]);p.lab(v,'Back leaf','on the tray',790,92,[X+0.9,Y+0.25,z-2.7]);p.lab(v,'Washer + nylock','snug, not crushed',1000,330,[[X,Y-0.37,z-3.95],[X,Y-0.28,z-4.95]]);
+ p.panel(20,530,570,210);p.ttl('Tip the tray on edge',40,562);const P0=L.pose(0,90,0,0),w=p.shot([300,533,288,205],[-0.9,0.6,0.7],[...olds(L.saddle),...P0],[8,8,8,8],{fit:[L.disc,{b:[[crease(box(X-1.5,X+1.5,Y-1,Y+3.4,z-3,z+3)),0]],m:I4()}],clip:1});p.txt('Notch over the clevis,',40,600,{h:0});p.txt('knuckle between the leaves.',40,621,{h:0});
+ p.panel(610,530,570,210);p.ttl('Tray lowered',630,562);const q=p.shot([850,535,328,203],[-0.95,0.75,0.75],[...olds(L.saddle),...olds(L.swv),...L.pivot,...L.hinge,...L.s3,...L.trayA.map(old),...L.trayB.map(old)],[8,8,8,8],{fit:[...L.tk,L.b3,L.n3],clip:1});p.txt('Rests on the swivel disc,',630,600,{h:0});p.txt('a hair above the plywood.',630,621,{h:0})},
+/* 13: install and cycle */
+use(p,L){const ch=olds(L.chair()),sd=L.saddle,E=D.E,X=D.hx,[jx,jy,jz]=L.J;const C=[['Stowed','Tray hangs beside\nthe arm',[180,90,0,0]],['Flip up','Swing it forward and\nover, on J1',[0,90,0,0]],['Lower','Lay it across your\nlap, on J3',[0,0,0,0]],['Slide out',D.sup?'Pin out, slide, pin in.\nFoot on the far arm':'Pin out, slide, pin in',[0,0,0,E]]];
+ const all=C.map(c=>L.pose(...c[2]));
+ C.forEach((c,i)=>{const x=20+(i%2)*590,y=16+(i>>1)*370;p.panel(x,y,570,358);const v=p.shot([x+2,y+4,566,350],[-0.6,0.5,1],[...ch,...sd,...all[i]],[215,6,10,8],{keep:1});
+  p.put(`<circle cx="${x+34}" cy="${y+36}" r="17" fill="${RED}"/><text x="${x+34}" y="${y+43}" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFAF0">${'ABCD'[i]}</text>`);p.ttl(c[0],x+62,y+36,c[1]);
+  if(i===1)p.path(v,arc([X-0.4,jy,jz],D.Lc*0.6,'x',165,25),RED,6);if(i===2)p.path(v,arc([jx,jy,1.2],D.Lc*0.62,'z',78,12),RED,6);if(i===3)p.path(v,[[X+D.Lc*0.72,D.deck+0.8,1.4],[X+D.Lc*0.72+E*0.9,D.deck+0.8,1.4]],RED,6)})}
+};
+
+const svgPic=(g,s,i)=>`<div class="gdraw" style="aspect-ratio:${g.w}/${g.h}"><img src="${g.src}" width="${g.w}" height="${g.h}" alt="Step ${i+1}, ${esc(s.t)}. ${esc(g.key.join('. '))}"><svg viewBox="0 0 ${g.w} ${g.h}" font-family="Arial,Helvetica,sans-serif" aria-hidden="true">${g.over}</svg></div>${g.key.length?`<ol class="gkey">${g.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ol>`:''}`;
+gPic=svgPic;
+const wait=()=>new Promise(r=>setTimeout(r,0));
+async function draw(){GR.tm=0;const run=++GR.run;if(!gl()){$('stp').classList.add('nopic');return false}
+ for(let k=0;k<80&&!window.ClipperLib;k++)await new Promise(r=>setTimeout(r,100));
+ if(run!==GR.run)return false;
+ GR.small=innerWidth<700;const L=library(),out=[];
+ for(let i=0;i<STEPS.length;i++){const s=STEPS[i];await wait();if(run!==GR.run)return false;const pic=new Pic(s.ph||760);PICS[s.pic](pic,L);out[i]=pic.out();const f=document.querySelector(`#gs_${i} .gpic`);GIMG[i]=out[i];if(f)f.innerHTML=svgPic(out[i],s,i)}
+ GIMG.length=STEPS.length;GR.dirty=false;$('stp').classList.remove('nopic');return true}
+const start=()=>GR.job=draw().catch(e=>{console.error('Guide pictures: '+e.message);GR.run++;GIMG.length=0;$('stp').classList.add('nopic');return false});
+guideHook=()=>{GR.dirty=true;GR.run++;clearTimeout(GR.tm);GR.tm=setTimeout(()=>{if($('steps').open)start()},250)};
+// the PDF guide needs every picture now, even with the Assembly fold closed
+guideNow=async()=>{for(let k=0;k<3&&GR.dirty&&GR.R!==false;k++){clearTimeout(GR.tm);await start()}return !GR.dirty};
+$('steps').addEventListener('toggle',()=>{if($('steps').open&&GR.dirty)guideHook()});
+guideHook()}
 /* ---------- STL part previewer ---------- */
 const PV={open:false,names:[],i:0};
 function stlGeo(u){const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),n=dv.getUint32(80,true);let pos;
@@ -2176,16 +2418,16 @@ legend{float:left;width:100%;padding:0 0 6px;font:700 .77rem/1.3 ui-monospace,SF
 .gint{margin-top:0}.no3d-only{display:none}.no3d .no3d-only{display:inline}
 .gnote{background:#2A1F4F;border-left:5px solid var(--pink,#FF4FA8);padding:10px 14px;margin:0 0 16px;font-size:15px}
 .guide{display:grid;gap:18px}
-.gstep{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;background:#212052;border-top:5px solid var(--pur)}
-.gpic{position:relative;margin:0;background:#fff;aspect-ratio:3/2;display:grid;place-items:center;overflow:hidden}
-/* leader lines from moved callouts */
-.gpic .glead{position:absolute;inset:0;width:100%;height:100%;padding:0}.glead line{stroke:#1B1740;stroke-width:1.5;vector-effect:non-scaling-stroke}
-.gpic img{display:block;width:100%;height:100%;object-fit:contain}
-.gpic.svg{padding:14px}.gpic.svg svg{width:auto;height:100%;max-width:100%;overflow:visible}
-.gwait{color:#554D6D;font:13px/1 ui-monospace,Menlo,monospace}
-.glab{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#1B1740;border:1.5px solid #1B1740;padding:2px 7px;font:700 12px/1.3 ui-monospace,Menlo,monospace;white-space:nowrap;pointer-events:none}
-.gtxt{padding:16px 20px 18px}
-.gtxt h4{display:flex;align-items:center;gap:12px;margin:0 0 12px;font:400 1.35rem/1.25 Georgia,serif}
+.gstep{background:#212052;border-top:5px solid var(--pur)}
+.gstep h4{display:flex;align-items:center;gap:12px;margin:0;padding:14px 20px;font:400 1.5rem/1.25 Georgia,serif}
+.gpic{margin:0;background:#F6F0E3;color:#2B2A27}
+.gdraw{position:relative}.gdraw img,.gdraw svg{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0}
+.gwait{display:grid;place-items:center;aspect-ratio:1200/760;color:#554D6D;font:13px/1 ui-monospace,Menlo,monospace}
+/* wide screens label the parts in the picture; narrow ones show number badges and list the names below it */
+.gmini,.gkey{display:none}
+.gkey{margin:0;padding:12px 16px 14px 40px;border-top:1px solid #CFC4AA;font-size:15px;line-height:1.4}.gkey li{margin:3px 0}.gkey li::marker{font-weight:700;color:#C2501C}
+@media(max-width:760px){.gfull{display:none}.gmini{display:block}.gkey{display:block}}
+.gtxt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px;align-items:start;padding:18px 20px 20px}
 .gn{flex:none;display:grid;place-items:center;width:40px;height:40px;background:var(--acc);color:#15231F;font:700 1.2rem/1 Arial,sans-serif}
 .need{background:#17183F;border:1px solid #3A3C76;padding:8px 12px;margin:0 0 12px;font-size:14px}
 .need b{display:block;font:700 11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
@@ -2193,9 +2435,8 @@ legend{float:left;width:100%;padding:0 0 6px;font:700 .77rem/1.3 ui-monospace,SF
 .how{margin:0 0 10px;padding-left:22px}.how li{margin:0 0 6px;line-height:1.45}
 .tip{margin:0 0 12px;color:var(--sub);font-style:italic;font-size:15px}
 .gshow{font-size:14px}
-.no3d .gpic:not(.svg),.nopic .gpic:not(.svg){display:none}
-.no3d .gstep:not(:first-child),.nopic .gstep:not(:first-child){grid-template-columns:minmax(0,1fr)}
-@media(max-width:860px){.gstep{grid-template-columns:minmax(0,1fr)}}
+.no3d .gpic,.nopic .gpic{display:none}
+@media(max-width:760px){.gtxt{grid-template-columns:minmax(0,1fr);gap:6px}}
 #about .me{background:#fff;color:var(--dink);border-radius:0;border-top:5px solid var(--pur);padding:22px 24px;display:flow-root}
 #about .me .badge{float:right;width:120px;height:120px;margin:0 0 10px 14px;border-radius:50%}
 #about .me h3,#about h3{font:400 1.5rem/1.2 Georgia,serif}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.29.0 — 2026-12-31
+
+- **Assembly guide redrawn from scratch (Ed's ask):** all thirteen pictures now match the pivot joint drawings. Each one is built from the same shapes as your STL and cut list downloads, plus proper bolts, nuts, washers, springs and screws, with numbered name tags, dashed lines showing where parts go, dimensions, and close-ups of the fiddly bits
+- New parts are in full colour, and parts from earlier steps fade back. Pictures still follow your design: arm side, sizes, plywood, finger count and far-arm support
+- On a phone, name tags become numbers with a list under each picture
+- The assembly guide PDF and the build package use the new pictures
+- **Step wording:** tidied to match the pictures, and it now says what isn't settled: how the saddle legs join the top plate, where the travel stops go, the foot's screw length (5/8" screws are shorter than the foot is tall) and the cord clip (leave it off for now). The pictures don't show stops or a cord clip
+- No part, STL, cut list or STEP geometry changed
+
 ## 1.28.0 — 2026-12-31
 
 - **Positioned assemblies for Fusion (Ed's ask):** when the page runs on your own computer with CadQuery, the Fusion tab has two new downloads, each one STEP file sized to your design with every part named and in place:
