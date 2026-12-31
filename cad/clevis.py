@@ -36,6 +36,7 @@ UPRIGHT_T = 0.75 * IN
 PIVOT_ABOVE_DISC = 12.7          # 1/2": pivot axis above the swivel disc top
 UPRIGHT_W = 1.6 * IN
 UPRIGHT_TOP_R = 9.0
+CSK_R, CSK_DEEP = 4.25, 0.3      # M4 flat head recess; the round top's wall is only 4.32 from the screw axis
 
 def clevis():
     knuckle = cq.Workplane("XY").circle(KNUCKLE_OD / 2).extrude(KNUCKLE_LEN).translate((0, 0, -KNUCKLE_LEN / 2))
@@ -77,10 +78,15 @@ def upright():
             .lineTo(-PIVOT_ABOVE_DISC, UPRIGHT_W / 2)
             .close().extrude(UPRIGHT_T))
     prof = prof.cut(cq.Workplane("YZ", origin=(x0 - 1, 0, 0)).circle(AXLE / 2).extrude(UPRIGHT_T + 2))
-    # two #8 screw holes down into the swivel disc
+    # two M4 clearance holes, countersunk 90 degrees: M4 x 18 flat heads sit CSK_DEEP
+    # below the shoulders and run down into nuts under the swivel disc
     for z in (-UPRIGHT_W / 2 + 7, UPRIGHT_W / 2 - 7):
         prof = prof.cut(cq.Workplane("XZ", origin=(0, 0, 0)).center(x0 + UPRIGHT_T / 2, z).circle(2.2)
                         .extrude(-40).translate((0, -PIVOT_ABOVE_DISC - 1, 0)))
+        at = lambda y: cq.Vector(x0 + UPRIGHT_T / 2, y, z)
+        up = cq.Vector(0, 1, 0)
+        prof = prof.cut(cq.Workplane(cq.Solid.makeCylinder(CSK_R, CSK_DEEP, at(-CSK_DEEP), up)))
+        prof = prof.cut(cq.Workplane(cq.Solid.makeCone(2.2, CSK_R, CSK_R - 2.2, at(-CSK_DEEP - CSK_R + 2.2), up)))
     return prof
 
 def sweep_check(c):

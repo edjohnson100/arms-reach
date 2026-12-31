@@ -85,8 +85,8 @@ def swivel_disc(p):
     for x in (-h, h):
         for y in (-h, h):
             d = d.cut(disc(2.8, 0, t, x, y))
-    for y in (-13.32, 13.32):  # pilots for the pivot upright's #8 screws
-        d = d.cut(disc(1.45, 0, t, -39.21, y))
+    for y in (-13.32, 13.32):  # pivot upright: M4 clearance holes, hex nut pockets underneath
+        d = d.cut(disc(2.2, 0, t, -39.21, y)).cut(hex_prism(7.2, 0, 3.3).translate((-39.21, y, 0)))
     return d
 
 

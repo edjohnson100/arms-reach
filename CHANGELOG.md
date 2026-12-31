@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.0 — 2026-12-31
+
+- **Stronger pivot upright joint (Ed's ask):** the upright now bolts to the swivel disc with two M4 × 18 mm flat-head screws into hex nuts, instead of two #8 wood screws biting into plastic. The nuts sit in pockets under the disc, and the bearing's top plate covers them so they can't drop out. The upright's screw holes already fit M4 and gain countersinks, so the heads sit just below the surface. An upright that's already printed can be countersunk by hand
+- The swivel disc STL now prints top face down, so the nut pockets need no supports
+- Hardware list, assembly steps, pictures, 3D model and STEP files updated to match. Checked in CAD only: the screw heads sit below the surface, and the tips stop about 0.75 mm short of the bearing
+
 ## 1.26.1 — 2026-12-31
 
 - **Clevis chamfer (Ed's ask):** the flat underside now has a 1.2 mm, 45° chamfer all the way round, instead of 1 mm on the flange only. In CAD the clevis clears the swivel disc by 1.0 mm through the flip, up from 0.9 mm. The 2 mm of plastic under the nut, and every other part, are unchanged
