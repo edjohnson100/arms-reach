@@ -12,8 +12,11 @@ The clevis is one printed part:
   * a round flange on +X carrying the J1 axle: a 5/16" bolt comes from the
     upright side and threads into a 5/16" nylock nut captured in a slot,
     so the J1 bolt never crosses the J3 bore
+  * the slot floor is a 30 degree V that seats the hex nut, so it can't turn
+  * the underside is cut flat, so it prints flat-side down without supports
 The flange radius is capped so it clears the swivel disc through the whole flip.
 """
+import math
 import sys
 import cadquery as cq
 
@@ -24,6 +27,10 @@ KNUCKLE_LEN = 47.0               # fits between tray leaves with washer room
 FLANGE_X0, FLANGE_X1 = 10.7, 23.4
 FLANGE_R = 11.5                  # clears the swivel disc (pivot is 12.7 above it)
 NUT_AF, NUT_H = 12.7 + 0.25, 8.5 + 0.3   # 5/16" nylock: 1/2" across flats
+NUT_V = 7.7                      # bolt axis to the V's point (a 1/2" nut's corner is at 7.33)
+TRIM = 8.5                       # the round undersides are trimmed here, level with the bridge ...
+FLAT = 9.7                       # ... then extended straight down to here: 2 mm under the V's point
+FLAT_CHAMFER = 1.2               # 45 degrees all the way round the flat, so its corners clear the swivel disc in the flip
 UPRIGHT_GAP = 1.5                # room for a disc spring between flange and upright
 UPRIGHT_T = 0.75 * IN
 PIVOT_ABOVE_DISC = 12.7          # 1/2": pivot axis above the swivel disc top
@@ -38,9 +45,12 @@ def clevis():
     body = knuckle.union(bridge).union(flange)
     # J3 bore along Z
     body = body.cut(cq.Workplane("XY").circle(AXLE / 2).extrude(KNUCKLE_LEN + 2).translate((0, 0, -KNUCKLE_LEN / 2 - 1)))
-    # captured nylock slot, open to +Y
+    # captured nylock slot, open to +Y, with a V floor that matches the nut's lower two flats
     nut_x0 = FLANGE_X1 - 1.9 - NUT_H
-    slot = cq.Workplane("XY").box(NUT_H, FLANGE_R + 10, NUT_AF, centered=(False, False, True)).translate((nut_x0, -NUT_AF / 2, 0))
+    hw = NUT_AF / 2
+    vy = -NUT_V + hw * math.tan(math.radians(30))
+    slot = (cq.Workplane("YZ", origin=(nut_x0, 0, 0)).polyline([(-NUT_V, 0), (vy, hw), (FLANGE_R + 4, hw), (FLANGE_R + 4, -hw), (vy, -hw)])
+            .close().extrude(NUT_H))
     body = body.cut(slot)
     # J1 bore along X from the upright face to the nut, stopping well clear of the J3 bore
     body = body.cut(cq.Workplane("YZ", origin=(nut_x0 - 1.5, 0, 0)).circle(AXLE / 2).extrude(FLANGE_X1 - nut_x0 + 3))
@@ -48,7 +58,12 @@ def clevis():
         body = body.edges("%CIRCLE").chamfer(0.6)
     except Exception:
         pass
-    return body
+    # flat underside, the face that sits on the print bed
+    body = body.cut(cq.Workplane("XY").box(200, 50, 200, centered=(True, False, True)).translate((0, -TRIM - 50, 0)))
+    foot = body.faces("<Y").wires().toPending().workplane().extrude(FLAT - TRIM, combine=False)
+    if FLAT_CHAMFER:
+        foot = foot.faces("<Y").chamfer(min(FLAT_CHAMFER, FLAT - TRIM - 0.001))
+    return body.union(foot)
 
 def upright():
     """Stands on the swivel disc, inboard of the clevis flange. Base at Y = -PIVOT_ABOVE_DISC."""
@@ -89,7 +104,9 @@ if __name__ == "__main__":
     c, u = clevis(), upright()
     for name, part in (("pivot_clevis", c), ("pivot_upright", u)):
         cq.exporters.export(part, f"{out}/{name}.step")
-        cq.exporters.export(part, f"{out}/{name}.stl", tolerance=0.05, angularTolerance=0.1)
+        # the clevis STL is turned flat side down for printing; the STEP keeps the axes above
+        mesh = part.rotate((0, 0, 0), (1, 0, 0), 90) if name == "pivot_clevis" else part
+        cq.exporters.export(mesh, f"{out}/{name}.stl", tolerance=0.05, angularTolerance=0.1)
         bb = part.val().BoundingBox()
         print(f"{name}: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, volume {part.val().Volume():.0f} mm3")
     gap = u.intersect(c).val().Volume() if True else 0
