@@ -9,6 +9,7 @@ Archive/
 # Python
 __pycache__/
 *.pyc
+venv/
 .venv/
 
 # CadQuery output you generate locally

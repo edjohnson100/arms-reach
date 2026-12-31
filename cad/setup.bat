@@ -1,7 +1,7 @@
 @echo off
 rem SPDX-License-Identifier: MIT
 rem Copyright (c) 2026 Ed Johnson
-rem Arm's Reach: install CadQuery in a private Python environment (.venv in the repo),
+rem Arm's Reach: install CadQuery in a private Python environment (venv in the repo),
 rem then start the page locally with STEP export. Windows. Double-click it, or run
 rem   cad\setup.bat             install, then start
 rem   cad\setup.bat --no-start  install only
@@ -39,14 +39,16 @@ exit /b 1
 
 :havepy
 echo Using Python: %PY%
-if not exist ".venv\Scripts\python.exe" %PY% -m venv .venv || goto fail
-echo Installing CadQuery into .venv (a few hundred MB, the first time only)...
-".venv\Scripts\python.exe" -m pip install --upgrade pip || goto fail
-".venv\Scripts\python.exe" -m pip install --upgrade cadquery || goto fail
-".venv\Scripts\python.exe" -c "import cadquery; print('CadQuery', cadquery.__version__, 'is ready.')" || goto fail
-echo Next time, start the app with:  .venv\Scripts\python cad\serve.py
+if not exist "venv\Scripts\python.exe" %PY% -m venv venv || goto fail
+echo Installing CadQuery into venv (a few hundred MB, the first time only)...
+"venv\Scripts\python.exe" -m pip install --upgrade pip || goto fail
+"venv\Scripts\python.exe" -m pip install --upgrade cadquery || goto fail
+"venv\Scripts\python.exe" -c "import cadquery; print('CadQuery', cadquery.__version__, 'is ready.')" || goto fail
+echo Next time, start the app with:  venv\Scripts\python cad\serve.py
+echo Or activate it first:  venv\Scripts\activate  then  python cad\serve.py
+if exist ".venv\" echo The old .venv folder isn't used any more. To delete it:  rmdir /s /q .venv
 if /i "%~1"=="--no-start" exit /b 0
-".venv\Scripts\python.exe" cad\serve.py
+"venv\Scripts\python.exe" cad\serve.py
 exit /b 0
 
 :fail

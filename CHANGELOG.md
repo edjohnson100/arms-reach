@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.1 — 2026-12-31
+
+- **Visible `venv` folder (Ed's ask):** `cad/setup.sh` and `cad/setup.bat` now install CadQuery into `venv` instead of the hidden `.venv`, so it shows in Finder as a reminder to activate it. Setup also prints the activate command
+- If you already ran setup, run it again to make the new folder. Setup leaves the old `.venv` alone and tells you how to delete it
+
 ## 1.27.0 — 2026-12-31
 
 - **Stronger pivot upright joint (Ed's ask):** the upright now bolts to the swivel disc with two M4 × 18 mm flat-head screws into hex nuts, instead of two #8 wood screws biting into plastic. The nuts sit in pockets under the disc, and the bearing's top plate covers them so they can't drop out. The upright's screw holes already fit M4 and gain countersinks, so the heads sit just below the surface. An upright that's already printed can be countersunk by hand

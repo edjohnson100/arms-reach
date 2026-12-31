@@ -53,7 +53,7 @@ cad/
   clevis.py           CadQuery source for the pivot clevis and upright
   parts.py            CadQuery source for every other printed part, the accessories and the plywood parts (from a spec the page writes)
   serve.py            Runs the page on your computer, with a Download STEP files button
-  setup.sh, setup.bat Install CadQuery in .venv, then start serve.py
+  setup.sh, setup.bat Install CadQuery in venv, then start serve.py
   fingers/dovetail/   STEP + STL, captive dovetail joint, lock fingers (default settings)
   pivot/              STEP + STL, clevis and upright
 assets/               Social preview image
@@ -62,7 +62,7 @@ docs/images/          Screenshots
 
 ### STEP files for your own chair
 
-The easy way: clone the repo, then run `sh cad/setup.sh` (macOS, Linux) or double-click `cad\setup.bat` (Windows). If Python 3.9 or newer is missing, it offers to install it (winget on Windows, Homebrew on macOS, apt, dnf or pacman on Linux), then installs [CadQuery](https://cadquery.readthedocs.io/) into a private `.venv` folder, and opens the page at `http://127.0.0.1:8017`. Running that way, the Fusion tab's **STEP files with CadQuery** block gets a **Download STEP files** button built from the design open in the page (every part: fingers, pivot, the other printed parts, ticked accessories and the plywood parts), and the build package adds a `step` folder. Next time, start it with `.venv/bin/python cad/serve.py` (Windows: `.venv\Scripts\python cad\serve.py`). It only listens on your own computer.
+The easy way: clone the repo, then run `sh cad/setup.sh` (macOS, Linux) or double-click `cad\setup.bat` (Windows). If Python 3.9 or newer is missing, it offers to install it (winget on Windows, Homebrew on macOS, apt, dnf or pacman on Linux), then installs [CadQuery](https://cadquery.readthedocs.io/) into a private `venv` folder, and opens the page at `http://127.0.0.1:8017`. Running that way, the Fusion tab's **STEP files with CadQuery** block gets a **Download STEP files** button built from the design open in the page (every part: fingers, pivot, the other printed parts, ticked accessories and the plywood parts), and the build package adds a `step` folder. Next time, start it with `venv/bin/python cad/serve.py` (Windows: `venv\Scripts\python cad\serve.py`). Or activate it first (`source venv/bin/activate`, Windows: `venv\Scripts\activate`) and run `python cad/serve.py`. Set up before 1.27.1? The old hidden `.venv` folder isn't used any more, so run setup again, then delete it. It only listens on your own computer.
 
 Every build package also has a `cad` folder with the scripts, a `make_step.py` and an `arms-reach-step-spec.json` set to that design: `pip install cadquery`, then `python cad/make_step.py`. The Fusion tab shows the same commands to copy.
 

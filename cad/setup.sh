@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Ed Johnson
-# Arm's Reach: install CadQuery in a private Python environment (.venv in the repo),
+# Arm's Reach: install CadQuery in a private Python environment (venv in the repo),
 # then start the page locally with STEP export. macOS and Linux.
 # If Python 3.9+ is missing, it offers to install it (Homebrew on macOS, apt/dnf/pacman on Linux).
 #   sh cad/setup.sh             install, then start
@@ -39,17 +39,19 @@ if ! find_py; then
 fi
 echo "Using $("$PY" --version 2>&1) ($PY)"
 
-if [ ! -x .venv/bin/python ]; then
-  if ! "$PY" -m venv .venv; then
-    rm -rf .venv
+if [ ! -x venv/bin/python ]; then
+  if ! "$PY" -m venv venv; then
+    rm -rf venv
     echo "Python couldn't make a virtual environment."
     command -v apt-get >/dev/null 2>&1 && echo "On Debian or Ubuntu: sudo apt-get install python3-venv, then run this again."
     exit 1
   fi
 fi
-echo "Installing CadQuery into .venv (a few hundred MB, the first time only)..."
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install --upgrade cadquery
-.venv/bin/python -c "import cadquery; print('CadQuery', cadquery.__version__, 'is ready.')"
-echo "Next time, start the app with:  .venv/bin/python cad/serve.py"
-[ "$1" = "--no-start" ] || exec .venv/bin/python cad/serve.py
+echo "Installing CadQuery into venv (a few hundred MB, the first time only)..."
+venv/bin/python -m pip install --upgrade pip
+venv/bin/python -m pip install --upgrade cadquery
+venv/bin/python -c "import cadquery; print('CadQuery', cadquery.__version__, 'is ready.')"
+echo "Next time, start the app with:  venv/bin/python cad/serve.py"
+echo "Or activate it first:  source venv/bin/activate  then  python cad/serve.py"
+[ ! -d .venv ] || echo "The old hidden .venv folder isn't used any more. To delete it:  rm -rf .venv"
+[ "$1" = "--no-start" ] || exec venv/bin/python cad/serve.py
