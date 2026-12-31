@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.25.0 — 2026-12-30
+
+- **Swivel pocket and disc fixed (Ed's ask):** Ed measured a real "4 inch" lazy Susan at 3-3/4" square, 5/16" thick, with its holes on a 3-1/4" square. Checking it against the design showed two mistakes, now fixed. The old 4-1/8" square pocket would have stopped any square bearing from turning, and the bearing's screw holes missed the 4-1/2" disc
+- **Pocket:** one round pocket, 5-1/2" across and 1/2" deep, replaces the stepped one. It opens through the saddle's outer edge on purpose, so the bearing's corners can turn. If you already cut a top plate, check it before routing
+- **Swivel disc:** still 4-1/2" round, now with four corner ears for M4 inserts and four edge notches for reaching the bearing's bottom screws. The tray height, pivot, clevis and upright are unchanged
+- **Swivel stop, detent and lock removed for now:** the bearing's steel plates cover the spots planned for them. The hardware list marks them as not worked out yet
+- Hardware: M4 screws and thin nuts mount the bearing (the listed 5/8" wood screws would have poked into the arm), and #8 × 3/4" screws hold the upright (5/8" ones only bite about 1/8" into the disc)
+- Assembly steps 5 and 6 rewritten to join the disc to the bearing first. Cut list, PDF, DXF, STL, STEP, Fusion parameters and MCP prompt all follow
+- New warnings when the pocket would break out through the front edge or reach over the inner leg
+- Checked by geometry only. Arm's Reach still isn't built, so the disclaimer stays
+
 ## 1.24.0 — 2026-12-28
 
 - **Square groove lips (Ed's ask):** the edges of the groove's mouth, and the corners where the tongue meets the finger, are now square instead of rounded. That matches the fingers in Ed's lap tray, a separate design he printed and built. The tongue tips and groove floor keep the fillet. The gap between fingers still equals your clearance all the way round

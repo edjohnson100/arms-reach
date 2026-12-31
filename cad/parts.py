@@ -74,13 +74,20 @@ def rrect(w, h, r, t):
 
 # ---- printed parts ---------------------------------------------------------
 def swivel_disc(p):
-    R, t = 2.25 * IN, 0.25 * IN
-    d = disc(R, 0, t).cut(disc(4.1, 0, t, R - 12, 0))
-    rr, hw, a0, a1 = R - 20, 3.4, math.pi * 0.6, math.pi * 1.1
-    slot = ring(0, 0, rr - hw, rr + hw, 0, t).intersect(sector(0, 0, R, a0, a1, 0, t))
-    for a in (a0, a1):
-        slot = slot.union(disc(hw, 0, t, rr * math.cos(a), rr * math.sin(a)))
-    return d.cut(slot)
+    """4-1/2" round with corner ears for a lazy Susan with 3-3/4" plates and holes on a
+    3-1/4" square. The ears take M4 inserts from below; the notches reach the bottom
+    plate's screws with the disc turned 45 degrees. Pivot side is -X."""
+    R, t, h, a = 2.25 * IN, 0.25 * IN, 1.625 * IN, 1.875 * IN + 2
+    d = disc(R, 0, t).union(box(-a, -a, a, a, 0, t).edges("|Z").fillet(8))
+    q = h * math.sqrt(2)
+    for x, y in ((q, 0), (0, q), (-q, 0), (0, -q)):
+        d = d.cut(disc(6, 0, t, x, y))
+    for x in (-h, h):
+        for y in (-h, h):
+            d = d.cut(disc(2.8, 0, t, x, y))
+    for y in (-13.32, 13.32):  # pilots for the pivot upright's #8 screws
+        d = d.cut(disc(1.45, 0, t, -39.21, y))
+    return d
 
 
 def foot(p, height=None):
@@ -181,16 +188,11 @@ def plywood(p):
         part = part.cut(box(x, -big, L + big, big, -1, t / 2) if x > L / 2 else box(-big, -big, x, big, -1, t / 2))
     for c in p.get("circ", []):
         x, y, r = num(c["x"]) * IN, num(c["y"]) * IN, num(c["r"], 0, 20) * IN
-        if c.get("l") == "POCKET":  # swivel disc pocket, 3/16" deep from the top
-            part = part.cut(disc(r, t - 0.1875 * IN, t + 1, x, y))
+        if c.get("l") == "POCKET":  # round swivel pocket, cut from the top
+            part = part.cut(disc(r, t - num(c.get("d", 0.5), 0, 2) * IN, t + 1, x, y))
         elif c.get("l") == "DRILL":  # through hole, countersunk from the top for an M4 flat head
             cs = cq.Workplane("XY").add(cq.Solid.makeCone(r, 4.2, 4.2 - r, cq.Vector(x, y, t - (4.2 - r)), cq.Vector(0, 0, 1)))
             part = part.cut(disc(r, -1, t + 1, x, y)).cut(cs)
-    for q in p.get("poly", []):  # bearing pocket, down to 1/2" below the top
-        if q.get("l") != "POCKET":
-            continue
-        pts = [(num(x) * IN, num(y) * IN) for x, y, _ in q["pts"]]
-        part = part.cut(prism(cq.Workplane("XY").polyline(pts).close(), t - 0.5 * IN, t + 1))
     return part
 
 
