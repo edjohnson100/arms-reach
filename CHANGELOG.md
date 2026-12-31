@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.31.0 — 2026-12-31
+
+Six design problems fixed (Ed's go-ahead). Worked out and checked in CAD, not built or tested. The pivot clevis, pivot upright, swivel disc, hinge leaves and regular fingers are unchanged.
+
+- **Travel stop worked out:** one M3 screw replaces the four printed stops, their four M4 × 10 screws and four inserts. It goes in through the front face of the front lock finger, and its tip rides in a slot along the next finger's tongue, so the tray stops at full extension with the lock pin's hole lined up. The two **lock fingers change** (reprint them if you have older ones), and the rod in the front one is 12 mm shorter (229 mm on the default chair)
+- **Cord clip redesigned and moved:** it now sits on top of the tray, near the corner, because under the tray it hit the saddle about 45° into the swing. It's 11 mm tall, and its screws go down through the tab the right way
+- **Far-arm foot:** the screw heads now sit in deep recesses with 6 mm of plastic under them, so the same short #8 screws as the hinge leaves reach the plywood, and nothing metal touches the arm. Shims now tape on underneath, with holes over the recesses. Print the new foot if you made the old one
+- **One size of #8 pan-head screw** for hinge leaves, foot and cord clip: ten of them, 5/8" (1/2" for thin trays)
+- **Right-arm chairs get right-handed plywood:** cut list, PDF, DXF, STLs and STEP files, saddle joints included. Until now they were laid out for a left arm, so a right-arm tray cut from them would have had its screw countersinks and rabbets on the wrong faces
+- **Bearing screws fit any saddle sheet:** 3/4" plywood still takes M4 × 10. 18 mm takes M4 × 8 with the heads sunk 0.5 mm, because a 10 mm screw touched the plate above. The page says how deep to sink them
+- **Twist key (accessories):** its hex was 30° off from the pocket once the key was locked. Only the key changes, so reprint that and keep any accessories
+- The guide's steps and pictures, hardware and print lists, Fusion parameters, PDFs, 3D model and full STEP assembly all match. The room the stowed tray needs beside the chair now allows for thicker trays
+
 ## 1.30.0 — 2026-12-31
 
 - **Stronger saddle legs (Ed's ask):** both legs now go under the top plate, with the screws driven down from the top. The swivel pocket is why: a leg beside the plate would lose most of its glue area where the pocket runs out through the outer edge, while a leg underneath keeps its whole top edge. Worked out by hand calculation, not tested

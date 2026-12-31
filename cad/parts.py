@@ -7,8 +7,8 @@ pivot clevis and upright. This script makes the rest from a spec the web page wr
 for your design (the build package's cad/arms-reach-step-spec.json, or the page's
 Download STEP files button through serve.py):
 
-  printed parts   swivel disc, far-arm foot and shim, knuckle leaf, travel stop,
-                  cord clip, and any accessories you ticked (twist key, laptop stand
+  printed parts   swivel disc, far-arm foot and shim, knuckle leaf, cord clip,
+                  and any accessories you ticked (twist key, laptop stand
                   risers and stops, cupholder). Millimetres, flat on the bed like the STLs.
   plywood parts   both tray solids and the three saddle pieces, with their rabbets,
                   pockets and countersunk screw holes. Millimetres, top face up.
@@ -90,12 +90,24 @@ def swivel_disc(p):
     return d
 
 
-def foot(p, height=None):
-    fl, fw = num(p["fl"], 10, 2000), 1.5 * IN
-    h = height if height is not None else num(p["fh"], 1, 500)
+FOOT_SEAT = 6.0  # plastic under the foot's screw heads, the same as a hinge leaf, so the same #8 screws fit
+
+
+def foot(p):
+    """Tray side down on the bed. The two recesses take the pan heads and the driver."""
+    fl, fw, h = num(p["fl"], 10, 2000), 1.5 * IN, num(p["fh"], FOOT_SEAT + 1, 500)
     f = rrect(fl, fw, 4, h)
     for x in (fl * 0.2, fl * 0.8):
-        f = f.cut(disc(2.2, 0, h, x, fw / 2))
+        f = f.cut(disc(2.2, 0, h, x, fw / 2)).cut(disc(5, FOOT_SEAT, h, x, fw / 2))
+    return f
+
+
+def foot_shim(p):
+    """1/8" spacer taped under the foot, with holes over its recesses."""
+    fl, fw = num(p["fl"], 10, 2000), 1.5 * IN
+    f = rrect(fl, fw, 4, 3.175)
+    for x in (fl * 0.2, fl * 0.8):
+        f = f.cut(disc(5, 0, 3.175, x, fw / 2))
     return f
 
 
@@ -117,17 +129,20 @@ def knuckle_leaf(p):
     return s.cut(disc(AX, 0, w)).clean()
 
 
-def travel_stop(p):
-    return rrect(19, 12.7, 2, 10).cut(disc(2.25, 0, 10, 9.5, 6.35))
+# half width, tab thickness, height, body half width, cord hole radius and centre, slot half width, length, screws
+CLIP = dict(w=19.0, t=6.0, h=11.0, b=6.0, r=3.5, z=5.5, s=2.0, len=14.0, scr=13.0)
 
 
 def cord_clip(p):
-    R1, R0 = 9.5, 4
-    c = ring(0, R1, R0, R1, 0, 12).intersect(sector(0, R1, R1, math.pi * 0.35, math.pi * 1.65, 0, 12))
-    tab = box(-19, -4, 19, 0.5, 0, 12)
-    for x in (-13, 13):
-        tab = tab.cut(disc(2.2, 0, 12, x, -1.75))
-    return c.union(tab)
+    """Screwed on top of the tray, slot up. Printed on its side: +Y up from the tray, cord along Z."""
+    w, t, h, b, r, z, s, ln, scr = (CLIP[k] for k in ("w", "t", "h", "b", "r", "z", "s", "len", "scr"))
+    a = math.acos(s / r)
+    c = (cq.Workplane("XY").moveTo(-w, 0).lineTo(w, 0).lineTo(w, t).lineTo(b, t).lineTo(b, h - 1).lineTo(b - 1, h).lineTo(s + 1, h).lineTo(s, h - 1)
+         .lineTo(s, z + r * math.sin(a)).threePointArc((0, z - r), (-s, z + r * math.sin(a)))
+         .lineTo(-s, h - 1).lineTo(-s - 1, h).lineTo(-b + 1, h).lineTo(-b, h - 1).lineTo(-b, t).lineTo(-w, t).close().extrude(ln))
+    for x in (-scr, scr):
+        c = c.cut(cq.Workplane("XZ", origin=(0, t + 1, 0)).center(x, ln / 2).circle(2.2).extrude(t + 2))
+    return c
 
 
 def twist_key(k):
@@ -136,7 +151,8 @@ def twist_key(k):
     for i in range(1, 4):  # stepped lead-in along the top edges of the toggle bar
         w = s - 0.8 * i
         key = key.union(box(-Lb / 2, -w / 2, Lb / 2, w / 2, tb - 0.45 + 0.15 * (i - 1), tb - 0.45 + 0.15 * i))
-    key = key.union(disc(s / 2, tb, tb + grip)).union(hex_prism(hx, tb + grip, tb + grip + boss))
+    key = key.union(disc(s / 2, tb, tb + grip)).union(
+        hex_prism(hx, tb + grip, tb + grip + boss).rotate((0, 0, 0), (0, 0, 1), 30))  # corners along the bar: it locks a quarter turn from the accessory
     top = tb + grip + boss
     return key.cut(disc(1.9, 0, top)).cut(disc(3.7, 0, 2))
 
@@ -166,8 +182,8 @@ def cupholder(c):
     return cup.union(upper)
 
 
-PRINTED = {"swivel_disc": swivel_disc, "far_arm_foot": foot, "foot_shim": lambda p: foot(p, 3.175),
-           "knuckle_leaf": knuckle_leaf, "travel_stop": travel_stop, "cord_clip": cord_clip,
+PRINTED = {"swivel_disc": swivel_disc, "far_arm_foot": foot, "foot_shim": foot_shim,
+           "knuckle_leaf": knuckle_leaf, "cord_clip": cord_clip,
            "twist_key": twist_key, "stand_riser_pivot_side": riser, "stand_riser_far_side": riser,
            "stand_stop_pivot_side": stand_stop, "stand_stop_far_side": stand_stop, "cupholder": cupholder}
 

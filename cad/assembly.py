@@ -26,8 +26,7 @@ along Y). X points to the sitter's right, Y to the front of the chair, Z up. Eve
 laid out for a left-arm mount; a right-arm mount is the mirror image.
 
 Hardware is simplified: no threads, and wood screws run into plywood without pilot holes.
-Not drawn: tapes, felt, glue, lanyard, the level wedge, and the screws for the foot, cord clip
-and travel stops.
+Not drawn: tapes, felt, glue, lanyard and the level wedge.
 """
 import argparse
 import json
@@ -177,11 +176,22 @@ class Design:
         self.lock_x = n(a["lockX"], 0, 100) * IN
         self.sup, self.side, self.chair = bool(a["sup"]), a["side"], a["chair"]
         self.R, self.fw = FG.ROOT_LEN * IN, self.dp / self.n
-        ply = {p["name"].split(" (")[0].lower(): p for p in spec["ply"]}
-        self.ply = {k: PT.plywood(ply[k]) for k in ply}
+        self.brg_sink, self.stop_len = n(a["brgSink"], 0, 5), n(a["stopScr"], 1, 60)
+        self.stop_sink, self.stop_x = n(a["stopSink"], 0, 60), n(a["stopX"], 0, 100) * IN
+        self.clip_x, self.clip_y = (n(a["clip"][k], 0, 100) * IN for k in ("x", "y"))
+        # "Left tray solid (pivot end)" and the like: a right-arm chair swaps left and right, so go by the part in brackets
+        ply = {(p["name"].split("(")[1].rstrip(")") if "(" in p["name"] else p["name"]).lower(): p for p in spec["ply"]}
+        self.ply = {k: self.left_hand(ply[k]) for k in ply}
         self.top = ply["saddle top plate"]
         self.H = SADDLE_TOP - self.sP                     # arm top
         self.top_z = DISC_TOP + self.t                    # deck
+
+    @staticmethod
+    def left_hand(p):
+        """The plywood part as laid out for a left-arm mount. Cut files for a right-arm chair are mirrored, and
+        this file mirrors the whole assembly itself, so undo that here."""
+        w, m = PT.plywood(p), p.get("mir")
+        return w if not m else w.mirror("YZ").translate((p["L"] * IN, 0, 0)) if m == "x" else w.mirror("XZ").translate((0, p["W"] * IN, 0))
 
     def lane(self, i):
         return self.pF - (i + 0.5) * self.fw
@@ -189,10 +199,11 @@ class Design:
     # plywood: saddle_top_plate etc. in the assembly frame
     def saddle_top(self):
         pk = [c for c in self.top["circ"] if c["l"] == "POCKET"][0]
-        return self.ply["saddle top plate"].rotate(O, (0, 0, 1), -90).translate((SWIVEL_X - pk["y"] * IN, self.pF, SADDLE_TOP - self.sP))
+        y = self.top["W"] - pk["y"] if self.top.get("mir") == "y" else pk["y"]
+        return self.ply["saddle top plate"].rotate(O, (0, 0, 1), -90).translate((SWIVEL_X - y * IN, self.pF, SADDLE_TOP - self.sP))
 
     def pivot_solid(self):
-        return self.ply["left tray solid"].translate((0, self.pF - self.dp, DISC_TOP))
+        return self.ply["pivot end"].translate((0, self.pF - self.dp, DISC_TOP))
 
     def swivel_parts(self, b, saddle):
         """The bearing half that stays with the saddle (saddle=True), or the disc side."""
@@ -209,7 +220,7 @@ class Design:
             b.hw("bearing_race", tube("z", 36, 26, FLOOR + t, FLOOR + 7.9375 - t, (SWIVEL_X, 0)))
             s, nut = flat_head(4, self.brg, 4).rotate(O, (1, 0, 0), 180), PT.hex_prism(7, 0, 2.2).cut(rod("z", 2, -1, 4))
             for i, p in enumerate(at, 1):
-                b.hw(f"M4x{self.brg:.0f}_flat_head_bearing_{i}", s, moved(*p, self.H))
+                b.hw(f"M4x{self.brg:.0f}_flat_head_bearing_{i}", s, moved(*p, self.H + self.brg_sink))
                 b.hw(f"M4_thin_nut_bearing_{i}", nut, moved(*p, FLOOR + t))
             return
         b.add("swivel_disc", PT.swivel_disc({}).translate((SWIVEL_X, 0, DISC_TOP - 0.25 * IN)))
@@ -318,28 +329,31 @@ class Design:
         b.add("tray_solid_pivot_end", self.pivot_solid(), PLY)
         self.hinge_parts(b)
         self.comb(b, 0)
-        # cord clip: under the back corner by the pivot, tab against the tray, behind the saddle
-        room = self.dp - self.SL
-        self.clip_on = room > 16
-        if self.clip_on:
-            b.add("cord_clip", self.clip(), PRINT, moved(1.25 * IN, self.pF - self.SL - room / 2 - 6, DISC_TOP - 4))
+        # cord clip: on top, near the corner, so nothing hangs under the tray to hit the saddle
+        x, y = self.clip_x, self.pF - self.dp + self.clip_y
+        b.add("cord_clip", PT.cord_clip({}).rotate(O, (1, 0, 0), 90), PRINT, moved(x, y + PT.CLIP["len"] / 2, self.top_z))
+        s = pan_head(4.1, self.leaf, 4, 2.4)
+        for i, k in enumerate((-1, 1), 1):
+            b.hw(f"No8_pan_head_clip_{i}", s, moved(x + k * PT.CLIP["scr"], y, self.top_z + PT.CLIP["t"]))
         w = FG.FINGER_W * IN - FG.CLR
         y = self.lane(0) + w / 2 + FG.dv_profile(FG.DOVETAIL_ANGLE, FG.DOVETAIL_DEPTH, FG.DOVETAIL_FILLET, FG.CLR)["d"]   # the front tongue's face
         p = (self.S + self.lock_x, DISC_TOP + self.t / 2)
         tip = self.lane(0) + w / 2 - self.pin + 0.5
+        seat, z = y - self.stop_sink, DISC_TOP + self.t / 2
+        b.hw(f"M3x{self.stop_len:.0f}_travel_stop", rod("y", 1.5, seat - self.stop_len, seat, (self.S + self.stop_x, z)).union(rod("y", 2.75, seat, seat + 3, (self.S + self.stop_x, z))))
         b.hw("lock_pin", rod("y", 1.5875, tip, y + 3, p).union(rod("y", 5, y + 0.5, y + 3, p)))
-
-    def clip(self):
-        return PT.cord_clip({}).rotate(O, (1, 0, 0), -90)
 
     def free_end(self, b):
         x = self.S + self.F
-        b.add("tray_solid_free_end", self.ply["right tray solid"].translate((x, self.pF - self.dp, DISC_TOP)), PLY)
+        b.add("tray_solid_free_end", self.ply["free end"].translate((x, self.pF - self.dp, DISC_TOP)), PLY)
         self.comb(b, 1)
         if self.sup:
             f = PT.foot(self.parts["far_arm_foot"])
-            b.add("far_arm_foot", f.rotate(O, (0, 0, 1), 90), PRINT,
-                  moved(x + self.S, self.pF - self.dp + IN, DISC_TOP - f.val().BoundingBox().zlen))
+            # it prints tray side down, so turn it over
+            b.add("far_arm_foot", f.rotate(O, (1, 0, 0), 180).rotate(O, (0, 0, 1), 90), PRINT, moved(x + self.S - 1.5 * IN, self.pF - self.dp + IN, DISC_TOP))
+            s, fl = pan_head(4.1, self.leaf, 4, 2.4).rotate(O, (1, 0, 0), 180), self.dp - 2 * IN
+            for i, k in enumerate((0.2, 0.8), 1):
+                b.hw(f"No8_pan_head_foot_{i}", s, moved(x + self.S - 0.75 * IN, self.pF - self.dp + IN + fl * k, DISC_TOP - PT.FOOT_SEAT))
 
     def chair_body(self):
         """Low-poly chair from the measurements, one solid: two arms, seat, front rail and back."""
@@ -391,11 +405,9 @@ class Design:
     def loose(self, b):
         """Parts with no set place in the stowed tray, laid out on the floor in front of the chair."""
         P, z = self.parts, self.H - PT.num(self.chair["armH"], 0, 100) * IN
-        rows = [("travel_stop", PT.travel_stop({}), 4, PRINT)]
-        if not self.clip_on:
-            rows.append(("cord_clip", PT.cord_clip({}), 1, PRINT))
+        rows = []
         if "foot_shim" in P:
-            rows.append(("foot_shim", PT.foot(P["foot_shim"], 3.175), 1, PRINT))
+            rows.append(("foot_shim", PT.foot_shim(P["foot_shim"]), 1, PRINT))
         for k in ("stand_riser_pivot_side", "stand_riser_far_side", "stand_stop_pivot_side", "stand_stop_far_side", "cupholder"):
             if k in P:
                 rows.append((k, PT.PRINTED[k](P[k]), 1, FINGER))
@@ -441,9 +453,9 @@ def pivot(D, hardware=True):
 
 def meant(a, b):
     """Overlaps that belong there: wood screws and bearing screws bite into plywood that has no hole on
-    the cut list (you drill it at assembly), and the rubber squeezes into the arm."""
+    the cut list (you drill it at assembly), the stop screw cuts its thread in the front lock finger, and the rubber squeezes into the arm."""
     s = {a, b}
-    return any(n.startswith("No8") for n in s) or (any("flat_head_bearing" in n for n in s) and "saddle_top_plate" in s) \
+    return any(n.startswith("No8") for n in s) or (any("travel_stop" in n for n in s) and any("_lock_front" in n for n in s)) or (any("flat_head_bearing" in n for n in s) and "saddle_top_plate" in s) \
         or (any(n.startswith("rubber") for n in s) and "chair_mockup" in s)
 
 
