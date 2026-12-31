@@ -30,7 +30,7 @@ NUT_AF, NUT_H = 12.7 + 0.25, 8.5 + 0.3   # 5/16" nylock: 1/2" across flats
 NUT_V = 7.7                      # bolt axis to the V's point (a 1/2" nut's corner is at 7.33)
 TRIM = 8.5                       # the round undersides are trimmed here, level with the bridge ...
 FLAT = 9.7                       # ... then extended straight down to here: 2 mm under the V's point
-FLAT_CHAMFER = 1.0               # 45 degrees on the flange's two long bottom edges, so they clear the swivel disc in the flip
+FLAT_CHAMFER = 1.2               # 45 degrees all the way round the flat, so its corners clear the swivel disc in the flip
 UPRIGHT_GAP = 1.5                # room for a disc spring between flange and upright
 UPRIGHT_T = 0.75 * IN
 PIVOT_ABOVE_DISC = 12.7          # 1/2": pivot axis above the swivel disc top
@@ -61,10 +61,8 @@ def clevis():
     # flat underside, the face that sits on the print bed
     body = body.cut(cq.Workplane("XY").box(200, 50, 200, centered=(True, False, True)).translate((0, -TRIM - 50, 0)))
     foot = body.faces("<Y").wires().toPending().workplane().extrude(FLAT - TRIM, combine=False)
-    c, zc = FLAT_CHAMFER, math.sqrt(FLANGE_R ** 2 - TRIM ** 2)
-    for s in ((1, -1) if c else ()):
-        foot = foot.cut(cq.Workplane("YZ", origin=(FLANGE_X0, 0, 0)).polyline([(-FLAT, s * zc), (-FLAT, s * (zc - c)), (-FLAT + c, s * zc)])
-                        .close().extrude(FLANGE_X1 - FLANGE_X0 + 1))
+    if FLAT_CHAMFER:
+        foot = foot.faces("<Y").chamfer(min(FLAT_CHAMFER, FLAT - TRIM - 0.001))
     return body.union(foot)
 
 def upright():

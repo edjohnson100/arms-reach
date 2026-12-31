@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.1 — 2026-12-31
+
+- **Clevis chamfer (Ed's ask):** the flat underside now has a 1.2 mm, 45° chamfer all the way round, instead of 1 mm on the flange only. In CAD the clevis clears the swivel disc by 1.0 mm through the flip, up from 0.9 mm. The 2 mm of plastic under the nut, and every other part, are unchanged
+
 ## 1.26.0 — 2026-12-31
 
 - **Clevis to tray connection fixed (Ed's ask):** Ed asked for clearer pictures while assembling the pivot in Fusion, and a CAD check showed the exported parts couldn't go together. The knuckle leaves and the 5" hinge bolt ran through the tray plywood, the flip bolt's head hit the end of the notch, and the clevis nut slot was about 0.9 mm too shallow for a 5/16" nylock
