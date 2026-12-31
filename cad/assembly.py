@@ -170,6 +170,8 @@ class Design:
         self.t, self.angle, self.n = n(a["tMM"], 5, 30), n(a["angle"], 0, 45), int(n(a["n"], 2, 60))
         self.scr, self.brg, self.leaf = (n(a[k], 1, 60) for k in ("scr", "brgScr", "leafScr"))
         self.ins = n(a["insert"], 1, 10)
+        self.outer, self.legscr = n(a["outer"], 1, 40) * IN, n(a["legScr"], 10, 100)
+        self.screw_o, self.screw_i = bool(a["screwO"]), bool(a["screwI"])      # False: a finger or dovetail joint instead
         self.rod = {k: n(v, 0, 2000) for k, v in a["rod"].items()} if a.get("rod") else None
         self.pin = n(a["pin"], 1, 200)
         self.lock_x = n(a["lockX"], 0, 100) * IN
@@ -178,7 +180,6 @@ class Design:
         ply = {p["name"].split(" (")[0].lower(): p for p in spec["ply"]}
         self.ply = {k: PT.plywood(ply[k]) for k in ply}
         self.top = ply["saddle top plate"]
-        self.plyW = {k: p["W"] * IN for k, p in ply.items()}
         self.H = SADDLE_TOP - self.sP                     # arm top
         self.top_z = DISC_TOP + self.t                    # deck
 
@@ -281,27 +282,31 @@ class Design:
                 b.hw(f"rod_{end}_{k}", rods[ln], moved(0, y, DISC_TOP + self.t / 2))
 
     def saddle_screws(self, b):
-        """Eight No. 8 x 1-1/4 screws down into the legs, clear of the swivel pocket. y positions are a suggestion."""
-        s = flat_head(4.1, 1.25 * IN, 4)
+        """Four No. 8 screws down into each glued-and-screwed leg, clear of the swivel pocket. y positions are a suggestion."""
+        s = flat_head(4.1, self.legscr, 4)
         y0, y1, m, keep = self.pF - self.SL, self.pF, 0.75 * IN, 2.25 * IN + 4
         front, back = max(0, y1 - m - keep), max(0, -keep - (y0 + m))
         nf = 0 if y1 - m < keep else max(1, min(2, round(4 * front / (front + back + 1e-9))))
         ys = rodrange(y0 + m, -keep, 4 - nf) + (rodrange(keep, y1 - m, nf) if nf > 1 else [y1 - m] * nf)
-        for i, y in enumerate(ys, 1):
-            b.hw(f"No8x1.25_outer_leg_{i}", s, moved(ARM_X - self.sP / 2, y, SADDLE_TOP))
-        for i, y in enumerate(rodrange(y0 + m, y1 - m, 4), 1):
-            b.hw(f"No8x1.25_inner_leg_{i}", s, moved(ARM_X + self.aM + self.sP / 2, y, SADDLE_TOP))
+        size = f"No8x{self.legscr / IN:g}"
+        for i, y in enumerate(ys if self.screw_o else [], 1):
+            b.hw(f"{size}_outer_leg_{i}", s, moved(ARM_X - self.sP / 2, y, SADDLE_TOP))
+        a = math.radians(self.angle)                       # inner screws follow a leaning leg
+        head = moved(ARM_X + self.aM + self.sP / 2 / math.cos(a) - self.sP * math.tan(a), 0, SADDLE_TOP)
+        for i, y in enumerate(rodrange(y0 + m, y1 - m, 4) if self.screw_i else [], 1):
+            b.hw(f"{size}_inner_leg_{i}", s, moved(0, y, 0) * head * about((0, 1, 0), -self.angle))
 
     def saddle(self, b):
         b.add("saddle_top_plate", self.saddle_top(), PLY)
-        # both legs hang under the top plate, exactly as they come off the cut list
-        w = self.plyW["saddle outer leg"]
-        b.add("saddle_outer_leg", self.ply["saddle outer leg"], PLY,
-              cq.Location(cq.Plane((ARM_X, self.pF, self.H - w), (0, -1, 0), (-1, 0, 0))))
+        # both legs hang under the top plate, as they come off the cut list; any joint tabs come up through it
+        w, down = self.outer, lambda x, d: cq.Location(cq.Plane((x, self.pF, self.H - d), (0, -1, 0), (-1, 0, 0)))
+        b.add("saddle_outer_leg", self.ply["saddle outer leg"], PLY, down(ARM_X, w))
         x, lean = ARM_X + self.aM, lambda p: p.rotate((ARM_X + self.aM, 0, self.H), (ARM_X + self.aM, 1, self.H), -self.angle)
         cap = box(x - 500, x + 500, -1000, 1000, self.H, self.H + 500)
-        leg = lean(box(x, x + self.sP, self.pF - self.SL, self.pF, self.H - self.inner, self.H))
-        b.add("saddle_inner_leg", leg.cut(cap) if self.angle else leg, PLY)       # the cap is the bevel for a leaning arm
+        if self.angle:                                     # the cap is the bevel for a leaning arm
+            b.add("saddle_inner_leg", lean(box(x, x + self.sP, self.pF - self.SL, self.pF, self.H - self.inner, self.H)).cut(cap), PLY)
+        else:
+            b.add("saddle_inner_leg", self.ply["saddle inner leg"], PLY, down(x + self.sP, self.inner))
         rb, e = IN / 16, 5
         b.hw("rubber_outer_leg", box(ARM_X, ARM_X + rb, self.pF - self.SL + e, self.pF - e, self.H - w + 25, self.H - 2), None, RUBBER)
         pad = lean(box(x - rb, x, self.pF - self.SL + e, self.pF - e, self.H - self.inner + e, self.H - 2))

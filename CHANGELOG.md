@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.30.0 — 2026-12-31
+
+- **Stronger saddle legs (Ed's ask):** both legs now go under the top plate, with the screws driven down from the top. The swivel pocket is why: a leg beside the plate would lose most of its glue area where the pocket runs out through the outer edge, while a leg underneath keeps its whole top edge. Worked out by hand calculation, not tested
+- **Longer leg screws:** #8 × 2" instead of #8 × 1-1/4", which only reached 1/2" into the leg. Now it's 1-1/4". Inner legs shorter than 1-3/4" get 1-1/2" screws
+- **Outer leg is 6" tall, not 6-3/4":** it hangs 6" down the arm, as the parameters always said. If you already cut one at 6-3/4", trim it or leave it long
+- **New option, Saddle leg joint** (Your chair › Tray): Glue + screws (default), Finger joint or Dovetail. The tabs stay clear of the swivel pocket. Dovetails are cut with the tails on the plate, so the arm can't push a leg outward. Cut list, PDF, DXF, STL, STEP, 3D model, guide and full assembly all follow. In the DXF, a new BEVEL layer shows a dovetail tab's width on the back face. An inner leg on a leaning arm keeps glue and screws, because the joint would need compound angles
+- **Assembly order fixed:** the two outer bearing screws sit right above the outer leg, so they can't go in once it's glued on. The guide now routs the pocket and fits those two screws first, and their nuts go on from the top later
+- **Cantilever check corrected:** with no far-arm support, it's the inner leg that takes the push, not the outer one, and the shorter leg makes that force bigger than the page used to say
+- Assembly script: screws in a leaning inner leg now follow its lean
+
 ## 1.29.0 — 2026-12-31
 
 - **Assembly guide redrawn from scratch (Ed's ask):** all thirteen pictures now match the pivot joint drawings. Each one is built from the same shapes as your STL and cut list downloads, plus proper bolts, nuts, washers, springs and screws, with numbered name tags, dashed lines showing where parts go, dimensions, and close-ups of the fiddly bits

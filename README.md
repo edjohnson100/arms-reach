@@ -25,7 +25,7 @@ The tray stows beside the chair, flips up in the chair's side plane (so it needs
 
 | Part | What it is |
 |---|---|
-| **Saddle** | A plywood U with rubber faces that friction-fits over the arm. No clamps, no screws in the furniture. |
+| **Saddle** | A plywood U with rubber faces that friction-fits over the arm, glued and screwed, or with finger or dovetail joints if you have the tools. No clamps, no screws in the furniture. |
 | **Swivel** | A lazy-susan bearing (3-3/4" square, often sold as 4") under a printed disc, so the tray swings away when you stand up. |
 | **Two-axis pivot** | A printed clevis and upright: J1 flips the tray up, J3 lowers it across your lap. |
 | **Sliding fingers** | Interleaved PETG fingers locked by a captive dovetail on their side faces (angle, depth and fillet are adjustable), half-lapped into ½" Baltic birch ends (or whatever your sheet really measures). Optional stainless rods for cantilevered setups. |

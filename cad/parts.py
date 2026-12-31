@@ -192,7 +192,10 @@ def outline(pts, t):
 def plywood(p):
     t = num(p["t"], 0.1, 2) * IN
     L = num(p["L"], 0, 200) * IN
-    part = outline(p["out"], t)
+    part = outline(p.get("body") or p["out"], t)
+    for q in p.get("pins", []):  # dovetail tabs on a saddle leg: they taper through the thickness (half width b underneath, t on top)
+        x, y, h, b, w = (num(q[k], 0, 200) * IN for k in ("x", "y", "h", "b", "t"))
+        part = part.union(cq.Workplane("XZ", origin=(x, y + h, 0)).polyline([(-b, 0), (b, 0), (w, t), (-w, t)]).close().extrude(h))
     big = 1000.0
     for ln in p.get("lines", []):  # rabbet underneath, from the line to the nearer end, half the sheet deep
         if ln.get("l") != "RABBET":
