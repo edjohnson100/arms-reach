@@ -140,7 +140,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
         <h4>How the twist key locks</h4>
         <div class="afig" id="a_keyFig"></div>
         <ul class="aout" id="a_keyOut"></ul>
-        <p class="sub">Each key takes one #6 × 1" pan-head screw, driven up through the key into the accessory. Sizes follow your finger width, dovetail and clearance.</p>
+        <p class="sub">Each key takes one #6 × 1" (or M3.5 × 25 mm) pan-head screw, driven up through the key into the accessory. Sizes follow your finger width, dovetail and clearance.</p>
       </article>
     </div>
     <p class="sub accNext"><b>Next on the bench:</b> phone or tablet stand, remote and pen caddy, mouse pad wing, cable clip, snack bowl ring, and a low fence so a book can't slide off.</p>
@@ -223,7 +223,11 @@ legend{padding:0 6px;font-weight:500}
   <div class="tot"><button type="button" class="pkg" data-note="pkgnote1">Download build package (ZIP)</button><span class="sub" id="pkgnote1">Everything in one zip: STLs, cut list PDF and DXF, hardware list, assembly guide, build sheet, Fusion guide and parameters, CadQuery scripts, your design file and share link.</span></div>
   <details class="blk" id="hardware"><summary><span class="kick">Buy</span><h3>Hardware</h3></summary>
   <div class="tot"><button id="hwpdf">Download hardware list (PDF)</button><button id="copy">Copy shopping list</button><span class="sub" id="copied">The PDF is a printable checklist for the store.</span></div>
+  <p class="hwset"><label for="hwsel"><b>Shop for</b></label> <select id="hwsel"><option value="mix">As designed: M4 + 5/16"</option><option value="in">All inch: #8-32 + 5/16"</option><option value="mm">All metric: M4 + M8</option></select> <span class="sub">Changes this list, the steps, the pictures and the PDFs. The printed parts stay the same except the swivel disc, whose nut pockets have to match the nuts.</span></p>
   <table class="stack" id="hw"><thead><tr><th>Qty</th><th>Item</th><th>Spec</th><th>Used for</th></tr></thead><tbody></tbody></table>
+  <h4 style="margin:22px 0 4px">Inch and metric swaps</h4>
+  <p class="sub">Can't find one of these locally? Swap it line by line. Each row says what to drill or file, if anything. Worked out from standard fastener sizes, not tried on a real build.</p>
+  <table class="stack" id="swp"><thead><tr><th>Where</th><th>Metric</th><th>Inch</th><th>Drill or file</th></tr></thead><tbody></tbody></table>
   </details>
   <details class="blk" id="cut"><summary><span class="kick">Cut</span><h3>Plywood cut list</h3></summary>
   <div class="tot"><button id="plypdf">Download cut list (PDF)</button><button id="plydxf">Download DXF (CNC or Fusion)</button><span class="sub" id="plynote">Made from your design. The PDF has this list plus a dimensioned drawing of every part. The DXF is in inches: one closed outline per part, with pockets, rabbets, screw holes and labels on their own layers.</span></div>
@@ -379,7 +383,7 @@ legend{padding:0 6px;font-weight:500}
   </div>
 </section>
 </main>
-<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.31.0</span></b> (31 December 2026) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
+<footer class="w" style="padding:30px 18px 50px;color:var(--sub);font-size:14px"><b>Arm's Reach version <span id="ver">1.32.0</span></b> (1 January 2027) · <a href="https://github.com/edjohnson100/arms-reach/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><br>The 3D model is a block-level layout for checking proportions, clearances and motion. Fusion is still where the real geometry gets built. Your entries are remembered in this browser only. <br><span style="font-size:13px">© 2026 Ed Johnson · Code under the <a href="https://github.com/edjohnson100/arms-reach/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · Designs under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <a href="https://github.com/edjohnson100/arms-reach" target="_blank" rel="noopener">Source on GitHub</a></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -427,6 +431,7 @@ const FIELDS=[
  ['tPly','Tray plywood thickness','measure your sheet: a "1/2 inch" sheet is often 12 mm. Fingers and rabbets follow it','ply',12.7,9,19.05,0],
  ['sPly','Saddle plywood thickness','the sleeve over the arm: "3/4 inch" is often 18 mm','ply',19.05,15,25.4,0],
  ['sJt','Saddle leg joint','both legs tuck under the top plate. Glue and screws need no special tools; the cut joints need a table saw, a router jig or a CNC','sel','screw',[['','',[['screw','Glue + screws'],['finger','Finger joint'],['dovetail','Dovetail']]]]],
+ ['hwU','Hardware to shop for','nuts, bolts and screws in every list and step. Inch also changes the swivel disc\'s nut pockets, and nothing else you print','sel','mix',[['','',[['mix','As designed: M4 + 5/16"'],['in','All inch: #8-32 + 5/16"'],['mm','All metric: M4 + M8']]]]],
  ['maxStow','Max length when stowed','hangs beside the chair','in',23,10,40,0.25],
  ['autoT','Reach the far arm automatically','sets the deployed length','',true],
  ['target','Target deployed length','used when auto is off','in',30.25,10,60,0.25],
@@ -452,7 +457,7 @@ const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[4]));DEF.side='L';DEF
 // Defaults before 1.13.0 (Ed's chair became the default then). Share links with f:1 left these out, so they fill the gaps
 const DEF1={armH:23.5,armL:4.5,armR:4.5,inside:22.75,flat:12,maxStow:22,pivot:4.5,fN:'auto',ovIn:2.75,dvA:45,dvD:2.5,dvR:0.4,rod:'none'};
 // Defaults before 1.20.0: overlap was 4" (and trimmed to the bed). Links with f:2 left it out, so it fills the gap
-const DEF2={ovIn:4};
+const DEF2={ovIn:4};let SWAPS=[];
 const KEY='recliner-tray-v4';
 let V={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...DEF,...s}}catch(e){}
 // clearance was a pick list (strings) before 1.20.0
@@ -625,7 +630,8 @@ function calc(v){
  if(sty==='sloped'&&v.slope>0)W.push(`The arm top drops ${v.slope}° toward the seat. Glue the printed level wedge (0 to ${f2(wedge)}") under the saddle top so the tray sits flat.`);
  if(sty==='open')W.push('An open wood arm gives the saddle only the board edges to grip. Keep the rubber faces, and add a strap or a printed hook under the board if it rocks.');
  // M4 countersunk screws: through the lip and well into the 5.7 mm insert at the bottom of the root, never out of the underside
- const scr=[6,8,10,12,14,16].find(L=>L>=tMM-3.1)||16;
+ // #8-32 in inch lengths: the longest that stays inside the sheet
+ const scr=v.hwU==='in'?[0.625,0.5,0.375,0.25].map(L=>L*25.4).find(L=>L<=tMM-0.3)||6.35:[6,8,10,12,14,16].find(L=>L>=tMM-3.1)||16;
  if(tMM<11.4)W.push(`Your ${thk2(tP,v)} tray plywood leaves finger roots only ${r2(tMM/2)} mm thick, thinner than the usual 5.7 mm heat-set insert. Buy shorter inserts, or use thicker plywood.`);
  if(sP*25.4<16.7)W.push(`The swivel pocket is 1/2" deep, so ${thk2(sP,v)} saddle plywood leaves only ${r2((sP-0.5)*25.4)} mm under the bearing. Use thicker plywood for the saddle.`);
  // the 5-1/2" swivel pocket always opens through the outer edge; anywhere else it costs strength
@@ -643,7 +649,7 @@ function calc(v){
  if(v.sJt!=='screw'){const w=v.sJt==='finger'?'finger':'dovetail';
   if(!o.jo)W.push(`There's no room for ${w} joints on the outer leg beside the swivel pocket, so it goes back to glue and screws.`);
   if(!o.ji)W.push(o.angle>0?`Your arm's inside face leans ${o.angle}°, and a ${w} joint there would need compound angles, so the inner leg keeps glue and screws.`:`There's no room for ${w} joints on the inner leg, so it goes back to glue and screws.`)}
- o.acc=accCalc(o,ACC);return o;
+ o.acc=accCalc(o,ACC);o.h=hwOf(o);return o;
 }
 /* ---------- saddle leg joints ---------- */
 // Both legs hang under the top plate. Cut joints send tabs from the leg's top edge up through sockets in the plate's edge, flush with its top.
@@ -791,22 +797,22 @@ Steps
 ${D.sup?'10':'9'}. Check: run Interference, then change ArmTopHeight to ArmTopHeight + 1 in and confirm everything moves with it. Change it back and report anything that didn't follow.`}
 let gPic=()=>'';
 function tables(D){
- const v=D.v,n=D.n,tT=thk(D.tP,v),sT=thk(D.sP,v),hT=thk(D.tP/2,v),hT2=thk2(D.tP/2,v),lipU=thk2(D.sP-0.5,v),tS=`${tT} Baltic birch`,sS=`${sT} Baltic birch`,tN=f3(D.tP);
+ const v=D.v,n=D.n,H=D.h,tT=thk(D.tP,v),sT=thk(D.sP,v),hT=thk(D.tP/2,v),hT2=thk2(D.tP/2,v),lipU=thk2(D.sP-0.5,v),tS=`${tT} Baltic birch`,sS=`${sT} Baltic birch`,tN=f3(D.tP);
  HW=[
   ['1','Lazy-susan bearing','3-3/4" square plates, screw holes on a 3-1/4" square, 5/16" thick overall. Often sold as 4"','Swivel, set into a pocket in the saddle top. Measure before you buy: a true 4" plate sweeps 5.66" as it turns, too wide for the pocket'],
-  ['1','Hex bolt + nylock nut','5/16"-18 × 1-1/4", 1 flat washer 7/8" across or less','Flip pivot axle (J1): the nylock is captured in the clevis'],
-  ['1','Hex bolt + nylock nut','5/16"-18 × 5", 2 flat washers 7/8" across or less','Lowering hinge axle (J3)'],
-  ['3','Belleville (disc spring) washers','5/16" ID','Drag so the tray holds its angle: 1 on the J1 flip pivot, 2 on the J3 hinge'],
+  ['1','Hex bolt + nylock nut',`${H.j1}, ${H.j1w} flat washer${H.j1w>1?'s':''} ${H.wash} across or less`+(H.m?'. Nylock: DIN 985, 8 mm tall':''),'Flip pivot axle (J1): the nylock is captured in the clevis'+(H.m?'. Both washers go under the bolt head':'')],
+  ['1','Hex bolt + nylock nut',`${H.j3}, ${H.j3w} flat washers ${H.wash} across or less`,'Lowering hinge axle (J3)'+(H.m?'. Two washers go under the head, one under the nut':'')],
+  ['3','Belleville (disc spring) washers',H.m?'M8 (8.2 mm ID, 16 mm OD)':'5/16" ID','Drag so the tray holds its angle: 1 on the J1 flip pivot, 2 on the J3 hinge'],
   ['0','Swivel stop, detent and lock','Not worked out yet','The bearing\'s steel plates cover the spots first planned for these. Don\'t buy parts for them yet'],
-  [String(2*n+4),'Heat-set inserts',D.tMM<11.4?`M4 × 0.7, ${Math.floor(D.tMM/2*2)/2} mm long or less`:'M4 × 0.7, 5.7 mm long',`${2*n} for finger roots, 4 for the swivel disc`],
-  [String(2*n),'Flat-head countersunk screws',`M4 × ${D.scr} mm`,'Finger roots through the plywood lip'],
-  ['1','Socket head cap screw',`M3 × ${D.lock.stop.L} mm`,'Travel stop: into the front lock finger, where it cuts its own thread. 2.5 mm hex key'],
-  ['4','Button-head screws','M4 × 6 mm','Bearing top plate to the swivel disc. Check that M4 passes through your bearing\'s holes'],
-  ['4','Flat-head screws + thin nuts',`M4 × ${brgScr(D)} mm, nuts 2.2 mm thick`,'Bearing bottom plate to the saddle, up from underneath. '+brgNote(D)],
-  ['2','Flat-head countersunk screws','M4 × 18 mm, 90° head','Pivot upright to the swivel disc, down from the top. A 20 mm one reaches the bearing, so trim it to 18. A 16 mm one barely reaches the nut'],
-  ['2','Hex nuts','M4, 7 mm across the flats, 3.2 mm thick','Pivot upright: they sit in the hex pockets under the swivel disc. Plain nuts, because a nylock is too tall for the pocket'],
-  [D.sup?'10':'8','Pan-head wood screws',`#8 × ${leafScr(D)}"`,`Hinge leaves (6), ${D.sup?'far-arm foot (2), ':''}cord clip (2). All go through 6 mm of plastic into the tray plywood`+(leafScr(D)==='1/2'?'. Longer ones would poke through your thinner tray':'')],
-  ...(D.nls?[[String(D.nls),'Wood screws',`#8 × ${lscT(D)}`,`Saddle ${D.jo?'inner leg':D.ji?'outer leg':'legs'} to top plate, down through the plate into the leg's top edge (plus glue)`]]:[]),
+  [String(2*n+4),'Heat-set inserts',H.i?`#8-32, ${D.tMM<11.4?'0.185" (4.7 mm)':'1/4"'} long or less. 0.185" is common, 0.312" is too long`:D.tMM<11.4?`M4 × 0.7, ${Math.floor(D.tMM/2*2)/2} mm long or less`:'M4 × 0.7, 5.7 mm long',`${2*n} for finger roots, 4 for the swivel disc`+(H.i?'. The printed holes are 5.6 mm: if the maker asks for bigger, drill them out to that size':'')],
+  [String(2*n),'Flat-head countersunk screws',H.root+(H.i?', 82° head':''),'Finger roots through the plywood lip'],
+  ['1','Socket head cap screw',H.stop,`Travel stop: into the front lock finger, where it cuts its own thread. ${H.stopK}`+(H.stopN==='#4-40'?'. It bites less than the M3 this was drawn for, so add a dab of glue under the head if it feels loose':H.i?'. No inch length fits your finger width, so this one stays metric':'')],
+  ['4','Button-head screws',H.btn,`Bearing top plate to the swivel disc. Check that ${H.th} passes through your bearing\'s holes`+(H.i?', and open them to 11/64" if not. Not pan heads: they\'re too tall and would hit the nuts below':'')],
+  ['4','Flat-head screws + thin nuts',`${H.brg}, nuts ${H.thin}`,'Bearing bottom plate to the saddle, up from underneath. '+brgNote(D)+(H.i?' Ask for small-pattern nuts: a standard one is 1/8" thick and too tall, unless you file it to 3/32"':'')],
+  ['2','Flat-head countersunk screws',H.i?'#8-32 × 3/4", 82° head, cut to 18 mm (0.71")':'M4 × 18 mm, 90° head','Pivot upright to the swivel disc, down from the top. '+(H.i?'Full length, the tip reaches the bearing. Run a nut on first, cut and file the end, then unscrew the nut to clean up the thread':'A 20 mm one reaches the bearing, so trim it to 18. A 16 mm one barely reaches the nut')],
+  ['2','Hex nuts',H.i?'#8-32, standard, 11/32" across the flats, 1/8" thick':'M4, 7 mm across the flats, 3.2 mm thick','Pivot upright: they sit in the hex pockets under the swivel disc. Plain nuts, because a nylock is too tall for the pocket'+(H.i?'. They need the disc printed with Hardware set to All inch':'')],
+  [D.sup?'10':'8','Pan-head wood screws',H.leaf,`Hinge leaves (6), ${D.sup?'far-arm foot (2), ':''}cord clip (2). All go through 6 mm of plastic into the tray plywood`+(leafScr(D)==='1/2'?'. Longer ones would poke through your thinner tray':'')],
+  ...(D.nls?[[String(D.nls),'Wood screws',H.leg,`Saddle ${D.jo?'inner leg':D.ji?'outer leg':'legs'} to top plate, down through the plate into the leg's top edge (plus glue)`]]:[]),
   ['1','Rubber sheet','1/16" neoprene or SBR, 6" × 12", adhesive backed','Saddle inside faces: the friction grip'],
   ['1','Dry PTFE lubricant','Spray','Finger slides'],
  ];
@@ -816,8 +822,8 @@ function tables(D){
  if(D.rodOn){HW.push([String(n+1),'Stainless steel rod (304)',`${D.rodLab} dia, cut to ${D.rodLen} mm (${f2(D.rodLen/25.4)}")`,`One per finger plus a spare. Cut one of them to ${D.lock.rod0} mm for the front lock finger. Buy 12" or 300 mm lengths. About ${f2(D.rodWt)} lb total`]);
   if(v.rodM==='bore')HW.push(['1','5-minute epoxy','Small tube','Seals each rod at the finger tip'])}
  const pb=D.angle>0?` Bevel the top edge ${D.angle}° to match the arm's lean.`:'';
- if(D.acc.keys){HW.push([String(D.acc.keys),'Pan-head screws','#6 × 1" (or M3.5 × 25 mm)','Accessories: one up through each twist key into its accessory']);if(D.acc.stand.on&&D.acc.stand.ok)HW.push(['2','Rubber bumpers','Small, self-adhesive','Accessories: tops of the laptop stand risers'])}
- fill('hw',HW);
+ if(D.acc.keys){HW.push([String(D.acc.keys),'Pan-head screws',H.acc,'Accessories: one up through each twist key into its accessory']);if(D.acc.stand.on&&D.acc.stand.ok)HW.push(['2','Rubber bumpers','Small, self-adhesive','Accessories: tops of the laptop stand risers'])}
+ fill('hw',HW);fill('swp',SWAPS=swaps(D));if($('hwsel'))$('hwsel').value=v.hwU;
  fill('ply',PLY=[
   [(v.side==='R'?'Right':'Left')+' tray solid (pivot end)','1',tS,`${f2(D.S)} × ${f2(v.depth)}`,`1/2" radius outer corners, 2-1/8 × 2 notch at the pivot plus a 1/2 × 5-3/4 hinge relief centred on it, rabbet under the finger edge: 1-1/4" wide × ${hT2} deep (half your sheet's thickness)`],
   [(v.side==='R'?'Left':'Right')+' tray solid (free end)','1',tS,`${f2(D.S)} × ${f2(v.depth)}`,'1" radius outer corners, same rabbet mirrored'+(D.sup?', foot screws underneath':'')],
@@ -828,14 +834,14 @@ function tables(D){
  const ori=D.orient==='straight'?'Flat, straight on the bed':D.orient==='diagonal'?'Flat, placed diagonally':'Too long for your bed: print on a bigger one, or split or shorten';
  const pr=[
   ['Fingers',`${n-2} (+1 spare)`,`${f2(D.F)} + 1.25 root × ${f2(D.fw)} × ${tN} (${Math.round(D.fmm)} mm)`,`${ori}. Captive dovetail joint (${D.dv.a}°, ${D.dv.d.toFixed(1)} mm deep, ${D.dv.r.toFixed(2)} mm fillets), ${D.clr} mm clearance. ${hT} half-lap root with 2 inserts. 6 walls`+(D.rodOn?(v.rodM==='pause'?`. Closed ${D.rodLab} rod channel: with 0.2 mm layers, add a pause at the ${D.rodPause.toFixed(1)} mm layer (the first one that roofs over the channel), drop the rod in, resume`:`. ${D.rodLab} rod bore open at the tip`):'')],
-  ['Lock fingers','2',`Same size as the fingers`,`One front lock finger (a pivot-end finger with a ${f2(2*D.lock.r)} mm pin hole right through it, ${f2(D.ov/2)}" from its tip) and one lock neighbour (a free-end finger with two ${f2(D.lock.d)} mm deep holes: stowed and fully out). They also carry the travel stop: a second hole through the front finger, stepped so the M3 screw's head sits inside, and a ${f2(D.lock.stop.sd)} mm deep slot along the neighbour's tongue for its tip. Print them like the others, same orientation, no supports`+(D.rodOn?`. The front lock finger always seals a shorter ${D.lock.rod0} mm rod in at the print pause, even with Open bore`:'')],
+  ['Lock fingers','2',`Same size as the fingers`,`One front lock finger (a pivot-end finger with a ${f2(2*D.lock.r)} mm pin hole right through it, ${f2(D.ov/2)}" from its tip) and one lock neighbour (a free-end finger with two ${f2(D.lock.d)} mm deep holes: stowed and fully out). They also carry the travel stop: a second hole through the front finger, stepped so the stop screw's head sits inside, and a ${f2(D.lock.stop.sd)} mm deep slot along the neighbour's tongue for its tip. Print them like the others, same orientation, no supports`+(D.rodOn?`. The front lock finger always seals a shorter ${D.lock.rod0} mm rod in at the print pause, even with Open bore`:'')],
   ...(D.wedge>0.01?[['Level wedge','1',`${f2(D.aM-0.125)} × ${f2(D.SLen)} × 0 to ${f2(D.wedge)}`,`Glue inside the saddle under the top plate, thick edge toward the seat, so the ${v.slope}° arm top reads level. Split it to fit the bed if needed`]]:[]),
   ...(D.rodOn?[['Rod test','1',`3 × ${f2(D.fw)} × ${tN} with a ${D.rodLab} channel`,v.rodM==='pause'?`Short finger section that checks your rod fits and your print pause works. With 0.2 mm layers, pause at the ${D.rodPause.toFixed(1)} mm layer, same as the real fingers, and drop in a ${Math.floor(3*25.4-8)} mm rod stub`:`Short finger section that checks your rod fits the open bore. Slide in a ${Math.floor(3*25.4-5)} mm rod stub before printing all the fingers`]]:[]),
   ['Fit test',FITC(D.clr).length+' pairs',`3 × ${f2(2*D.fw)} × ${tN} each`,'One pair each at 0.10, 0.15, 0.20, 0.30 and 0.40 mm'+(FIT0.includes(D.clr)?'':`, plus one at your ${D.clr.toFixed(2)} mm`)+' (separate STLs below). Print first, then set Finger clearance on Your chair to the snuggest pair that still slides, and fine-tune it in 0.01 mm steps'],
-  ['Pivot upright','1','19 × 22 × 41 mm','Bolts to the swivel disc 1" in from the pivot with two countersunk M4 screws, inside the tray notch. Holds the J1 bolt. Print on its back face, 100% infill around the bore'],
-  ['Pivot clevis','1','34 × 21 × 47 mm','J3 knuckle plus a side flange for J1. Drop a 5/16" nylock into the slot, point down in the V, then thread the J1 bolt in from the upright side. No stops needed: the swivel disc holds it flat, gravity holds it stowed. Print flat side down, no supports, 100% infill'],
-  ['Tray knuckle leaves','2',`57 × ${Math.round(Math.max(11.43,D.tMM-6.7)+11.43)} × 30 mm`,`Hinge leaves. They sit on top of the pivot-end solid, one each side of the notch, with three #8 × ${leafScr(D)}" screws each. 5/16" bore. Both are the same part. Print standing on the side, as exported, 100% infill`],
-  ['Swivel disc','1','4.5 dia × 0.25, with corner ears','Rides on the bearing and stands 1/16" proud of the saddle top, so the tray rests only on the disc and never drags on the plywood. The four ears take M4 heat-set inserts, pressed in from below, on a 3-1/4" square to match the bearing. The two hex pockets underneath hold M4 nuts for the pivot upright. The edge notches let you reach the bearing\'s bottom screws. Print it as exported, pockets facing up, 100% infill. Top: UHMW or PTFE tape so the tray glides as it swings'],
+  ['Pivot upright','1','19 × 22 × 41 mm',`Bolts to the swivel disc 1" in from the pivot with two countersunk ${H.th} screws, inside the tray notch. Holds the J1 bolt. Print on its back face, 100% infill around the bore`],
+  ['Pivot clevis','1','34 × 21 × 47 mm',`J3 knuckle plus a side flange for J1. Drop ${H.m?'an M8':'a 5/16"'} nylock into the slot, point down in the V, then thread the J1 bolt in from the upright side. No stops needed: the swivel disc holds it flat, gravity holds it stowed. Print flat side down, no supports, 100% infill`],
+  ['Tray knuckle leaves','2',`57 × ${Math.round(Math.max(11.43,D.tMM-6.7)+11.43)} × 30 mm`,`Hinge leaves. They sit on top of the pivot-end solid, one each side of the notch, with three ${H.leaf} screws each. ${H.m?'8.2 mm bore, for M8 or 5/16"':'5/16" bore'}. Both are the same part. Print standing on the side, as exported, 100% infill`],
+  ['Swivel disc','1','4.5 dia × 0.25, with corner ears',`Rides on the bearing and stands 1/16" proud of the saddle top, so the tray rests only on the disc and never drags on the plywood. The four ears take ${H.th} heat-set inserts, pressed in from below, on a 3-1/4" square to match the bearing. The two hex pockets underneath hold ${H.th} nuts (${H.i?'11/32" wide':'7 mm wide'}) for the pivot upright, and only that size: pick your hardware before you print it. The edge notches let you reach the bearing's bottom screws. Print it as exported, pockets facing up, 100% infill. Top: UHMW or PTFE tape so the tray glides as it swings`],
   ['Cord clip','1','38 × 11 × 14 mm',`On top of the pivot-end solid, near its ${clipAt(D).back?'back':'front'} corner. Snaps over cords up to about 7 mm. Print standing on its side, as exported, no supports`],
  ];
  if(D.sup)pr.splice(6,0,['Far-arm foot','1',`${f2(v.depth-2)} × 1.5 × ${f2(D.deck-D.tP-D.H)}`,'Two holes with the screw heads recessed, so the arm only touches tape. Print it as exported, recesses facing up. Felt or glide tape underneath'],['Height shims','3',`${f2(v.depth-2)} × 1.5 × 0.125`,'Tape under the foot to level the deck']);
@@ -859,9 +865,9 @@ function tables(D){
   P1('TrayDepth','in',v.depth,'Front to back'),P1('TrayLengthStowed','in',D.Lc,'Collapsed tray length'),P1('TrayExtension','in',D.E,'Slide travel'),P1('FingerMinimumOverlap','in',D.ov,'Finger overlap at full extension'),
   PX2('FingerLength','in','TrayExtension + FingerMinimumOverlap',D.F,'Exposed finger length'),PX2('SolidEndLength','in','( TrayLengthStowed - FingerLength ) / 2',D.S,'Each solid tray end'),
   PX2('TrayLengthDeployed','in','TrayLengthStowed + TrayExtension',D.Lt,'Extended tray length'),P1('FingerCount','',n,'Fingers across the depth (even)'),
-  PX2('FingerWidth','in','TrayDepth / FingerCount',D.fw,'Finger width'),P1('FingerRootLength','in',1.25,'Half-lap root length'),P1('FingerClearance','mm',D.clr,'Dovetail side clearance'),P1('DovetailAngle','deg',D.dv.a,'Flank angle off square (also the print overhang)'),P1('DovetailDepth','mm',D.dv.d,'How far the tongue sticks out of the finger face'),P1('DovetailFilletRadius','mm',D.dv.r,'Tongue tip corners; the groove floor gets this plus FingerClearance. The tongue neck and groove lip stay square. 0 = sharp'),P1('DovetailSkinThickness','mm',D.dv.skin,'Plastic above and below the groove'),PX2('DovetailNeckHeight','mm','TrayThickness - 2 * DovetailSkinThickness - 2 * DovetailDepth * tan(DovetailAngle) - 2 * FingerClearance * ( tan(DovetailAngle) + 1 / cos(DovetailAngle) )',D.dv.neck,'Tongue height where it leaves the face'),P1('RodDiameter','mm',D.rodD,'Stiffener rod diameter, 0 = none'),P1('RodLength','mm',D.rodLen,'Stiffener rod length'),P1('RodClearance','mm',0.2,'Rod channel radial clearance'),P1('LockHoleDiameter','mm',2*D.lock.r,'Finger lock pin hole, across the finger at mid thickness'),PX2('LockHoleFromFingerTip','in','FingerMinimumOverlap / 2',D.ov/2,'Front finger hole, from its tip. The neighbour has one hole here and one TrayExtension further toward its tip'),P1('TravelStopFromFingerTip','in',D.lock.stop.tip,'Front finger: the M3 stop screw, from the finger tip'),P1('TravelStopSlotDepth','mm',D.lock.stop.sd,'Slot along the neighbour finger tongue, from its crest'),P1('TravelStopSlotHeight','mm',2*D.lock.stop.h,'Slot height, centred on the finger thickness'),PX2('TravelStopSlotLength','in','TrayExtension + TravelStopFromFingerTip + 1.7 mm - FingerMinimumOverlap / 2',D.lock.stop.u1-D.lock.stop.u0,'From the stowed lock hole to where the screw stops'),P1('LockHoleDepth','mm',D.lock.d,'Neighbour holes, blind from the face toward the front finger'),
+  PX2('FingerWidth','in','TrayDepth / FingerCount',D.fw,'Finger width'),P1('FingerRootLength','in',1.25,'Half-lap root length'),P1('FingerClearance','mm',D.clr,'Dovetail side clearance'),P1('DovetailAngle','deg',D.dv.a,'Flank angle off square (also the print overhang)'),P1('DovetailDepth','mm',D.dv.d,'How far the tongue sticks out of the finger face'),P1('DovetailFilletRadius','mm',D.dv.r,'Tongue tip corners; the groove floor gets this plus FingerClearance. The tongue neck and groove lip stay square. 0 = sharp'),P1('DovetailSkinThickness','mm',D.dv.skin,'Plastic above and below the groove'),PX2('DovetailNeckHeight','mm','TrayThickness - 2 * DovetailSkinThickness - 2 * DovetailDepth * tan(DovetailAngle) - 2 * FingerClearance * ( tan(DovetailAngle) + 1 / cos(DovetailAngle) )',D.dv.neck,'Tongue height where it leaves the face'),P1('RodDiameter','mm',D.rodD,'Stiffener rod diameter, 0 = none'),P1('RodLength','mm',D.rodLen,'Stiffener rod length'),P1('RodClearance','mm',0.2,'Rod channel radial clearance'),P1('LockHoleDiameter','mm',2*D.lock.r,'Finger lock pin hole, across the finger at mid thickness'),PX2('LockHoleFromFingerTip','in','FingerMinimumOverlap / 2',D.ov/2,'Front finger hole, from its tip. The neighbour has one hole here and one TrayExtension further toward its tip'),P1('TravelStopFromFingerTip','in',D.lock.stop.tip,'Front finger: the stop screw, from the finger tip'),P1('TravelStopSlotDepth','mm',D.lock.stop.sd,'Slot along the neighbour finger tongue, from its crest'),P1('TravelStopSlotHeight','mm',2*D.lock.stop.h,'Slot height, centred on the finger thickness'),PX2('TravelStopSlotLength','in','TrayExtension + TravelStopFromFingerTip + 1.7 mm - FingerMinimumOverlap / 2',D.lock.stop.u1-D.lock.stop.u0,'From the stowed lock hole to where the screw stops'),P1('LockHoleDepth','mm',D.lock.d,'Neighbour holes, blind from the face toward the front finger'),
   P1('PivotNotchWidth','in',2,'Pivot notch width (front to back)'),P1('PivotNotchDepth','in',2.125,'Pivot notch depth, clears the J1 bolt head'),P1('HingeReliefWidth','in',5.75,'Hinge relief width (front to back), centred on the notch'),P1('HingeReliefDepth','in',0.5,'Hinge relief depth, clears the leaf barrels, J3 bolt head and nut'),P1('CornerRadius','in',0.5,'Corner radius, pivot end'),P1('CornerRadiusFreeEnd','in',1,'Corner radius, free end'),
-  PX2('FootHeight','in','DeckTopHeight - TrayThickness - ArmTopHeight',D.deck-D.tP-D.H,'Far-arm foot height'),P1('AxleDiameter','in',0.3125,'5/16 in pivot bolts'),
+  PX2('FootHeight','in','DeckTopHeight - TrayThickness - ArmTopHeight',D.deck-D.tP-D.H,'Far-arm foot height'),H.m?P1('AxleDiameter','mm',8,'M8 pivot bolts'):P1('AxleDiameter','in',0.3125,'5/16 in pivot bolts'),
  ];
  fill('par',PAR.map(p=>[(FAV.has(p.n)?'★ ':'')+p.n,p.e,p.u?`${p.v} ${p.u}`:String(p.v),p.c]));
  $('mcpTxt').textContent=mcpPrompt(D,PAR);$('stepTxt').textContent=stepCmd(D);
@@ -870,10 +876,10 @@ function tables(D){
  const SAD=['cp','oj','ij','pad'],SWV=[...SAD,'brg','swp'],PIV=[...SWV,'up','us','ax','sp','j1','nt'],TRAY=['sl','sr','fl','fr','scr','pin',...(D.sup?['ft']:[])];
  STEPS=[
   {t:'Print the fit test, then the fingers',pic:'fit',
-   need:['Fit test STLs: 5 pairs, 0.10 to 0.40 mm',...(D.rodOn?[`Rod test STL and a short ${D.rodLab} rod stub`]:[]),'PETG filament',`${2*n} M4 heat-set inserts`],
+   need:['Fit test STLs: 5 pairs, 0.10 to 0.40 mm',...(D.rodOn?[`Rod test STL and a short ${D.rodLab} rod stub`]:[]),'PETG filament',`${2*n} ${H.th} heat-set inserts`],
    how:['Print the fit test pairs first, starting with 0.10, 0.15 and 0.20 mm.','Slide each pair together. Pick the snuggest pair that slides with a light push and doesn\'t rock.','Set Finger clearance on Your chair to that pair. The finger STLs update to match. Between two pairs? Fine-tune it in 0.01 mm steps.',
     ...(D.rodOn?[v.rodM==='pause'?`Print the rod test with a pause at the ${D.rodPause.toFixed(1)} mm layer, drop in the rod stub and resume, to prove the rod fits and your printer's pause works.`:'Print the rod test and slide the rod stub into the open bore to check the fit.']:[]),
-    `Print ${n+1} fingers, ${Math.round(D.fmm)} mm long (${D.orient==='diagonal'?'placed diagonally on the bed':D.orient==='straight'?'flat and straight on the bed':'too long for your bed: print them on a bigger printer, or shorten or split them first'}). One is a spare.`,'Heat-set two M4 inserts into the underside of each finger root.'],
+    `Print ${n+1} fingers, ${Math.round(D.fmm)} mm long (${D.orient==='diagonal'?'placed diagonally on the bed':D.orient==='straight'?'flat and straight on the bed':'too long for your bed: print them on a bigger printer, or shorten or split them first'}). One is a spare.`,`Heat-set two ${H.th} inserts into each finger root from underneath.`+(H.i?' Check the hole size on the insert\'s packet first: the holes print at 5.6 mm, so drill them out if it asks for more. Press short inserts in until they\'re level with the root\'s top face, the one that meets the plywood, so the screw reaches more thread.':'')],
    tip:`The picture is a true cross-section of two neighbouring fingers at your settings (${D.dv.a}° dovetail, ${D.clr} mm clearance). Each finger's tongue rides in the next finger's groove, so the fingers can slide but can't spread apart.`,
    parts:['fl','fr'],pose:2,ext:.5,ex:1},
   {t:'Cut the plywood',pic:'cut',
@@ -883,10 +889,10 @@ function tables(D){
    tip:'The cut list PDF has a dimensioned drawing of every part at true scale, and the DXF goes straight to a CNC or into Fusion.',
    parts:['sl','sr','cp','oj','ij'],pose:2,ext:1,ex:1},
   {t:'Build the saddle',pic:'saddle',
-   need:['Saddle top plate and both legs','Router, 4.5 mm drill and countersink','The bare lazy-susan bearing, to mark its holes',`2 of the 4 M4 × ${brgScr(D)} mm flat-head screws, and epoxy`,'Wood glue and clamps',...(D.nls?[`${D.nls} #8 × ${lscT(D)} wood screws`]:[]),'Adhesive-backed rubber sheet, 1/16"',...(D.wedge>0.01?['Printed level wedge']:[])],
-   how:['Rout the round pocket in the top plate where the cut list drawing shows it, 5-1/2" across and 1/2" deep. It runs out through the outer edge.','Sit the bare bearing in the pocket, square to the saddle, and turn its top plate 45° to uncover the four holes in the bottom plate. Mark them, drill them through at 4.5 mm, and countersink them from underneath. '+brgNote(D),'Put the two outer bearing screws in now, up from underneath, with a dab of epoxy under each head. The outer leg covers them for good, and their nuts go on from the top later.',
-    D.nls===8?`Both legs go under the top plate, flush with its edges. Dry-fit them, then glue and clamp. Pre-drill, and drive four #8 × ${lscT(D)} screws down through the plate into each leg. Keep the outer leg's screws at least 2-1/4" to either side of the pivot line, clear of the pocket.`
-     :`Both legs go under the top plate, flush with its edges, with their ${jName(D.jo||D.ji)} tabs up through the sockets. Dry-fit them, trim until they push home by hand, then glue every face and clamp until dry. Sand the tab ends flush.`,...(D.nls===4?[`The ${D.jo?'inner':'outer'} leg has no tabs: glue it and drive four #8 × ${lscT(D)} screws down through the plate.`]:[]),`Measure between the legs' inside faces: it should be ${f2(D.aM)}", the width of your arm.`,
+   need:['Saddle top plate and both legs',`Router, ${H.hole} drill and ${H.csk} countersink`,'The bare lazy-susan bearing, to mark its holes',`2 of the 4 ${H.brg} flat-head screws, and epoxy`,'Wood glue and clamps',...(D.nls?[`${D.nls} ${H.leg} wood screws`]:[]),'Adhesive-backed rubber sheet, 1/16"',...(D.wedge>0.01?['Printed level wedge']:[])],
+   how:['Rout the round pocket in the top plate where the cut list drawing shows it, 5-1/2" across and 1/2" deep. It runs out through the outer edge.','Sit the bare bearing in the pocket, square to the saddle, and turn its top plate 45° to uncover the four holes in the bottom plate. Mark them, drill them through at '+H.hole+', and countersink them from underneath. '+brgNote(D),'Put the two outer bearing screws in now, up from underneath, with a dab of epoxy under each head. The outer leg covers them for good, and their nuts go on from the top later.',
+    D.nls===8?`Both legs go under the top plate, flush with its edges. Dry-fit them, then glue and clamp. Pre-drill, and drive four ${H.leg} screws down through the plate into each leg. Keep the outer leg's screws at least 2-1/4" to either side of the pivot line, clear of the pocket.`
+     :`Both legs go under the top plate, flush with its edges, with their ${jName(D.jo||D.ji)} tabs up through the sockets. Dry-fit them, trim until they push home by hand, then glue every face and clamp until dry. Sand the tab ends flush.`,...(D.nls===4?[`The ${D.jo?'inner':'outer'} leg has no tabs: glue it and drive four ${H.leg} screws down through the plate.`]:[]),`Measure between the legs' inside faces: it should be ${f2(D.aM)}", the width of your arm.`,
     `Stick rubber to both inside faces. That closes the gap to ${f2(D.aM-0.125)}", about 1/8" of squeeze into the upholstery.`,...(D.wedge>0.01?[`Glue the level wedge inside, under the top plate, thick edge toward the seat, so your ${v.slope}° arm top reads level.`]:[])],
    tip:'Clamp the outer leg beside the pocket too. No screw or tab can go there, so the glue does the work. Once it\'s dry, round the legs\' front corners to match the plate.',
    parts:['cp','oj','ij','pad'],pose:0,ext:0,ex:1},
@@ -896,18 +902,18 @@ function tables(D){
    tip:'Do this now, before any hardware goes on. It\'s much easier to fix the grip on a bare saddle.',
    parts:['cp','oj','ij','pad'],pose:0,ext:0,ex:0},
   {t:'Join the disc to the bearing',pic:'disc',
-   need:['3-3/4" square lazy-susan bearing','Printed swivel disc','4 M4 heat-set inserts','2 M4 hex nuts','4 M4 × 6 mm button-head screws','UHMW or PTFE tape'],
-   how:['Check your bearing first: its screw holes should sit on a 3-1/4" square, and M4 screws should pass through them.','Press an insert into the underside of each corner ear.','Press an M4 nut into each of the two hex pockets underneath, flush or just below the surface. They hold the pivot upright later, and you can\'t add them once the bearing is on.','Turn the bearing\'s two plates 45° to each other, so you can reach the top plate\'s holes from below.','Screw the top plate to the disc from underneath.','Put tape on top of the disc where the tray rests.'],
+   need:['3-3/4" square lazy-susan bearing','Printed swivel disc',`4 ${H.th} heat-set inserts`,`2 ${H.th} hex nuts`,`4 ${H.btn} button-head screws`,'UHMW or PTFE tape'],
+   how:[`Check your bearing first: its screw holes should sit on a 3-1/4" square, and ${H.th} screws should pass through them. If they're tight, open them up with ${H.i?'an 11/64"':'a 4.5 mm'} drill.`,'Press an insert into the underside of each corner ear.',`Press ${H.i?'a':'an'} ${H.th} nut into each of the two hex pockets underneath, flush or just below the surface. They hold the pivot upright later, and you can't add them once the bearing is on.`,'Turn the bearing\'s two plates 45° to each other, so you can reach the top plate\'s holes from below.','Screw the top plate to the disc from underneath.','Put tape on top of the disc where the tray rests.'],
    tip:'Do this on the bench. Once the bearing is in its pocket, you can\'t reach these screws.',
    parts:['brg','swp'],pose:2,ext:1,ex:1},
   {t:'Set the swivel in the saddle',pic:'swivel',
-   need:[`The other 2 M4 × ${brgScr(D)} mm flat-head screws`,'4 M4 thin nuts'],
+   need:[`The other 2 ${H.brg} flat-head screws`,`4 ${H.th} thin nuts, ${H.thin}`],
    how:['Turn the disc 45° so its edge notches line up with the bottom plate\'s holes, and lower the bearing over the two screws already standing in the pocket.','Push the two inner screws up from underneath. Nothing may touch the arm. '+brgNote(D),'Reach through the notches and put a thin nut on all four.','Swing the disc by hand. It should turn freely, with no screw tip or nut catching, and stand 1/16" proud of the plywood. If the pocket came out deep, add a 1.6 mm shim under the bearing.'],
    tip:'Rout a test pocket in scrap first. Nothing stops or locks the swing yet: that part of the design is still open.',
    parts:['brg','swp'],pose:2,ext:1,ex:1},
   {t:'Build the two-axis pivot',pic:'pivot',
-   need:['Printed pivot upright and pivot clevis','5/16"-18 × 1-1/4" hex bolt, nylock nut and flat washer','1 Belleville disc spring','2 M4 × 18 mm flat-head countersunk screws'],
-   how:['Stand the upright on the swivel disc, over the two holes on the side away from the seat. Run the two M4 screws down through it into the nuts under the disc. Stop when they\'re snug and the heads sit flush or just below the surface: a countersunk head can split plastic if you force it.','Drop a 5/16" nylock nut into the slot in the clevis, one point down so it seats in the V.','Put the washer on the J1 bolt and push it through the upright from the seat side. Slip the disc spring on, then thread the bolt into the nut.','Snug it up until the clevis flips forward with a firm, even drag and holds where you leave it.'],
+   need:['Printed pivot upright and pivot clevis',`${H.j1} hex bolt, nylock nut and ${H.j1w>1?'2 flat washers':'flat washer'}`,'1 Belleville disc spring',`2 ${H.up} flat-head countersunk screws`+(H.i?', cut to 18 mm (0.71")':'')],
+   how:['Stand the upright on the swivel disc, over the two holes on the side away from the seat. Run the two '+H.th+' screws down through it into the nuts under the disc. Stop when they\'re snug and the heads sit flush or just below the surface: a countersunk head can split plastic if you force it.',`Drop ${H.m?'the M8':'a 5/16"'} nylock nut into the slot in the clevis, one point down so it seats in the V.`+(H.m?' If it\'s tight, file the slot sides a little.':''),'Put the '+(H.m?'two washers':'washer')+' on the J1 bolt and push it through the upright from the seat side. Slip the disc spring on, then thread the bolt into the nut.','Snug it up until the clevis flips forward with a firm, even drag and holds where you leave it.'],
    tip:'J1 is the flip-forward axis. The nut turns with the clevis, so the bolt does too, inside the upright. The clevis hangs on this bolt, partly past the edge of the disc.',
    parts:['up','us','ax','sp','j1','nt'],pose:2,ext:0,ex:1},
   {t:'Lay out the fingers, stowed',pic:'fingers',
@@ -916,12 +922,12 @@ function tables(D){
    tip:'Assembling them closed keeps every finger square and lined up with its neighbours while you fix the ends. Fit one comb at a time and they can creep out of line.',
    parts:['fl','fr'],pose:2,ext:0,ex:0},
   {t:'Screw on both tray solids',pic:'solids',
-   need:['Both tray solids',`${2*n} M4 × ${D.scr} mm countersunk screws`,`1 M3 × ${D.lock.stop.L} mm cap screw and a 2.5 mm hex key`,'Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
-   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.',`Square each solid to the fingers, then drill and countersink two holes per finger through the ${hT} plywood lip, lined up with the inserts.`,'Drive two M4 countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Now the travel stop. Keep the tray closed. The front finger has two holes in its front face: the wider one, nearer the pivot end, takes the M3 screw. Drive it in until it just touches bottom, then back it off half a turn. Its tip rides in a slot in the next finger and stops the tray at ${f2(D.E)}".`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
-   tip:`At full extension the fingers still overlap ${f2(D.ov)}". The travel stop is a reminder, not a handle, so don\'t yank against it. To take the tray apart, take the M3 screw out first.`,
+   need:['Both tray solids',`${2*n} ${H.root} countersunk screws`,`1 ${H.stop} cap screw and a ${H.stopK}`,'Dry PTFE lubricant','1/8" quick-release pin and lanyard'],
+   how:['With the fingers still clamped, lay each solid over its roots so the roots tuck into the rabbet and the tops sit flush.',`Square each solid to the fingers, then drill (${H.hole}) and countersink (${H.csk}) two holes per finger through the ${hT} plywood lip, lined up with the inserts.`,'Drive two '+H.th+' countersunk screws per finger into the inserts. Work from the middle finger out.','Unclamp and slide it open and shut. Spray dry PTFE on the fingers and work it in and out a few times.',`Now the travel stop. Keep the tray closed. The front finger has two holes in its front face: the wider one, nearer the pivot end, takes the ${H.stopN} screw. Drive it in until it just touches bottom, then back it off half a turn. Its tip rides in a slot in the next finger and stops the tray at ${f2(D.E)}".`,'Push the lock pin in through the front finger\'s hole. Closed, it drops into the neighbour\'s stowed hole; slid all the way out, into its extended hole. Tie the lanyard to the pivot-end solid so the pin can\'t wander off.'],
+   tip:`At full extension the fingers still overlap ${f2(D.ov)}". The travel stop is a reminder, not a handle, so don\'t yank against it. To take the tray apart, take the ${H.stopN} screw out first.`,
    parts:['sl','sr','scr','pin','stp'],pose:2,ext:0,ex:1},
   D.sup?{t:'Fit and level the foot',pic:'foot',
-   need:['Printed far-arm foot and height shims','Felt or PTFE glide tape',`2 #8 × ${leafScr(D)}" pan-head wood screws`],
+   need:['Printed far-arm foot and height shims','Felt or PTFE glide tape',`2 ${H.leaf} pan-head wood screws`],
    how:[`Hold the foot under the free end of the tray, 1" in from the front and back edges, with the two deep recesses facing down. Mark and pre-drill the holes, then drive the screws up from inside the recesses into the ${thk2(D.tP,v)} plywood.`,'Stick felt or glide tape on its underside, over the recesses.','On the chair, tape shims under the foot until the deck sits level, with the glide tape on last.'],
    tip:`With the tray out, the free end rests ${f2(D.bearing)}" onto the far arm, so it's held at both ends.`,
    parts:['ft'],pose:2,ext:1,ex:0}
@@ -931,13 +937,13 @@ function tables(D){
    tip:'A longer tray or a narrower chair lets the free end rest on the far arm instead. The Far-arm support check on Your chair shows how close you are.',
    parts:['sr'],pose:2,ext:1,ex:0},
   {t:'Fit the hinge leaves to the tray',pic:'leaves',
-   need:['2 printed tray knuckle leaves','Printed cord clip',`8 #8 × ${leafScr(D)}" pan-head wood screws`],
+   need:['2 printed tray knuckle leaves','Printed cord clip',`8 ${H.leaf} pan-head wood screws`],
    how:['Set one leaf on top of the pivot-end solid each side of the notch, with the round barrel hanging in the relief at the end.','Line the inside face of each leaf up with the edge of the notch.','Slide the J3 bolt through both barrels to line them up, then mark, pre-drill and drive three screws per leaf. Pull the bolt out again.',`Screw the cord clip on top, near the ${clipAt(D).back?'back':'front'} corner of the same solid, slot facing up, ${f2(clipAt(D).x)}" in from the pivot end and ${f2(CLIP.edge)}" in from the edge. The cord snaps in and runs straight off the edge.`],
    tip:'The leaves go on top because the hinge axis is level with a 1/2" tray\'s top face, and the swivel disc is right underneath. The cord clip goes on top for the same reason: anything under the tray here would hit the saddle when you swing away. Unplug the laptop before you stow.',
    parts:['tk','sl','cc'],pose:2,ext:0,ex:1},
   {t:'Hang the tray on the pivot',pic:'hang',
-   need:['5/16"-18 × 5" hex bolt, nylock nut and 2 flat washers','2 Belleville disc springs'],
-   how:['Tip the tray up on edge and slide the notch over the clevis, so the knuckle sits between the two leaves.','Put a disc spring between the knuckle and each leaf.','Run the J3 bolt through leaf, spring, knuckle, spring and leaf, with a washer under the head. Finish with a washer and the nylock.','Tighten until the tray holds its angle. Lowered, it should rest on the swivel disc with a hair of clearance over the plywood.'],
+   need:[`${H.j3} hex bolt, nylock nut and ${H.j3w} flat washers`,'2 Belleville disc springs'],
+   how:['Tip the tray up on edge and slide the notch over the clevis, so the knuckle sits between the two leaves.','Put a disc spring between the knuckle and each leaf.','Run the J3 bolt through leaf, spring, knuckle, spring and leaf, with '+(H.m?'two washers':'a washer')+' under the head. Finish with a washer and the nylock.','Tighten until the tray holds its angle. Lowered, it should rest on the swivel disc with a hair of clearance over the plywood.'],
    tip:'J3 is the lowering hinge. With the J1 flip pivot it gives the tray its flip-up and lay-flat motion.',
    parts:['tk','b3','n3','s3','j1'],pose:2,ext:0,ex:1},
   {t:'Install on the chair and try it',pic:'use',
@@ -1082,9 +1088,44 @@ function leafPts(o){const{r,L,t,g}=LEAF,a1=Math.atan2(o+t,g)+Math.acos(r/Math.hy
 const leafScr=D=>D.tMM<11.4?'1/2':'5/8';
 // flat-head M4 up through the pocket floor, the bearing's bottom plate (1.5 mm) and a 2.2 mm thin nut. The screws that hold the top plate
 // pass 4.24 mm above the floor, so the tip stops at 3.95 mm or less. If that leaves it short of the nut, sink the head below the surface.
-const K0=1/25.4,brgScr=D=>{const f=(D.sP-0.5)*25.4;return[16,14,12,10,8,6].find(L=>L<=f+3.95)||6};
-const brgSink=D=>Math.round(Math.max(0,(D.sP-0.5)*25.4+3.2-brgScr(D))*10)/10;
-const brgNote=D=>brgSink(D)?`Sink the heads ${brgSink(D)} mm below the surface, so the screws reach their nuts without hitting the plate above.`:'Heads flush. A longer screw would hit the plate above as it turns.';
+// Inch: #8-32 comes in 1/8" steps, so take the shortest that fills the 3/32" small-pattern nut and cut it if the tip would reach the heads above.
+const brgIn=D=>{const f=(D.sP-0.5)*25.4,L=[0.25,0.375,0.5,0.625,0.75].map(x=>x*25.4).find(x=>x>=f+3.15)||19.05;return{L,cut:L>f+3.95?Math.floor((f+3.7)*10)/10:0}};
+const K0=1/25.4,brgScr=D=>{if(D.v.hwU==='in'){const b=brgIn(D);return b.cut||b.L}const f=(D.sP-0.5)*25.4;return[16,14,12,10,8,6].find(L=>L<=f+3.95)||6};
+const brgSink=D=>D.v.hwU==='in'?0:Math.round(Math.max(0,(D.sP-0.5)*25.4+3.2-brgScr(D))*10)/10;
+const brgNote=D=>D.v.hwU==='in'&&brgIn(D).cut?`Cut or file them to ${brgIn(D).cut} mm (${f2(brgIn(D).cut/25.4)}") long, heads flush. Any longer and the tips hit the plate above as it turns.`:brgSink(D)?`Sink the heads ${brgSink(D)} mm below the surface, so the screws reach their nuts without hitting the plate above.`:'Heads flush. A longer screw would hit the plate above as it turns.';
+/* ---------- hardware sets ---------- */
+// One set of printed parts for every set of hardware: M4 or #8-32, and 5/16" or M8, go through the same holes. The one thing a drill
+// can't fix is the hex pocket for the two nuts under the swivel disc (a #8-32 nut is 11/32" across, an M4 is 7 mm), so that follows V.hwU.
+// r = half across the flats, d = depth, mm. Parts.py gets the same numbers through stepSpec
+const nutPk=D=>D.v.hwU==='in'?{r:4.47,d:3.4}:{r:DISC.nr,d:DISC.nd};
+const frS=x=>{let n=Math.round(x*16),d=16;while(n%2===0&&d>1){n/=2;d/=2}const w=Math.floor(n/d);return(w?w+(n%d?'-':''):'')+(n%d?n%d+'/'+d:'')+'"'};
+// travel stop in inches: #4-40, no shorter than the M3 it stands in for and with its head still inside the finger. Null = no inch size fits
+const stopIn=D=>{const q=D.lock.stop,r=q.L+q.sink;return[0.5,0.625,0.75,1,1.25,1.5,1.75,2].find(x=>x*25.4>=q.L-0.3&&r-x*25.4>=2.95)||null};
+// every fastener as words, for the lists, steps, pictures and notes
+function hwOf(D){const i=D.v.hwU==='in',m=D.v.hwU==='mm',st=i?stopIn(D):null,L2=D.lsc===2;return{i,m,
+ th:i?'#8-32':'M4',hole:i?'3/16"':'4.5 mm',csk:i?'82°':'90°',
+ root:i?`#8-32 × ${frS(D.scr/25.4)}`:`M4 × ${D.scr} mm`,
+ btn:i?'#8-32 × 1/4"':'M4 × 6 mm',
+ brg:i?`#8-32 × ${frS(brgIn(D).L/25.4)}`:`M4 × ${brgScr(D)} mm`,thin:i?'1/4" wide, 3/32" thick':'2.2 mm thick',
+ up:i?'#8-32 × 3/4"':'M4 × 18 mm',
+ stop:st?`#4-40 × ${frS(st)}`:`M3 × ${D.lock.stop.L} mm`,stopN:st?'#4-40':'M3',stopK:st?'3/32" hex key':'2.5 mm hex key',stopL:st?st*25.4:D.lock.stop.L,
+ leaf:m?(leafScr(D)==='1/2'?'4 × 12 mm':'4 × 16 mm'):`#8 × ${leafScr(D)}"`,leg:m?(L2?'4 × 50 mm':'4 × 40 mm'):`#8 × ${lscT(D)}`,
+ acc:m?'M3.5 × 25 mm':'#6 × 1"',
+ j:m?'M8':'5/16"',j1:m?'M8 × 35 mm':'5/16"-18 × 1-1/4"',j3:m?'M8 × 130 mm':'5/16"-18 × 5"',j1w:m?2:1,j3w:m?3:2,wash:m?'16 mm':'7/8"'}}
+// the same fasteners side by side, whichever set is picked: [where, metric, inch, what to drill or file]
+function swaps(D){const q={...D.v},A=hwOf({...D,scr:[6,8,10,12,14,16].find(L=>L>=D.tMM-3.1)||16,v:{...q,hwU:'mm'}}),B=hwOf({...D,scr:[0.625,0.5,0.375,0.25].map(L=>L*25.4).find(L=>L<=D.tMM-0.3)||6.35,v:{...q,hwU:'in'}}),bi=brgNote({...D,v:{...q,hwU:'in'}});
+ return[
+ ['Flip and hinge bolts (J1, J3)',`${A.j1} and ${A.j3}`,`${B.j1} and ${B.j3}`,'No drilling: M8 is only 0.06 mm fatter. M8 needs one extra washer under each bolt head, and a DIN 985 nylock (8 mm tall). If a 13 mm nut is tight in the clevis slot, file the slot sides'],
+ ['Finger root and disc inserts','M4','#8-32','Printed for 5.6 mm. If your insert\'s maker asks for a bigger hole, drill it out to that size'],
+ ['Finger root screws',A.root,B.root,'Drill the plywood lip 4.5 mm or 3/16". Countersink 90° for metric, 82° for inch'],
+ ['Bearing to disc, button heads',A.btn,B.btn,'If a screw won\'t pass through your bearing\'s holes, open them to 4.5 mm or 11/64"'],
+ ['Bearing to saddle, flat heads and thin nuts',`${A.brg}, nuts ${A.thin}`,`${B.brg}, nuts ${B.thin}`,'Drill the plywood 4.5 mm or 3/16". A standard #8-32 nut (1/8" thick) is too tall, so buy small-pattern ones or file them to 3/32"'+(brgIn(D).cut?'. Inch: '+bi[0].toLowerCase()+bi.slice(1,-1):'')],
+ ['Pivot upright to disc, screws',A.up,`${B.up}, cut to 18 mm`,'No drilling: both go through the printed holes'],
+ ['Pivot upright to disc, hex nuts','M4, 7 mm wide','#8-32, 11/32" wide','Drilling can\'t fix this one. The pockets have to match the nut, so pick All inch before you print the swivel disc. Already printed it for M4? Keep these two screws and nuts metric'],
+ ['Travel stop',A.stop,B.stopN==='M3'?'No inch length fits this finger width: stay with M3':B.stop,'No drilling. #4-40 is a little thinner than M3, so it bites less. If it feels loose, a dab of glue under the head holds it'],
+ ['Hinge leaves'+(D.sup?', foot':'')+', cord clip',A.leaf+' wood screws',B.leaf+' wood screws','Pre-drill the plywood only'],
+ ...(D.nls?[['Saddle legs',A.leg+' wood screws',B.leg+' wood screws','Pre-drill']]:[]),
+ ...(D.acc.keys?[['Accessory twist keys',A.acc,B.acc,'No drilling']]:[])]}
 // cord clip, mm: screwed on top of the pivot-end solid, slot up. t = tab thickness (same as a hinge leaf, so it takes the same screws). Keep in step with CLIP and cord_clip() in cad/parts.py
 const CLIP={w:19,t:6,h:11,b:6,r:3.5,z:5.5,s:2,len:14,scr:13,x:1.5,edge:0.65};
 // its place, inches: x from the pivot axis, y along the solid's outline (front edge at y = depth), behind the hinge or, with the pivot far back, in front of it
@@ -1115,14 +1156,14 @@ function plyRaw(D){const v=D.v,S=D.S,dp=v.depth,RT=1.25,hr=4.5/25.4/2,SL=D.SLen,
    ...(dv?{body:[...lo,[SL,W,0],[0,W,0],...hi],pins:j.tabs.map(x=>({x,y:W,h:sP,b:hb,t:ht}))}:{}),
    lines:dv?j.tabs.flatMap(c=>[c-hb,c+hb].map(x=>({l:'BEVEL',a:[x,W],b:[x,H]}))):[],circ:[],
    dims:[{a:[0,0],b:[SL,0],ax:'x',at:-0.6},{a:[SL,0],b:[SL,H],ax:'y',at:SL+0.6},...(j?[{a:[0,0],b:[0,W],ax:'y',at:-0.6}]:[])],
-   note:note+(j?` Top edge: ${jn(j)}, starting ${jStarts(j,ht)} back from the front.`+(dv?` Dashed lines show ${back}, where each tab is ${f3(2*hb)}" wide (${f3(2*ht)}" on the face drawn): saw the cheeks at that angle.`:' Leave the tabs a hair wide and trim them to a snug push fit.'):` Glue and four #8 × ${lscT(D)} screws, down through the plate.`)}};
+   note:note+(j?` Top edge: ${jn(j)}, starting ${jStarts(j,ht)} back from the front.`+(dv?` Dashed lines show ${back}, where each tab is ${f3(2*hb)}" wide (${f3(2*ht)}" on the face drawn): saw the cheeks at that angle.`:' Leave the tabs a hair wide and trim them to a snug push fit.'):` Glue and four ${D.h.leg} screws, down through the plate.`)}};
  const js=[D.jo&&['Outer',D.jo],D.ji&&['Inner',D.ji]].filter(Boolean),jp=js.map(([n,j])=>`${n} edge: ${j.tabs.length} sockets ${thk2(sP,v)} deep for the leg's ${j.k==='finger'?'fingers':'dovetails'}, starting ${jStarts(j,j.b)} back from the front, ${f3(2*j.b)}" wide`+(j.k==='dovetail'?` at the edge and ${f3(2*j.a)}" wide at the bottom. `:'. ')).join('')+(js.length?'Square up the inside corners if a router cuts them. ':'');
  const P=[
   {name:'Left tray solid (pivot end)',qty:1,t:tP,rab:thk2(tP/2,v),stock:tS,L:S,W:dp,view:'Top face. Front edge at the top, pivot end on the left, finger edge on the right.',
    out:pivOut(S,dp,D.pF),
    lines:[{l:'RABBET',a:[S-RT,0],b:[S-RT,dp]}],circ:holes([S-0.875,S-0.3125],0),
    dims:[{a:[0,0],b:[S,0],ax:'x',at:-0.6},{a:[S,0],b:[S,dp],ax:'y',at:S+0.6},{a:[NTC.d,ny0],b:[NTC.d,ny1],ax:'y',at:-0.6},{a:[NTC.d,ny1],b:[0,dp],ax:'y',at:-0.6},{a:[0,dp],b:[NTC.d,ny1],ax:'x',at:dp+0.6},{a:[S-RT,dp],b:[S,dp],ax:'x',at:dp+0.6}],
-   note:`Outer corners 1/2" radius. Pivot notch 2-1/8" deep × 2" wide, its far side ${f2(D.pF-1)}" from the front edge. Hinge relief 1/2" deep × 5-3/4" wide, centred on the notch. Rabbet underneath along the finger edge (dashed): 1-1/4" wide, ${thk2(tP/2,v)} deep, leaving a lip the same thickness: half of your ${thk2(tP,v)} sheet. Screw holes (${h} fingers × 2): 4.5 mm for M4, countersunk from the top, 5/16" and 7/8" in from the finger edge, centred on every other ${f2(D.fw)}" strip starting at the front. You can also mark them from the fingers at assembly.`},
+   note:`Outer corners 1/2" radius. Pivot notch 2-1/8" deep × 2" wide, its far side ${f2(D.pF-1)}" from the front edge. Hinge relief 1/2" deep × 5-3/4" wide, centred on the notch. Rabbet underneath along the finger edge (dashed): 1-1/4" wide, ${thk2(tP/2,v)} deep, leaving a lip the same thickness: half of your ${thk2(tP,v)} sheet. Screw holes (${h} fingers × 2): ${D.h.hole} for ${D.h.th}, countersunk ${D.h.csk} from the top, 5/16" and 7/8" in from the finger edge, centred on every other ${f2(D.fw)}" strip starting at the front. You can also mark them from the fingers at assembly.`},
   {name:'Right tray solid (free end)',qty:1,t:tP,rab:thk2(tP/2,v),stock:tS,L:S,W:dp,view:'Top face. Front edge at the top, finger edge on the left, free end on the right.',
    out:[[0,0,0],[S-1,0,BU],[S,1,0],[S,dp-1,BU],[S-1,dp,0],[0,dp,0]],
    lines:[{l:'RABBET',a:[RT,0],b:[RT,dp]}],circ:holes([0.3125,0.875],1),
@@ -1264,6 +1305,7 @@ async function hwPDF(D){const k=await pdfKit("Arm's Reach hardware list",'hardwa
  k.p(sumLine(D),{after:0.08});k.warn(NOTBUILT);
  k.table([['',0.3],['Qty',0.45],['Item',1.75],['Spec',2.5],['Used for',2.5]],HW.map(r=>['',...r]),{box:1,b:2});
  k.p('Tick each line as you buy it. The plywood is on the cut list, and the printed parts are on the build sheet\'s print list.',{sz:9,c:k.sub});
+ k.h('Inch and metric swaps');k.p('If you can\'t find one of these locally, swap it line by line. Worked out from standard fastener sizes, not tried on a real build.',{sz:9,c:k.sub,after:0.06});k.table([['Where',1.5],['Metric',1.6],['Inch',1.6],['Drill or file',2.8]],SWAPS);
  return k.out()}
 async function sheetPDF(D){const k=await pdfKit("Arm's Reach build sheet",'build sheet');
  k.p(`Stows at ${f2(D.Lc)}", deploys to ${f2(D.Lt)}", slides ${f2(D.E)}". Deck ${f2(D.deck)}" off the floor.`,{st:'bold',sz:11});k.p(sumLine(D),{after:0.08});k.warn(NOTBUILT);
@@ -1356,13 +1398,13 @@ const r4=x=>String(Math.round(x*1e4)/1e4);
 // fingers.py options for this design: one list for the commands, make_step.py and the helper
 function stepArgs(D){const v=D.v;return['--length',r4(D.F),'--pitch',r4(D.fw),'--thickness',r4(D.tMM),'--clearance',r4(D.clr),'--overlap',r4(D.ov),'--angle',r4(+v.dvA),'--depth',r4(+v.dvD),'--fillet',r4(+v.dvR),'--rod',r4(D.rodOn?D.rodD:0),'--rod-method',v.rodM,'--side',v.side]}
 // parts.py input: printed part sizes (mm) and the plywood geometry (inches) for this design
-function stepSpec(D){const A=D.acc,sd=A.stand,cp=A.cup,hex=A.key.hex,P={swivel_disc:{},knuckle_leaf:{o:D.tMM-12.7},cord_clip:{}};
+function stepSpec(D){const A=D.acc,sd=A.stand,cp=A.cup,hex=A.key.hex,P={swivel_disc:{af:2*nutPk(D).r,nd:nutPk(D).d},knuckle_leaf:{o:D.tMM-12.7},cord_clip:{}};
  if(D.sup){const fl=(D.v.depth-2)*25.4;P.far_arm_foot={fl,fh:(D.deck-D.tP-D.H)*25.4};P.foot_shim={fl}}
  if(A.keys){const k=A.key;P.twist_key={Lb:k.Lb,s:k.s,tb:k.tb,grip:k.grip,hex:k.hex,boss:k.boss}}
  if(sd.on&&sd.ok){['pivot','far'].forEach((n,i)=>{P['stand_riser_'+n+'_side']={h0:sd.risers[i].h0,h1:sd.risers[i].h1,hex};P['stand_stop_'+n+'_side']={back:sd.stops[i].back,lip:sd.stops[i].lip,hex}})}
  if(cp.on&&cp.ok)P.cupholder={OD:cp.OD,ID:cp.ID,base:cp.base,ht:cp.ht,hex};
  // asm: where everything goes, for cad/assembly.py (inches unless the name says otherwise; screw, rod and pin lengths in mm)
- const v=D.v,asm={side:v.side,S:D.S,F:D.F,E:D.E,depth:v.depth,pF:D.pF,n:D.n,tMM:D.tMM,sP:D.sP,aM:D.aM,inner:D.inner,outer:LEGO,legScr:D.lsc*25.4,screwO:!D.jo,screwI:!D.ji,SLen:D.SLen,angle:D.angle,sup:!!D.sup,scr:D.scr,brgScr:brgScr(D),brgSink:brgSink(D),clip:clipAt(D),stopScr:D.lock.stop.L,stopSink:D.lock.stop.sink,stopX:D.lock.stop.x,leafScr:leafScr(D)==='1/2'?12.7:15.875,
+ const v=D.v,asm={side:v.side,S:D.S,F:D.F,E:D.E,depth:v.depth,pF:D.pF,n:D.n,tMM:D.tMM,sP:D.sP,aM:D.aM,inner:D.inner,outer:LEGO,legScr:D.lsc*25.4,screwO:!D.jo,screwI:!D.ji,SLen:D.SLen,angle:D.angle,sup:!!D.sup,scr:D.scr,brgScr:brgScr(D),brgSink:brgSink(D),clip:clipAt(D),hw:v.hwU,stopScr:D.h.stopL,stopSink:D.lock.stop.sink+D.lock.stop.L-D.h.stopL,stopN:D.h.stopN,stopX:D.lock.stop.x,leafScr:leafScr(D)==='1/2'?12.7:15.875,
   insert:D.tMM<11.4?Math.floor(D.tMM/2*2)/2:5.7,rod:D.rodOn?{d:D.rodD,len:D.rodLen,front:D.lock.rod0}:null,pin:D.lock.pin,lockX:D.lock.x,
   chair:{style:D.sty,armH:D.H,armM:D.aM,armF:D.aF,inside:v.inside,flat:v.flat,seatDrop:v.seatDrop,slope:D.sty==='sloped'?v.slope:0}};
  return{app:"Arm's Reach",made:new Date().toISOString(),asm,parts:P,ply:plyParts(D).map(p=>({name:p.name,...(p.mir?{mir:p.mir}:{}),t:p.t,L:p.L,W:p.W,out:p.out,lines:p.lines,circ:p.circ,poly:p.poly||[],...(p.pins?{body:p.body,pins:p.pins}:{})}))}}
@@ -1929,7 +1971,7 @@ function stlParts(){const v=D.v,P={};
  if(D.rodOn)P.rod_test=()=>fingerGeo(D.clr,3,0,true);
  for(const c of FITC(D.clr))P['fit_test_'+c+'mm']=()=>{const a=fingerGeo(c,3,0,false),b=fingerGeo(c,3,0,false).map(g=>mirrorX(g).translate(3*IN,30,0));return a.concat(b)};
  // printed top face down, so the nut pockets face up
- P.swivel_disc=()=>{const t=0.25*IN,{nr,nd}=DISC,sh=hex=>{const s=new THREE.Shape(discPts().map(([x,y])=>new THREE.Vector2(x,y)));
+ P.swivel_disc=()=>{const t=0.25*IN,{r:nr,d:nd}=nutPk(D),sh=hex=>{const s=new THREE.Shape(discPts().map(([x,y])=>new THREE.Vector2(x,y)));
    discHoles().forEach(([x,y,r],i)=>{if(!hex||i<4)return s.holes.push(hole(x,y,r));const h=new THREE.Path();for(let k=0;k<6;k++){const a=Math.PI/6-k*Math.PI/3,q=nr/Math.cos(Math.PI/6);h[k?'lineTo':'moveTo'](x+q*Math.cos(a),y+q*Math.sin(a))}s.holes.push(h)});return s};
   return[lay(sh(0),0,t-nd),lay(sh(1),t-nd,t)]};
  const fl=(v.depth-2)*IN,fwid=1.5*IN,fh=(D.deck-D.tP-D.H)*IN,fhol=r=>[[fl*0.2,fwid/2,r],[fl*0.8,fwid/2,r]];
@@ -2009,14 +2051,14 @@ const cross=(r,y)=>[new THREE.BoxGeometry(r*1.1,0.012,r*0.26).translate(0,y,0),n
 // fasteners point down -y with the seat of the head at y = 0 (flat heads: top of the head at 0)
 const HW3={
  bolt:(L,pl)=>({b:[[crease(hexY(0.5,0.063,0.27)),COLR.st],[crease(shank(0.156,0.07,0.063-L,pl,0.075)),COLR.st]]}),
- washer:()=>({b:[[crease(ringY(0.374,0.166,0,0.063)),COLR.st]]}),
+ washer:t=>({b:[[crease(ringY(0.374,0.166,0,t||0.063)),COLR.st]]}),
  spring:()=>({b:[[crease(lathe([[0.165,0.03],[0.315,0],[0.315,0.025],[0.165,0.055],[0.165,0.03]])),COLR.stl2]]}),
  nylock:()=>({b:[[crease(hexY(0.5,0,0.25,0.15)),COLR.st],[crease(lathe([[0.15,0.24],[0.215,0.24],[0.215,0.31],[0.195,0.334],[0.17,0.334]])),COLR.st],[crease(ringY(0.19,0.145,0.25,0.337)),COLR.blue]]}),
  flat:(r,rh,L,p,wood)=>({b:[[crease(lathe([[0,-(rh-r)],[r,-(rh-r)],[rh,0],[0,0]])),COLR.st],[crease(shank(r,-(rh-r)+0.005,-L,wood?L*0.3:0,p,wood?0.14:0)),COLR.st],...cross(rh,-0.002).map(g=>[crease(g),COLR.dk])]}),
  pan:(r,rh,L,p,wood)=>({b:[[crease(lathe([[0,0],[rh,0],[rh,rh*0.3],[rh*0.8,rh*0.55],[0,rh*0.62]])),COLR.st],[crease(shank(r,0.005,-L,wood?L*0.15:0,p,wood?0.14:0)),COLR.st],...cross(rh*0.75,rh*0.62).map(g=>[crease(g),COLR.dk])]}),
  insert:()=>{const s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*2*Math.PI,q=i%2?0.119:0.108;s[i?'lineTo':'moveTo'](q*Math.cos(a),q*Math.sin(a))}s.closePath();s.holes.push(HO2(0.079));
   return{b:[[crease(new THREE.ExtrudeGeometry(s,{depth:0.224,bevelEnabled:false,curveSegments:20}).rotateX(-Math.PI/2)),COLR.brass]]}},
- nut4:h=>({b:[[crease(hexY(0.276,0,h||0.126,0.079,0.012)),COLR.st]]})};
+ nut4:(h,af)=>({b:[[crease(hexY(af||0.276,0,h||0.126,0.079,0.012)),COLR.st]]})};
 const at=(p,pos,dir)=>({b:p.b,m:TR(...pos).multiply(I4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),V3(...(dir||[0,1,0])).normalize())))});
 const mv=(p,o,pre)=>({...p,m:TR(...o).multiply(pre?pre.clone().multiply(p.m):p.m)}),xf=(p,M)=>({...p,m:M.clone().multiply(p.m)});
 const old=p=>({...p,old:1}),olds=o=>o.map(old);
@@ -2036,12 +2078,12 @@ function library(){const P=stlParts(),pl=plyRaw(D),H=D.H,sP=D.sP,aM=D.aM,pF=D.pF
  L.disc=prt(tuck(P.swivel_disc(),2),COLR.disc,sc(MX(1,0,0,sx, 0,0,-1,sy+0.0625, 0,1,0,sz)));
  L.up=prt(embGeo('pivot_upright'),COLR.up,TR(...J));L.j1=prt(embGeo('pivot_clevis').rotateX(-Math.PI/2),COLR.clev,TR(...J));
  const u=DISC.up;L.upx=sx+u[0]*K;L.upz=[sz+u[1]*K,sz-u[1]*K];const m4=(l)=>HW3.flat(0.079,0.155,l*K,0.05);
- L.us=L.upz.map(z=>at(G('us',()=>m4(18)),[L.upx,D.piv-0.012,z]));L.un=L.upz.map(z=>at(G('n4',()=>HW3.nut4()),[L.upx,sy+0.0625-0.25,z]));
+ L.us=L.upz.map(z=>at(G('us',()=>m4(18)),[L.upx,D.piv-0.012,z]));L.un=L.upz.map(z=>at(G('n4',()=>HW3.nut4(0,D.h.i?0.344:0)),[L.upx,sy+0.0625-0.25,z]));
  L.ears=[[1,1],[-1,1],[-1,-1],[1,-1]].map(q=>q.map(k=>k*DISC.h*K));L.ins=()=>G('ins',()=>HW3.insert());
- L.ax=at(HW3.bolt(1.25,0.35),[X+1.73,D.piv,sz],[1,0,0]);L.aw=at(HW3.washer(),[X+1.73,D.piv,sz],[1,0,0]);L.sp=at(HW3.spring(),[X+0.923,D.piv,sz],[1,0,0]);L.nt=at(HW3.nylock(),[X+0.846,D.piv,sz],[-1,0,0]);
+ const xw=D.h.m?0.063:0;L.ax=at(HW3.bolt(D.h.m?35*K:1.25,0.35),[X+1.73+xw,D.piv,sz],[1,0,0]);L.aw=at(HW3.washer(0.063+xw),[X+1.73,D.piv,sz],[1,0,0]);L.sp=at(HW3.spring(),[X+0.923,D.piv,sz],[1,0,0]);L.nt=at(HW3.nylock(),[X+0.846,D.piv,sz],[-1,0,0]);
  const lf=tuck(P.knuckle_leaf(),2);L.tk=[prt(lf,COLR.leaf,sc(MX(1,0,0,X, 0,1,0,D.piv, 0,0,1,sz+1))),prt(lf.map(g=>g.clone()),COLR.leaf,sc(MX(1,0,0,X, 0,1,0,D.piv, 0,0,-1,sz-1)))];
  const ls=leafScr(D)==='1/2'?0.5:0.625,ly=D.piv+(D.tMM-12.7+LEAF.t)*K;L.ts=[1,-1].map(s=>LEAF.scr.map(([a,w])=>at(G('ls',()=>HW3.pan(0.082,0.155,ls,0.06,1)),[X+a*K,ly,sz+s*(1+w*K)])));
- const y3=2.181;L.b3=at(HW3.bolt(5,3.9),[X,D.piv,sz+y3],[0,0,1]);L.w3=at(HW3.washer(),[X,D.piv,sz+y3],[0,0,1]);L.v3=at(HW3.washer(),[X,D.piv,sz-y3],[0,0,-1]);L.n3=at(HW3.nylock(),[X,D.piv,sz-y3-0.063],[0,0,-1]);L.s3=[at(HW3.spring(),[X,D.piv,sz+0.927],[0,0,1]),at(HW3.spring(),[X,D.piv,sz-0.927],[0,0,-1])];
+ const y3=2.181;L.b3=at(HW3.bolt(D.h.m?130*K:5,3.9),[X,D.piv,sz+y3+xw],[0,0,1]);L.w3=at(HW3.washer(0.063+xw),[X,D.piv,sz+y3],[0,0,1]);L.v3=at(HW3.washer(),[X,D.piv,sz-y3],[0,0,-1]);L.n3=at(HW3.nylock(),[X,D.piv,sz-y3-0.063],[0,0,-1]);L.s3=[at(HW3.spring(),[X,D.piv,sz+0.927],[0,0,1]),at(HW3.spring(),[X,D.piv,sz-0.927],[0,0,-1])];
  // fingers: pivot-end set (even lanes) and free-end set (odd lanes), with the two lock fingers at the front
  const fa=P.finger_left(),fb=P.finger_right(),right=D.v.side==='R',la=P.finger_lock_front(),lb=P.finger_lock_neighbour(),asA=g=>right?g.map(mirrorX):g;
  // lock parts come out ready for this side; undo the mirror because the whole scene is mirrored
@@ -2148,16 +2190,16 @@ fit(p,L){const c=D.clr,w=D.fw*25.4-c,t=D.tMM,g=stlParts()['fit_test_'+FITC(c)[Ma
  const F={r:[600,20,580,390],P:(x,y)=>[x,y]},L2=(t,s,x,y,q)=>p.lab(F,t,s,x,y,q,{nomir:1});
  L2('Tongue hooks in here','the angled flanks can\'t pull apart',620,104,[X(w/2+D.dv.d*0.75),Y(t/2)]);L2(`Gap, ${c} mm each side`,'',930,104,[X(w/2+c/2),Y(t*0.93)]);if(D.rodOn)L2(`${D.rodLab} rod`,'',1020,360,[X(D.fw*25.4),Y(t/2)]);L2('Flat top','both fingers level',760,350,[X(-w*0.3),Y(t)]);
  // inserts
- p.panel(20,430,1160,310);p.ttl('Then add two inserts to every finger',40,464,'Finger upside down, root end. Press each M4 insert in flush with a soldering iron');
+ p.panel(20,430,1160,310);p.ttl('Then add two inserts to every finger',40,464,'Finger upside down, root end. Press each '+D.h.th+' insert in with a soldering iron');
  const fl=ROT([1,0,0],180,[0,L.fing[2].m.elements[13],L.fing[2].m.elements[14]]),x0=L.fing[2].m.elements[12],f=xf(L.fing[2],fl),y=L.fing[2].m.elements[13],z=L.fing[2].m.elements[14],ix=[0.375,0.9375].map(q=>x0+q),is=ix.map(q=>at(L.ins(),[q,y+0.95,z]));
  const cut={b:[[crease(box(x0,x0+3.2,y-0.2,y+0.02,z-0.5,z+0.5)),0]],m:I4()},v3=p.shot([22,496,1156,242],[-0.45,0.9,1],[f,...is],[60,6,60,12],{fit:[cut,...is],clip:1});
- for(const q of ix)p.dash(v3,[q,y+0.95,z],[q,y,z]);p.lab(v3,'M4 heat-set insert','two per finger',870,520,[ix[0],y+1.15,z]);p.lab(v3,'Finger root','half as thick, so it tucks\nunder the plywood lip',870,640,[x0+0.02,y-0.1,z]);p.lab(v3,'Finger body','',90,660,[x0+2.6,y+D.tP/2,z])},
+ for(const q of ix)p.dash(v3,[q,y+0.95,z],[q,y,z]);p.lab(v3,D.h.th+' heat-set insert','two per finger',870,520,[ix[0],y+1.15,z]);p.lab(v3,'Finger root','half as thick, so it tucks\nunder the plywood lip',870,640,[x0+0.02,y-0.1,z]);p.lab(v3,'Finger body','',90,660,[x0+2.6,y+D.tP/2,z])},
 /* 2: the five plywood parts */
 cut(p,L){const lay=(q,o,m)=>mv(q,o,m),dp=D.v.depth,S=D.S,home=q=>{const e=q.m.elements;return[-e[12],-e[13],-e[14]]};
  p.panel(20,20,1160,400);p.ttl('Two tray solids',40,54,`${thk2(D.tP,D.v)} plywood, top faces up`);
  const g=1.6,a=mv(L.sl,home(L.sl)),b=mv(L.sr,home(L.sr).map((q,i)=>q+(i?0:S+g+3))),T=D.tP,v=p.shot([20,60,1160,360],[0,1,0.62],[a,b],[60,20,60,66]);
  p.dim(v,[0,T,0],[S,T,0],[0,0,-0.9],f2(S)+'"');p.dim(v,[S,T,0],[S,T,dp],[0.9,0,0],f2(dp)+'"');const c=dp-D.pF;p.dim(v,[0,T,c-NTC.rw],[0,T,c+NTC.rw],[-0.9,0,0],'5-3/4"');
- p.lab(v,'Pivot notch','2-1/8" deep × 2" wide',985,110,[NTC.d,T,c-0.5]);p.lab(v,'Hinge relief','1/2" deep × 5-3/4" wide',985,335,[0.5,T,c+2]);p.lab(v,'Screw holes','4.5 mm, countersunk\n(or mark at assembly)',40,190,[S+g+3+0.875,T,dp-(D.n/2|1)*D.fw-0.5*D.fw]);p.lab(v,'Free-end solid','1" corner radius',40,345,[S+g+3+S-0.9,T,dp-0.9]);
+ p.lab(v,'Pivot notch','2-1/8" deep × 2" wide',985,110,[NTC.d,T,c-0.5]);p.lab(v,'Hinge relief','1/2" deep × 5-3/4" wide',985,335,[0.5,T,c+2]);p.lab(v,'Screw holes',D.h.hole+', countersunk\n(or mark at assembly)',40,190,[S+g+3+0.875,T,dp-(D.n/2|1)*D.fw-0.5*D.fw]);p.lab(v,'Free-end solid','1" corner radius',40,345,[S+g+3+S-0.9,T,dp-0.9]);
  p.panel(20,440,440,300);p.ttl('Rabbet, underneath',40,474,'Pivot-end solid, turned over');
  const r=xf(a,ROT([1,0,0],180,[0,0,0])),w=p.shot([22,500,436,238],[0.75,0.8,0.62],[r],[14,10,14,56]);p.lab(w,`${thk2(T/2,D.v)} deep × 1-1/4" wide`,'both solids, along the finger edge',36,684,[S-0.6,-T/2,-1.2]);
  p.panel(480,440,700,300);p.ttl('Three saddle parts',500,474,`${thk2(D.sP,D.v)} plywood`);
@@ -2172,7 +2214,7 @@ saddle(p,L){const H=D.H,sP=D.sP,sc=[],aM=D.aM;const up=2.6,hi=H+sP+up+D.lsc+0.25
  p.ttl(cut?'Slide the legs up into the plate':'Pull it together from the top',40,54,D.nls?'Glue the joints, then drive the screws':'Glue the joints and clamp them');for(const z of bz)p.dash(v,[-0.125,H+up,-z],[-0.125,H+1.1,-z],RED);
  for(const[x,zs]of[[-sP/2,L.zo],[aM+sP/2,L.zi]])for(const z of zs)p.dash(v,[x,H+sP+up+0.3,-z],[x,H,-z]);
  for(const[j,x]of[[D.jo,-sP/2],[D.ji,aM+sP/2]])if(j)for(const c of j.tabs)p.dash(v,[x,H+up,-c],[x,H+sP,-c]);
- if(D.nls)p.lab(v,D.nls+' wood screws',`#8 × ${lscT(D)}, four per leg`,40,120,D.ji?[-sP/2,hi,-L.zo[1]]:[aM+sP/2,hi,-L.zi[1]]);p.lab(v,'2 bearing screws','the outer pair: in before the leg',40,D.nls?250:190,[-0.125,H+1.2,-bz[0]]);p.lab(v,'Top plate','swivel pocket faces up',570,95,[1.5,H+sP+up-0.5,-D.pF-1.5]);p.lab(v,'Outer leg',`${f2(LEGO)}" down the outside of the arm`,560,690,[-sP,H-4.2,-2]);p.lab(v,'Inner leg',`${f2(D.inner)}" down, seat side`,40,640,[aM+sP/2,H-D.inner*0.6,0]);p.lab(v,'Rubber, 1/16"','on both inside faces',250,690,[[1.31,H-4.6,-0.2],[aM-1.36,H-D.inner+0.4,-0.2]]);
+ if(D.nls)p.lab(v,D.nls+' wood screws',`${D.h.leg}, four per leg`,40,120,D.ji?[-sP/2,hi,-L.zo[1]]:[aM+sP/2,hi,-L.zi[1]]);p.lab(v,'2 bearing screws','the outer pair: in before the leg',40,D.nls?250:190,[-0.125,H+1.2,-bz[0]]);p.lab(v,'Top plate','swivel pocket faces up',570,95,[1.5,H+sP+up-0.5,-D.pF-1.5]);p.lab(v,'Outer leg',`${f2(LEGO)}" down the outside of the arm`,560,690,[-sP,H-4.2,-2]);p.lab(v,'Inner leg',`${f2(D.inner)}" down, seat side`,40,640,[aM+sP/2,H-D.inner*0.6,0]);p.lab(v,'Rubber, 1/16"','on both inside faces',250,690,[[1.31,H-4.6,-0.2],[aM-1.36,H-D.inner+0.4,-0.2]]);
  p.panel(830,60,350,410);p.ttl('Glued up, from the front',850,94);const w=p.shot([832,110,346,358],[0,0,1],L.saddle,[34,20,34,30]);
  p.dim(w,[0,H,0],[aM,H,0],[0,-(D.inner*0.45),0],f2(aM)+'" ply to ply',{dy:-9});p.dim(w,[0.0625,H,0],[aM-0.0625,H,0],[0,-(D.inner*0.45+1.15),0],f2(aM-0.125)+'" between rubber',{dy:-9});
  p.panel(830,490,350,250);p.ttl(D.jo?'Tabs clear of the pocket':'Keep clear of the pocket',850,524);const u=p.shot([832,535,346,203],[0,1,0.001],[old(L.cp),...(cut?[L.oj,L.ij]:[]),...L.zo.map(z=>at(L.wsc,[-sP/2,H+sP+0.01,-z])),...L.zi.map(z=>at(L.wsc,[aM+sP/2,H+sP+0.01,-z]))],[20,14,20,40],{up:[-1,0,0]});
@@ -2184,24 +2226,24 @@ seat(p,L){const ch=L.chair(),H=D.H;const v=p.shot([10,50,650,700],[-0.55,0.5,0.8
  p.lab(w,'Rubber squeezes in','about 1/8" in total',700,140,[[0.04,H-1.4,0],[D.aM-0.04,H-1.2,0]]);p.lab(w,'Plate sits flat','no rock when you lift the back',930,640,[D.aM*0.35,H+0.05,0]);p.lab(w,'Clears the cushion',`inner leg is ${f2(D.inner)}" long\nrecline all the way to check`,700,600,[D.aM+D.sP/2,H-D.inner,0])},
 /* 5: disc to bearing, on the bench, upside down */
 disc(p,L){const[sx,sy,sz]=L.SW,F=ROT([1,0,0],180,L.SW),y=sy+0.1875,q=[...L.ears],T=ROT([0,1,0],45,L.SW),ub=sy+0.1875;
- const d=xf(L.disc,F),nu=DISC.nd*K,E=q.map(([a,b])=>[sx+a,sz+b]);
+ const d=xf(L.disc,F),E=q.map(([a,b])=>[sx+a,sz+b]);
  p.ttl('Load the underside of the disc',40,54,'Disc upside down on the bench');p.panel(620,20,560,720);
- const I=E.map(([x,z])=>at(L.ins(),[x,ub+1.0,z])),N=L.upz.map(z=>at(HW3.nut4(),[L.upx,ub+1.3,z]));
+ const I=E.map(([x,z])=>at(L.ins(),[x,ub+1.0,z])),N=L.upz.map(z=>at(HW3.nut4(0,D.h.i?0.344:0),[L.upx,ub+1.3,z]));
  const v=p.shot([10,90,600,660],[-0.55,0.95,0.8],[d,...I,...N],[50,90,50,90]);for(const[x,z]of E)p.dash(v,[x,ub+1,z],[x,ub,z]);for(const z of L.upz)p.dash(v,[L.upx,ub+1.3,z],[L.upx,ub-0.05,z]);
- p.lab(v,'M4 insert in each ear','heat-set, flush',40,120,[E[0],E[3]].map(([x,z])=>[x,ub+1.2,z]));p.lab(v,'2 M4 nuts','press into the hex pockets.\nYou can\'t add them later',400,120,L.upz.map(z=>[L.upx,ub+1.4,z]));p.lab(v,'Swivel disc','the smooth top face is down',50,660,[sx+1.2,ub-0.2,sz+1.95]);p.lab(v,'Edge notch','one of four, for reaching the\nbearing\'s lower screws',330,640,[sx-0.0,ub-0.02,sz+2.1]);
+ p.lab(v,D.h.th+' insert in each ear','heat-set, flush',40,120,[E[0],E[3]].map(([x,z])=>[x,ub+1.2,z]));p.lab(v,`2 ${D.h.th} nuts`,'press into the hex pockets.\nYou can\'t add them later',400,120,L.upz.map(z=>[L.upx,ub+1.4,z]));p.lab(v,'Swivel disc','the smooth top face is down',50,660,[sx+1.2,ub-0.2,sz+1.95]);p.lab(v,'Edge notch','one of four, for reaching the\nbearing\'s lower screws',330,640,[sx-0.0,ub-0.02,sz+2.1]);
  p.ttl('Screw the bearing on',640,54,'Turn the plates 45° so you can reach the holes');
  const lift=1.5,B2=mv(xf(L.b2,F),[0,ub-(sy+0.2475)+lift-0.0+0,0]),yy=ub+lift,base=xf(L.b2,I4());
  const top={b:L.b2.b,m:TR(sx,yy,sz)},race={b:[[crease(ringY(1.45,0.95,0.06,0.2475)),COLR.stl2]],m:TR(sx,yy,sz)},low=xf({b:L.b1.b,m:TR(sx,yy+0.2475,sz)},ROT([0,1,0],45,L.SW));
  const ld=x=>x,S4=E.map(([x,z])=>at(HW3.pan(0.079,0.15,0.236,0.05),[x,yy+1.55,z]));
  const w=p.shot([622,90,556,648],[-0.55,0.95,0.8],[old(d),top,race,low,...S4],[40,80,40,90]);for(const[x,z]of E)p.dash(w,[x,yy+1.5,z],[x,ub,z]);
- p.lab(w,'4 button-head screws','M4 × 6 mm, into the inserts',640,110,[E[3][0],yy+1.62,E[3][1]]);p.lab(w,'Lower plate, turned 45°','its corners swing out of the way',900,120,[sx-2.2,yy+0.31,sz]);p.lab(w,'Top plate','lies against the disc',640,680,[sx+1.55,yy+0.03,sz+1.8]);p.lab(w,'Disc, still upside down','',940,690,[sx-1.0,ub-0.15,sz+1.85])},
+ p.lab(w,'4 button-head screws',D.h.btn+', into the inserts',640,110,[E[3][0],yy+1.62,E[3][1]]);p.lab(w,'Lower plate, turned 45°','its corners swing out of the way',900,120,[sx-2.2,yy+0.31,sz]);p.lab(w,'Top plate','lies against the disc',640,680,[sx+1.55,yy+0.03,sz+1.8]);p.lab(w,'Disc, still upside down','',940,690,[sx-1.0,ub-0.15,sz+1.85])},
 /* 6: swivel into the saddle */
 swivel(p,L){const[sx,sy,sz]=L.SW,T=ROT([0,1,0],45,L.SW),up=2.3,B=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>[sx+a*1.625,sz+b*1.625]),un=[L.b1,L.br,xf(L.b2,T),xf(L.disc,T)],bs=brgScr(D);
- const scr=l=>B.map(([x,z])=>at(HW3.flat(0.079,0.155,bs*K,0.05),[x,l,z],[0,-1,0])),nut=l=>B.map(([x,z])=>at(HW3.nut4(0.087),[x,l,z]));
+ const scr=l=>B.map(([x,z])=>at(HW3.flat(0.079,0.155,bs*K,0.05),[x,l,z],[0,-1,0])),nut=l=>B.map(([x,z])=>at(HW3.nut4(0.087,D.h.i?0.25:0),[x,l,z]));
  p.ttl('Drop the bearing in and bolt it down',40,54,'Bearing square to the saddle, disc turned 45°. Legs left out; the outer two screws are already in');
  const v=p.shot([10,80,770,670],[-0.6,0.78,1],[old(L.cp),...un.map(q=>mv(q,[0,up,0])),...nut(sy+up+1.5),...scr(D.H-1.9)],[60,60,60,70]);
  for(const[x,z]of B){p.dash(v,[x,sy+up+1.5,z],[x,sy+up+0.07,z]);p.dash(v,[x,sy+up-0.5,z],[x,sy-0.5,z]);p.dash(v,[x,D.H,z],[x,D.H-1.9,z])}
- p.lab(v,'4 thin nuts','M4, 2.2 mm thick, dropped\nthrough the disc\'s notches',40,130,[B[0][0],sy+up+1.55,B[0][1]]);p.lab(v,'Disc and bearing','from step 5, as one piece',540,110,[sx-1.9,sy+up,sz-1.4]);p.lab(v,'Round pocket','5-1/2" across, 1/2" deep,\nopen on the outside edge',560,560,[sx-1.7,sy-0.3,sz+2.0]);p.lab(v,'4 flat-head screws',`M4 × ${bs} mm, up from underneath.
+ p.lab(v,'4 thin nuts',`${D.h.th}, ${D.h.i?'3/32"':'2.2 mm'} thick, dropped\nthrough the disc's notches`,40,130,[B[0][0],sy+up+1.55,B[0][1]]);p.lab(v,'Disc and bearing','from step 5, as one piece',540,110,[sx-1.9,sy+up,sz-1.4]);p.lab(v,'Round pocket','5-1/2" across, 1/2" deep,\nopen on the outside edge',560,560,[sx-1.7,sy-0.3,sz+2.0]);p.lab(v,'4 flat-head screws',`${D.h.brg}, up from underneath.
 The outer two went in before the leg`,40,680,[B[1][0],D.H-1.75,B[1][1]]);
  p.panel(800,60,380,360);p.ttl('Nuts go through the notches',818,94);const w=p.shot([802,104,376,314],[-0.12,1,0.3],[...olds([L.cp]),...un,...nut(sy-0.44)],[24,20,24,60],{fit:[L.disc]});
  p.lab(w,'Nut on the lower plate','',870,378,[B[0][0],sy-0.4,B[0][1]]);
@@ -2214,7 +2256,7 @@ The outer two went in before the leg`,40,680,[B[1][0],D.H-1.75,B[1][1]]);
 pivot(p,L){const[X,Y,z]=L.J,sw=olds(L.swv);p.panel(20,20,790,720);p.ttl('Stack it in this order',40,54,'Clevis hangs outboard, bolt head faces the seat');
  const h=1.75,v=p.shot([22,86,786,652],[-0.75,0.62,1],[...sw,old(L.cp),mv(L.up,[0,h,0]),...L.us.map(q=>mv(q,[0,h+1.25,0])),mv(L.ax,[1.75,h,0]),mv(L.aw,[1.2,h,0]),mv(L.sp,[-0.65,h,0]),mv(L.j1,[-1.45,h,0]),mv(L.nt,[-1.45,h+1.05,0])],[50,70,60,30],{fit:[L.disc,mv(L.up,[0,h+1,0]),mv(L.ax,[1.75,h,0]),mv(L.j1,[-1.45,h,0]),mv(L.nt,[-1.45,h+1.05,0])],clip:1});
  for(const s of L.upz){p.dash(v,[L.upx,Y+h+1.2,s],[L.upx,Y+h+0.1,s]);p.dash(v,[L.upx,Y+h-0.5,s],[L.upx,Y-0.5,s])}p.dash(v,[X+3.4,Y+h,z],[X-0.8,Y+h,z]);p.dash(v,[X-0.78,Y+h+1,z],[X-0.78,Y+h+0.2,z]);
- p.lab(v,'2 M4 × 18 mm flat heads','into the nuts under the disc',250,90,[L.upx,Y+h+1.24,L.upz[0]]);p.lab(v,'Pivot upright','stands on the two holes',300,560,[L.upx,Y+h-0.35,L.upz[0]+0.33]);p.lab(v,'J1 bolt + washer','5/16" × 1-1/4", from the seat side',40,200,[[X+3.6,Y+h+0.1,z],[X+2.95,Y+h+0.3,z]]);p.lab(v,'Disc spring','one, in the gap',560,640,[X+0.3,Y+h-0.28,z]);p.lab(v,'Pivot clevis','round flange faces the upright',560,560,[X-1.6,Y+h-0.1,z+0.95]);p.lab(v,'5/16" nylock','one point down in the slot',590,110,[X-0.78,Y+h+1.28,z]);
+ p.lab(v,`2 ${D.h.up} flat heads`,(D.h.i?'cut to 18 mm, ':'')+'into the nuts under the disc',250,90,[L.upx,Y+h+1.24,L.upz[0]]);p.lab(v,'Pivot upright','stands on the two holes',300,560,[L.upx,Y+h-0.35,L.upz[0]+0.33]);p.lab(v,D.h.m?'J1 bolt + 2 washers':'J1 bolt + washer',D.h.j1.replace('-18','')+', from the seat side',40,200,[[X+3.6,Y+h+0.1,z],[X+2.95,Y+h+0.3,z]]);p.lab(v,'Disc spring','one, in the gap',560,640,[X+0.3,Y+h-0.28,z]);p.lab(v,'Pivot clevis','round flange faces the upright',560,560,[X-1.6,Y+h-0.1,z+0.95]);p.lab(v,D.h.j+' nylock','one point down in the slot',590,110,[X-0.78,Y+h+1.28,z]);
  p.panel(830,20,350,350);p.ttl('Nut sits in the V',848,54);const n=p.shot([832,70,346,298],[0.55,0.8,0.75],[L.j1,mv(L.nt,[0,0.75,0])],[24,16,24,56]);p.path(n,[[X+0.68,Y+0.72,z],[X+0.68,Y+0.36,z]],RED,5);p.lab(n,'Clevis, flat side down','',900,328,[X+0.2,Y-0.25,z+0.6]);
  p.panel(830,390,350,350);p.ttl('Done: it flips on J1',848,424);const w=p.shot([832,440,346,298],[-0.75,0.62,1],[...sw,...L.pivot,old(L.cp)],[50,60,60,60],{fit:[L.up,L.ax,L.j1],clip:1});p.dash(w,[X-1.2,Y,z],[X+2.6,Y,z],RED);p.path(w,arc([X-0.95,Y,z],0.95,'x',-80,75),RED,4)},
 /* 8: fingers laid out */
@@ -2228,20 +2270,20 @@ fingers(p,L){const n=D.n,g=0.62,sp=(q,i)=>mv(q,[i%2?0.9:-0.9,0,-i*g+(n-1)*g/2]);
 solids(p,L){const up=2.2,s2=3.9,n=D.n;p.ttl('Lay on the solids and screw them down',40,54,'Fingers still clamped and closed');
  const v=p.shot([10,60,1180,430],[-0.16,0.9,0.8],[...olds(L.fing),mv(L.sl,[0,up,0]),mv(L.sr,[0,up,0]),...L.fscr.flat().map(q=>mv(q,[0,s2,0])),mv(L.pin,[0,0,2.6])],[215,50,215,20]);
  L.fscr.forEach((f,i)=>f.forEach(q=>{const x=q.m.elements[12],z=L.lane(i);p.dash(v,[x,D.deck+s2-0.7,z],[x,D.deck-D.tP/2,z])}));p.dash(v,[L.pinp[0],L.pinp[1],2.5],[L.pinp[0],L.pinp[1],0]);const X=D.hx,y=D.deck;
- p.lab(v,'Pivot-end solid','notch to the outside',985,110,[X+0.9,y+up,-0.9]);p.lab(v,'Free-end solid','round corners out',20,120,[X+D.Lc-1.2,y+up,-1.4]);p.lab(v,`${2*n} M4 × ${D.scr} mm`,'countersunk, two per finger',20,300,[L.fscr[n/2|1][1].m.elements[12],y+s2,L.lane(n/2|1)]);p.lab(v,'Lock pin','1/8", through the front finger',985,430,[L.pinp[0],L.pinp[1],2.75]);
+ p.lab(v,'Pivot-end solid','notch to the outside',985,110,[X+0.9,y+up,-0.9]);p.lab(v,'Free-end solid','round corners out',20,120,[X+D.Lc-1.2,y+up,-1.4]);p.lab(v,`${2*n} × ${D.h.root}`,'countersunk, two per finger',20,300,[L.fscr[n/2|1][1].m.elements[12],y+s2,L.lane(n/2|1)]);p.lab(v,'Lock pin','1/8", through the front finger',985,430,[L.pinp[0],L.pinp[1],2.75]);
  p.panel(20,500,570,240);p.ttl('What each screw goes through',40,534);
  const t=D.tMM,s=Math.min(11.5,150/t),ox=70,oy=715,R=(x,y0,w,h,c)=>p.put(`<rect x="${(ox+x*s).toFixed(1)}" y="${(oy-(y0+h)*s).toFixed(1)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" fill="#${c.toString(16).padStart(6,'0')}" stroke="${INK}" stroke-width="1.7"/>`),Q={r:[20,500,570,240],P:(a,b)=>[a,b]};
  p.put(`<path d="M${ox-30} ${oy}h30v${-t/2*s}h${31.75*s*0.62}v${-t/2*s}H${ox-30}Z" fill="#EBD7AB" stroke="${INK}" stroke-width="1.7"/>`);const q=0.62*31.75;R(0.3,0,q-0.3,t/2,COLR.fa);R(q+0.2,0,3.2,t,COLR.fa);
  for(const x of[q*0.3,q*0.75]){const d=Math.min(5.7,t/2);R(x-2.9,0,5.8,d,COLR.brass);const L0=D.scr;p.put(`<path d="M${ox+(x-3.9)*s} ${oy-t*s}h${7.8*s}L${ox+(x+2)*s} ${oy-(t-1.95)*s}V${oy-(t-L0)*s}H${ox+(x-2)*s}V${oy-(t-1.95)*s}Z" fill="#B9C1C9" stroke="${INK}" stroke-width="1.7"/>`)}
- p.lab(Q,'Plywood lip','drill 4.5 mm and countersink',335,545,[ox+q*0.52*s,oy-t*0.8*s],{nomir:1,n:0});p.lab(Q,'Finger root + insert','tops of plywood and finger level',335,640,[ox+(q*0.75+2.5)*s,oy-1.5*s],{nomir:1,n:0});
+ p.lab(Q,'Plywood lip',`drill ${D.h.hole} and countersink`,335,545,[ox+q*0.52*s,oy-t*0.8*s],{nomir:1,n:0});p.lab(Q,'Finger root + insert','tops of plywood and finger level',335,640,[ox+(q*0.75+2.5)*s,oy-1.5*s],{nomir:1,n:0});
  p.panel(610,500,570,240);p.ttl('Front edge: stop screw and lock pin',630,534);const w=p.shot([612,545,566,193],[-0.25,0.6,1],[...L.trayA,...L.trayB].map(k=>k===L.pin?mv(k,[0,0,0.55]):k===L.stp?mv(k,[0,0,1.25]):k),[10,4,10,64],{fit:[{b:[[crease(box(L.pinp[0]-3.2,L.pinp[0]+3.2,D.deck-0.5,D.deck,-0.8,1)),0]],m:I4()}],clip:1});
- p.dash(w,[L.stp.m.elements[12],L.pinp[1],1.2],[L.stp.m.elements[12],L.pinp[1],0]);p.lab(w,'Lock pin','closed: stowed hole\nslid out: extended hole',625,662,[L.pinp[0],L.pinp[1],0.6]);p.lab(w,`Stop screw, M3 × ${D.lock.stop.L}`,'touch bottom, then\nback off half a turn',1170,662,[L.stp.m.elements[12],L.pinp[1],1.0],{a:'r'})},
+ p.dash(w,[L.stp.m.elements[12],L.pinp[1],1.2],[L.stp.m.elements[12],L.pinp[1],0]);p.lab(w,'Lock pin','closed: stowed hole\nslid out: extended hole',625,662,[L.pinp[0],L.pinp[1],0.6]);p.lab(w,`Stop screw, ${D.h.stop}`,'touch bottom, then\nback off half a turn',1170,662,[L.stp.m.elements[12],L.pinp[1],1.0],{a:'r'})},
 /* 10: foot, or support leg */
 foot(p,L){const y=D.deck-D.tP,F=ROT([1,0,0],180,[0,y,-D.v.depth/2]),X=D.hx,A=[...L.trayB.filter(q=>q!==L.ft&&!L.fs.includes(q)),...L.trayA.filter(q=>q!==L.pin&&q!==L.stp)],yb=D.H;
  p.ttl('Tray upside down: the foot goes here',40,54,'Under the free end, set in 1" from the front and back edges');const g=prt(box(L.fx[0][0]-0.65,L.fx[0][0]+0.65,yb-2.35,yb-2.29,-D.v.depth+1.2,-1.2),COLR.rub);
  const v=p.shot([10,80,760,670],[0.8,0.8,0.75],[...olds(A),mv(L.ft,[0,-0.9,0]),...L.fs.map(q=>mv(q,[0,-2.1,0])),mv(g,[0,-1.7,0])].map(q=>xf(q,F)),[60,60,40,70]),f=(x,y0,z)=>V3(x,y0,z).applyMatrix4(F).toArray();
  for(const[x,z]of L.fx){p.dash(v,f(x,yb-1.1,z),f(x,yb-0.9,z));p.dash(v,f(x,yb-0.9+L.fh,z),f(x,y,z))}
- p.lab(v,'2 pan-head screws',`#8 × ${leafScr(D)}", down inside the recesses`,430,130,L.fx.map(([x,z])=>f(x,yb-1.95+L.fh-6*K,z)));p.lab(v,'Far-arm foot',`${f2(L.fh)}" thick`,60,670,f(L.fx[0][0]+0.75,yb-0.9+L.fh/2,-D.v.depth/2));p.lab(v,'Glide tape','felt or PTFE, on last',40,110,f(L.fx[0][0]-0.4,yb-4.02,-D.v.depth+2.2));p.lab(v,'Free-end solid','underside',430,640,f(X+D.Lc-2.2,y,-D.v.depth+0.4));
+ p.lab(v,'2 pan-head screws',`${D.h.leaf}, down inside the recesses`,430,130,L.fx.map(([x,z])=>f(x,yb-1.95+L.fh-6*K,z)));p.lab(v,'Far-arm foot',`${f2(L.fh)}" thick`,60,670,f(L.fx[0][0]+0.75,yb-0.9+L.fh/2,-D.v.depth/2));p.lab(v,'Glide tape','felt or PTFE, on last',40,110,f(L.fx[0][0]-0.4,yb-4.02,-D.v.depth+2.2));p.lab(v,'Free-end solid','underside',430,640,f(X+D.Lc-2.2,y,-D.v.depth+0.4));
  p.panel(790,60,390,680);p.ttl('On the chair, slid out',808,94,'Tape 1/8" shims under the foot until level');const ch=L.chair(),e=q=>xf(q,TR(D.E,0,0)),w=p.shot([792,130,386,608],[0.15,0.3,1],[...olds(ch),...L.trayB.map(e),...L.trayA],[24,60,24,140],{fit:[e(L.ft)],u:0.021,clip:1});
  p.lab(w,'Foot rests on the far arm',`${f2(D.bearing)}" of overlap`,810,640,[D.hx+D.Lc+D.E-0.7,D.H+0.1,-1])},
 leg(p,L){const X=D.hx+D.Lc+D.E-0.9,ch=L.chair(),e=q=>xf(q,TR(D.E,0,0)),h=D.deck-D.tP,post=prt(new THREE.CylinderGeometry(0.4,0.4,h-0.1,30).translate(X,h/2,-0.35),COLR.up),ft=prt(new THREE.CylinderGeometry(0.9,0.9,0.2,30).translate(X,0.1,-0.35),COLR.rub);
@@ -2250,7 +2292,7 @@ leg(p,L){const X=D.hx+D.Lc+D.E-0.9,ch=L.chair(),e=q=>xf(q,TR(D.E,0,0)),h=D.deck-
 leaves(p,L){const[X,Y,z]=L.J,y=D.deck;p.panel(20,20,790,720);p.ttl('Leaves go on top of the pivot-end solid',40,54,'Barrels hang in the relief, inside faces flush with the notch');
  const v=p.shot([22,88,786,650],[-0.8,0.95,0.9],[old(L.sl),...L.fing.map(old),...L.tk.map(q=>mv(q,[0,1.3,0])),...L.ts.flat().map(q=>mv(q,[0,2.7,0]))],[50,60,60,40],{fit:[{b:[[crease(box(X-0.6,X+3.4,Y,Y+3,z-3.4,z+3.4)),0]],m:I4()}],clip:1});
  L.ts.flat().forEach(q=>{const e=q.m.elements;p.dash(v,[e[12],e[13]+2.1,e[14]],[e[12],y,e[14]])});
- p.lab(v,'6 pan-head screws',`#8 × ${leafScr(D)}", three per leaf`,60,130,[[X+39*K,Y+LEAF.t*K+2.9,z+1+15*K],[X+39*K,Y+LEAF.t*K+2.9,z-1-15*K]]);p.lab(v,'Hinge leaf','both are the same part',560,120,[X+0.2,Y+1.6,z-1-15*K]);p.lab(v,'Notch, 2" wide','clevis goes here',560,560,[X+1.0,y-0.25,z-1]);p.lab(v,'Relief','clears the barrels',560,670,[X+0.5,y-0.2,z+2.3]);
+ p.lab(v,'6 pan-head screws',`${D.h.leaf}, three per leaf`,60,130,[[X+39*K,Y+LEAF.t*K+2.9,z+1+15*K],[X+39*K,Y+LEAF.t*K+2.9,z-1-15*K]]);p.lab(v,'Hinge leaf','both are the same part',560,120,[X+0.2,Y+1.6,z-1-15*K]);p.lab(v,'Notch, 2" wide','clevis goes here',560,560,[X+1.0,y-0.25,z-1]);p.lab(v,'Relief','clears the barrels',560,670,[X+0.5,y-0.2,z+2.3]);
  p.panel(830,20,350,232);p.ttl('Line them up',848,54,'J3 bolt through both barrels');const w=p.shot([832,82,346,168],[-0.8,0.95,0.9],[old(L.sl),...L.fing.map(old),...L.tk,mv(L.b3,[0,0,2.4])],[14,16,14,16],{fit:[...L.tk],clip:1});p.dash(w,[X,Y,z+2.6],[X,Y,z-2.6],BLU);
  p.panel(830,264,350,226);p.ttl('Screwed down, side view',848,298);const n=p.shot([832,308,346,180],[0,0,1],[old(L.sl),...L.leafs],[14,10,14,64],{fit:L.leafs,clip:1});p.lab(n,'Hinge axis',Math.abs(D.tMM-12.7)<0.3?'level with the tray top':'1/2" above the swivel disc',880,432,[X,Y,z+3],{c:BLU});
  const cx=L.cc.m.elements[12],cz=-D.v.depth+clipAt(D).y,cy=y+0.7;p.panel(830,502,350,238);p.ttl('Cord clip, on top',848,536);const m=p.shot([832,546,346,192],[-0.8,0.95,0.9],[old(L.sl),mv(L.cc,[0,0.7,0]),...L.cs.map(q=>mv(q,[0,1.6,0]))],[14,6,14,46],{fit:[{b:[[crease(box(cx-1.2,cx+1.2,y,y+1.9,cz-0.5,cz+0.5)),0]],m:I4()}],clip:1});L.cs.forEach(q=>{const e=q.m.elements;p.dash(m,[e[12],e[13]+1.1,e[14]],[e[12],y,e[14]])});p.lab(m,'2 of the same screws',`${clipAt(D).back?'back':'front'} corner, slot up`,848,682,[cx-CLIP.scr*K,cy+CLIP.t*K+0.95,cz])},
@@ -2258,7 +2300,7 @@ leaves(p,L){const[X,Y,z]=L.J,y=D.deck;p.panel(20,20,790,720);p.ttl('Leaves go on
 hang(p,L){const[X,Y,z]=L.J,dn=0;p.ttl('Run the J3 bolt through everything',40,54,'Leaf, spring, knuckle, spring, leaf. The tray plywood is left out so you can see the stack');
   const v=p.shot([10,80,1180,440],[-0.95,0.62,0.62],[...L.pivot,mv(L.tk[0],[0,0,1.0]),mv(L.tk[1],[0,0,-1.0]),mv(L.s3[0],[0,0,0.45]),mv(L.s3[1],[0,0,-0.45]),mv(L.w3,[0,0,1.9]),mv(L.b3,[0,0,4.3]),mv(L.v3,[0,0,-1.75]),mv(L.n3,[0,0,-2.5])],[120,70,70,60]);
  p.dash(v,[X,Y,z+6.6],[X,Y,z-5.6],BLU);
- p.lab(v,'J3 bolt','5/16" × 5"',30,440,[X,Y+0.1,z+6.5]);p.lab(v,'Washer','',215,350,[X,Y+0.37,z+4.1]);p.lab(v,'Front leaf','on the tray',330,130,[X+0.9,Y+0.25,z+2.7]);p.lab(v,'Disc spring, each side','between leaf and knuckle',470,455,[[X,Y-0.28,z+1.38],[X,Y-0.28,z-1.38]]);p.lab(v,'Clevis knuckle','on the saddle',560,100,[X-0.1,Y+0.44,z+0.3]);p.lab(v,'Back leaf','on the tray',790,92,[X+0.9,Y+0.25,z-2.7]);p.lab(v,'Washer + nylock','snug, not crushed',1000,330,[[X,Y-0.37,z-3.95],[X,Y-0.28,z-4.95]]);
+ p.lab(v,'J3 bolt',D.h.j3.replace('-18',''),30,440,[X,Y+0.1,z+6.5]);p.lab(v,D.h.m?'2 washers':'Washer','',215,350,[X,Y+0.37,z+4.1]);p.lab(v,'Front leaf','on the tray',330,130,[X+0.9,Y+0.25,z+2.7]);p.lab(v,'Disc spring, each side','between leaf and knuckle',470,455,[[X,Y-0.28,z+1.38],[X,Y-0.28,z-1.38]]);p.lab(v,'Clevis knuckle','on the saddle',560,100,[X-0.1,Y+0.44,z+0.3]);p.lab(v,'Back leaf','on the tray',790,92,[X+0.9,Y+0.25,z-2.7]);p.lab(v,'Washer + nylock','snug, not crushed',1000,330,[[X,Y-0.37,z-3.95],[X,Y-0.28,z-4.95]]);
  p.panel(20,530,570,210);p.ttl('Tip the tray on edge',40,562);const P0=L.pose(0,90,0,0),w=p.shot([300,533,288,205],[-0.9,0.6,0.7],[...olds(L.saddle),...P0],[8,8,8,8],{fit:[L.disc,{b:[[crease(box(X-1.5,X+1.5,Y-1,Y+3.4,z-3,z+3)),0]],m:I4()}],clip:1});p.txt('Notch over the clevis,',40,600,{h:0});p.txt('knuckle between the leaves.',40,621,{h:0});
  p.panel(610,530,570,210);p.ttl('Tray lowered',630,562);const q=p.shot([850,535,328,203],[-0.95,0.75,0.75],[...olds(L.saddle),...olds(L.swv),...L.pivot,...L.hinge,...L.s3,...L.trayA.map(old),...L.trayB.map(old)],[8,8,8,8],{fit:[...L.tk,L.b3,L.n3],clip:1});p.txt('Rests on the swivel disc,',630,600,{h:0});p.txt('a hair above the plywood.',630,621,{h:0})},
 /* 13: install and cycle */
@@ -2376,6 +2418,7 @@ function refresh(){fromForm();D=calc(V);tables(D);if(scene)scene.build(D);if(dlR
 form.addEventListener('input',()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(refresh)});
 form.addEventListener('change',()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(refresh)});
 form.addEventListener('submit',e=>e.preventDefault());
+$('hwsel').onchange=e=>{const f=$('i_hwU');f.value=e.target.value;f.dispatchEvent(new Event('change',{bubbles:true}))};
 $('side').onchange=refresh;
 const accToForm=()=>{$('a_stand').checked=!!ACC.stand;$('a_tilt').value=ACC.tilt;$('a_cup').checked=!!ACC.cup;$('a_cupD').value=ACC.cupD};accToForm();
 {const sa=$('a_stand'),ti=$('a_tilt'),cu=$('a_cup'),cd=$('a_cupD');

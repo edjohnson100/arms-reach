@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.32.0 — 2027-01-01
+
+- **Buy inch or metric hardware (Ed's ask):** a new choice, Hardware to shop for, on Your chair and at the top of the hardware list. Pick *As designed* (M4 + 5/16", unchanged and still the default), *All inch* (#8-32 + 5/16") or *All metric* (M4 + M8). The hardware list, steps, pictures, PDFs, build package and STEP assemblies follow. Worked out from standard fastener sizes and checked for overlaps in CAD, not tried on a real build
+- **Inch and metric swaps:** a table under the hardware list (and in its PDF) that lines up every fastener, metric next to inch, with what to drill or file, so you can swap one line at a time
+- **One set of printed parts:** the holes already suit both, so nothing else changes. The exception is the **swivel disc**: a #8-32 nut is 11/32" across and an M4 is 7 mm, and drilling can't fix a hex pocket, so *All inch* prints bigger nut pockets. The default disc is the same as before
+- Inch details: the bearing needs small-pattern #8-32 nuts (3/32" thick) because standard ones are too tall, the two upright screws are 3/4" cut to 18 mm, and the travel stop is a #4-40
+- Metric details: M8 bolts are 35 and 130 mm, each with one extra washer under the head. The 13 mm nut is a tight fit in the clevis slot and may need a little filing
+
 ## 1.31.0 — 2026-12-31
 
 Six design problems fixed (Ed's go-ahead). Worked out and checked in CAD, not built or tested. The pivot clevis, pivot upright, swivel disc, hinge leaves and regular fingers are unchanged.

@@ -76,7 +76,10 @@ def rrect(w, h, r, t):
 def swivel_disc(p):
     """4-1/2" round with corner ears for a lazy Susan with 3-3/4" plates and holes on a
     3-1/4" square. The ears take M4 inserts from below; the notches reach the bottom
-    plate's screws with the disc turned 45 degrees. Pivot side is -X."""
+    plate's screws with the disc turned 45 degrees. Pivot side is -X.
+    p["af"], p["nd"]: width across the flats and depth of the upright's two nut pockets
+    (7.2 x 3.3 for M4, 8.94 x 3.4 for #8-32)."""
+    af, nd = num(p.get("af", 7.2), 6, 10), num(p.get("nd", 3.3), 2, 4)
     R, t, h, a = 2.25 * IN, 0.25 * IN, 1.625 * IN, 1.875 * IN + 2
     d = disc(R, 0, t).union(box(-a, -a, a, a, 0, t).edges("|Z").fillet(8))
     q = h * math.sqrt(2)
@@ -85,8 +88,8 @@ def swivel_disc(p):
     for x in (-h, h):
         for y in (-h, h):
             d = d.cut(disc(2.8, 0, t, x, y))
-    for y in (-13.32, 13.32):  # pivot upright: M4 clearance holes, hex nut pockets underneath
-        d = d.cut(disc(2.2, 0, t, -39.21, y)).cut(hex_prism(7.2, 0, 3.3).translate((-39.21, y, 0)))
+    for y in (-13.32, 13.32):  # pivot upright: M4 or #8 clearance holes, hex nut pockets underneath
+        d = d.cut(disc(2.2, 0, t, -39.21, y)).cut(hex_prism(af, 0, nd).translate((-39.21, y, 0)))
     return d
 
 

@@ -178,6 +178,11 @@ class Design:
         self.R, self.fw = FG.ROOT_LEN * IN, self.dp / self.n
         self.brg_sink, self.stop_len = n(a["brgSink"], 0, 5), n(a["stopScr"], 1, 60)
         self.stop_sink, self.stop_x = n(a["stopSink"], 0, 60), n(a["stopX"], 0, 100) * IN
+        # hardware set: "mix" (M4 + 5/16"), "in" (#8-32 + 5/16") or "mm" (M4 + M8)
+        kit = a.get("hw", "mix")
+        self.inch, self.m8 = kit == "in", kit == "mm"
+        self.m, self.mr = ("No8-32", 2.083) if self.inch else ("M4", 2)          # machine screws: name, radius
+        self.stop_n, self.stop_r = ("No4-40", 1.42) if a.get("stopN") == "#4-40" else ("M3", 1.5)
         self.clip_x, self.clip_y = (n(a["clip"][k], 0, 100) * IN for k in ("x", "y"))
         # "Left tray solid (pivot end)" and the like: a right-arm chair swaps left and right, so go by the part in brackets
         ply = {(p["name"].split("(")[1].rstrip(")") if "(" in p["name"] else p["name"]).lower(): p for p in spec["ply"]}
@@ -197,6 +202,10 @@ class Design:
         return self.pF - (i + 0.5) * self.fw
 
     # plywood: saddle_top_plate etc. in the assembly frame
+    def size(self, length, name=None):
+        name = name or self.m
+        return f"{name}x{length / IN:.3g}in" if name.startswith("No") else f"{name}x{length:.0f}"
+
     def saddle_top(self):
         pk = [c for c in self.top["circ"] if c["l"] == "POCKET"][0]
         y = self.top["W"] - pk["y"] if self.top.get("mir") == "y" else pk["y"]
@@ -218,32 +227,34 @@ class Design:
         if saddle:
             b.hw("bearing_bottom_plate", plate(FLOOR))
             b.hw("bearing_race", tube("z", 36, 26, FLOOR + t, FLOOR + 7.9375 - t, (SWIVEL_X, 0)))
-            s, nut = flat_head(4, self.brg, 4).rotate(O, (1, 0, 0), 180), PT.hex_prism(7, 0, 2.2).cut(rod("z", 2, -1, 4))
+            s, nut = flat_head(2 * self.mr, self.brg, 4).rotate(O, (1, 0, 0), 180), PT.hex_prism(*((6.35, 0, 2.38) if self.inch else (7, 0, 2.2))).cut(rod("z", self.mr, -1, 4))
             for i, p in enumerate(at, 1):
-                b.hw(f"M4x{self.brg:.0f}_flat_head_bearing_{i}", s, moved(*p, self.H + self.brg_sink))
-                b.hw(f"M4_thin_nut_bearing_{i}", nut, moved(*p, FLOOR + t))
+                b.hw(f"{self.size(self.brg)}_flat_head_bearing_{i}", s, moved(*p, self.H + self.brg_sink))
+                b.hw(f"{self.m}_thin_nut_bearing_{i}", nut, moved(*p, FLOOR + t))
             return
-        b.add("swivel_disc", PT.swivel_disc({}).translate((SWIVEL_X, 0, DISC_TOP - 0.25 * IN)))
+        b.add("swivel_disc", PT.swivel_disc(self.parts.get("swivel_disc", {})).translate((SWIVEL_X, 0, DISC_TOP - 0.25 * IN)))
         b.add("pivot_upright", CV.upright().rotate(O, (1, 0, 0), 90))
         b.hw("bearing_top_plate", plate(DISC_TOP - 0.25 * IN - t))
         z = DISC_TOP - 0.25 * IN
-        ins, s = tube("z", 2.8, 2, 0, 5.7), pan_head(4, 6, 3.8, 2.2).rotate(O, (1, 0, 0), 180)
+        btn = 6.35 if self.inch else 6
+        ins, s = tube("z", 2.8, self.mr, 0, 5.7), pan_head(2 * self.mr, btn, 3.96 if self.inch else 3.8, 2.21 if self.inch else 2.2).rotate(O, (1, 0, 0), 180)
         for i, p in enumerate(at, 1):
-            b.hw(f"M4_insert_disc_{i}", ins, moved(*p, z))
-            b.hw(f"M4x6_button_head_{i}", s, moved(*p, z - t))
-        x, s, nut = (UP_X0 + UP_X1) / 2, flat_head(4, 18, 4), PT.hex_prism(7, 0, 3.2).cut(rod("z", 2, -1, 4))
+            b.hw(f"{self.m}_insert_disc_{i}", ins, moved(*p, z))
+            b.hw(f"{self.size(btn)}_button_head_{i}", s, moved(*p, z - t))
+        x, s, nut = (UP_X0 + UP_X1) / 2, flat_head(2 * self.mr, 18, 4), PT.hex_prism(*((8.74, 0, 3.3) if self.inch else (7, 0, 3.2))).cut(rod("z", self.mr, -1, 4))
         for i, y in enumerate((-13.32, 13.32), 1):
-            b.hw(f"M4x18_flat_head_upright_{i}", s, moved(x, y, -CV.CSK_DEEP))
-            b.hw(f"M4_nut_upright_{i}", nut, moved(x, y, z + 0.05))
+            b.hw(f"{self.size(18)}_flat_head_upright_{i}", s, moved(x, y, -CV.CSK_DEEP))
+            b.hw(f"{self.m}_nut_upright_{i}", nut, moved(x, y, z + 0.05))
 
     def clevis_parts(self, b):
-        w = 1.6                                            # washer thickness
+        # M8 x 35 needs a second washer under the head, or its tip reaches the end of the clevis bore
+        w, r, af, ln, nut = (3.2, 4, 13, 35, 8) if self.m8 else (1.6, R516, 12.7, 1.25 * IN, 8.5)
         b.add("pivot_clevis", CV.clevis().rotate(O, (1, 0, 0), 90))
         x = UP_X1 + w
-        b.hw("J1_bolt_5-16x1.25", rod("x", R516, x - 1.25 * IN, x).union(hexa("x", 12.7, x, x + 5.3)))
+        b.hw("J1_bolt_M8x35" if self.m8 else "J1_bolt_5-16x1.25", rod("x", r, x - ln, x).union(hexa("x", af, x, x + 5.3)))
         b.hw("J1_washer", tube("x", 9.5, 4.2, UP_X1, x))
         b.hw("J1_disc_spring", tube("x", 8, 4.2, CV.FLANGE_X1 + 0.05, UP_X0 - 0.05))
-        b.hw("J1_nylock", hexa("x", 12.7, 13.0, 21.5, R516))
+        b.hw("J1_nylock", hexa("x", af, 21.5 - nut, 21.5, r))
         for s, n in ((1, "front"), (-1, "back")):
             a, c = sorted((s * 23.55, s * 25.3))
             b.hw("J3_disc_spring_" + n, tube("y", 8, 4.2, a, c))
@@ -251,13 +262,14 @@ class Design:
     def hinge_parts(self, b):
         y1 = IN + PT.LEAF["w"]                             # outside faces of the leaves
         ye = y1 + 1.6
+        r, af, ln, nut, yh = (4, 13, 130, 8, ye + 1.6) if self.m8 else (R516, 12.7, 5 * IN, 8.5, ye)   # M8: two washers under the head
         leaf = PT.knuckle_leaf(self.parts["knuckle_leaf"]).rotate(O, (1, 0, 0), 90)
         b.add("knuckle_leaf_front", leaf, PRINT, moved(0, y1, 0))
         b.add("knuckle_leaf_back", leaf, PRINT, moved(0, -IN, 0))
-        b.hw("J3_bolt_5-16x5", rod("y", R516, ye - 5 * IN, ye).union(hexa("y", 12.7, ye, ye + 5.3)))
-        b.hw("J3_nylock", hexa("y", 12.7, -ye - 8.5, -ye, R516))
+        b.hw("J3_bolt_M8x130" if self.m8 else "J3_bolt_5-16x5", rod("y", r, yh - ln, yh).union(hexa("y", af, yh, yh + 5.3)))
+        b.hw("J3_nylock", hexa("y", af, -ye - nut, -ye, r))
         for s, n in ((1, "front"), (-1, "back")):
-            a, c = sorted((s * y1, s * ye))
+            a, c = sorted((s * y1, s * (yh if s > 0 else ye)))
             b.hw("J3_washer_" + n, tube("y", 9.5, 4.2, a, c))
         s, i = pan_head(4.1, self.leaf, 4, 2.4), 0
         for y0 in (y1, -IN):
@@ -274,15 +286,15 @@ class Design:
         if first:
             plain = plain.mirror("YZ")
             x0, d, end = self.S + self.F + self.R, -1, "free"
-        ins, scr = tube("z", 2.8, 2, 0, self.ins), flat_head(4, self.scr, 4)
+        ins, scr = tube("z", 2.8, self.mr, 0, self.ins), flat_head(2 * self.mr, self.scr, 4)
         rods = {}
         for k, i in enumerate(range(first, self.n, 2), 1):
             y, lk = self.lane(i), i == first
             b.add(f"finger_{end}_{k}" + (("_lock_front" if first == 0 else "_lock_neighbour") if lk else ""), lock if lk else plain, FINGER, moved(x0, y, DISC_TOP))
             for j, f in enumerate((0.3, 0.75), 1):
                 x = x0 + d * self.R * f
-                b.hw(f"M4x{self.scr:.0f}_flat_head_{end}_{k}_{j}", scr, moved(x, y, self.top_z))
-                b.hw(f"M4_insert_{end}_{k}_{j}", ins, moved(x, y, DISC_TOP))
+                b.hw(f"{self.size(self.scr)}_flat_head_{end}_{k}_{j}", scr, moved(x, y, self.top_z))
+                b.hw(f"{self.m}_insert_{end}_{k}_{j}", ins, moved(x, y, DISC_TOP))
             if self.rod and b.hardware:
                 ln = self.rod["len"]
                 if lk:                                     # lock fingers always seal the rod in, and the front one is short
@@ -340,7 +352,7 @@ class Design:
         p = (self.S + self.lock_x, DISC_TOP + self.t / 2)
         tip = self.lane(0) + w / 2 - self.pin + 0.5
         seat, z = y - self.stop_sink, DISC_TOP + self.t / 2
-        b.hw(f"M3x{self.stop_len:.0f}_travel_stop", rod("y", 1.5, seat - self.stop_len, seat, (self.S + self.stop_x, z)).union(rod("y", 2.75, seat, seat + 3, (self.S + self.stop_x, z))))
+        b.hw(f"{self.size(self.stop_len, self.stop_n)}_travel_stop", rod("y", self.stop_r, seat - self.stop_len, seat, (self.S + self.stop_x, z)).union(rod("y", 2.75, seat, seat + 3, (self.S + self.stop_x, z))))
         b.hw("lock_pin", rod("y", 1.5875, tip, y + 3, p).union(rod("y", 5, y + 0.5, y + 3, p)))
 
     def free_end(self, b):
@@ -455,7 +467,7 @@ def meant(a, b):
     """Overlaps that belong there: wood screws and bearing screws bite into plywood that has no hole on
     the cut list (you drill it at assembly), the stop screw cuts its thread in the front lock finger, and the rubber squeezes into the arm."""
     s = {a, b}
-    return any(n.startswith("No8") for n in s) or (any("travel_stop" in n for n in s) and any("_lock_front" in n for n in s)) or (any("flat_head_bearing" in n for n in s) and "saddle_top_plate" in s) \
+    return any(n.startswith("No8") and not n.startswith("No8-32") for n in s) or (any("travel_stop" in n for n in s) and any("_lock_front" in n for n in s)) or (any("flat_head_bearing" in n for n in s) and "saddle_top_plate" in s) \
         or (any(n.startswith("rubber") for n in s) and "chair_mockup" in s)
 
 
